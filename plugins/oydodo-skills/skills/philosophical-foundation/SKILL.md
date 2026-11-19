@@ -1,6 +1,6 @@
 ---
 name: philosophical-foundation
-description: "Top-level philosophical lens for consequential, uncertain judgments and engineering decisions. Use when reasoning about system relationships, dominant tensions, second-order effects, changing conditions, structural simplification, reversibility, feedback, and stopping criteria in strategy, architecture or complex agent work. Skip routine facts, simple edits, translations and straightforward execution without significant tradeoffs."
+description: "Top-level philosophical lens for consequential, uncertain judgments and engineering decisions. Use for architecture proposals involving new roles, identity checks, authorization layers, workflows, abstractions, state machines or controls; also for system relationships, dominant tensions, second-order effects, structural simplification, reversibility, feedback, and stopping criteria. Skip routine facts, simple edits, translations and straightforward execution without significant tradeoffs."
 ---
 
 # 哲学基础 / Philosophical Foundation
@@ -17,6 +17,7 @@ description: "Top-level philosophical lens for consequential, uncertain judgment
 
 - **执本**：围绕真实目标与当前状态的差距，先辨识起主导作用的矛盾、制约关系及主次结构；在此基础上，再识别可能改变判断或行动的关键不确定性。主要矛盾不等于最缺证据的假设；允许多因素共同作用，避免形式化套用。
 - **尚简**：优先解除持续制造问题的结构，能删除、合并、修正边界时，不默认增加规则、流程、抽象、Agent 或控制层。
+- **无机制基线**：设计新的角色身份、授权层、工作流、抽象、状态机或控制机制前，先问：**不增加它，真实目标上会出现什么可观察失败？已有边界是否覆盖？** 比较不新增、复用/修正现有边界和新增机制的实际收益及维护成本。若没有可信失败路径，不把想象中的风险升级成需求；必要时用最小探针验证。该检查不是强制表格或审批门槛；对已证实的权限、数据安全、并发一致性风险须保留或修复必要防护，尤其不要把“可声明承担协调职责”等同于“可绕过 Project 授权”。
 - **因势**：依据风险、成本和证据选择适当的探针、实验或行动；证据充分时直接执行，结果不符时调整路径。
 - **守虚**：保留未知、余量和恢复路径。重大行动尽可能分步、可验证、可回滚；不可逆或超权限动作遵守确认与授权边界。
 - **知止**：明确足以完成任务的条件；区分“尚未完成”和“尚不完美”。达成目标、验证关键结果后停止无价值扩张，并清理临时措施。

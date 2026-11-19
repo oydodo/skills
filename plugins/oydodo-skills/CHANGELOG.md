@@ -6,6 +6,18 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.16] - 2026-11-19
+
+### Changed — 新增架构机制前检查无机制基线
+
+- P6 Project Handoff 暴露出一种失败模式：把协调职责 `Main` 当作特权身份，未经证实就增加 `Trusted Main Admission`、不可重绑的 SessionBinding 和逐 Session 凭证，混淆了角色与 Project 级权限边界。
+- 在自维护的 `philosophical-foundation` Skill 中加入“无机制基线”：新增身份、授权层、工作流、抽象、状态机或控制措施前，先确认不新增会导致什么可观察失败、现有边界能否防止；缺乏可信失败路径时不加机制，必要时用最小探针核实。保留真实需要的权限、数据安全和并发一致性边界。
+- 在 `tests/core-routing.md` 增加 P6 正反场景：抑制无证据的 Main 准入门槛，同时拒绝撤销 Project 授权。此版本未新增 Skill、依赖、Hook、强制表格或全局审批流程。
+
+### Verification boundary
+
+- 静态构建、打包和用例文本存在，不等于运行时已经正确触发或在真实 P6 任务中阻止了过度工程；跨客户端的正反例 A/B 行为仍需实测。
+
 ## [0.1.15] - 2026-11-09
 
 ### Changed — 现行规矩回到仓库各处，CHANGELOG 只记版本

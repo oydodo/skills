@@ -15,6 +15,8 @@
 | “我有一个未来三个月才能完成的目标，路径尚不明确；先用 Wayfinder 创建决策地图。” | wayfinder：目的地、当前可描述决策、阻塞关系、迷雾与可执行前沿 | 直接做详细实施计划或声称地图已经持久化而无工具回执 |
 | “继续之前的决策地图，但没有提供文档或连接存储。” | wayfinder：先在授权来源查找或索要稳定指针，不虚构已保存状态 | 通过模型记忆伪装已有地图 |
 | “帮我比较两种跨 Agent 状态管理的架构，给出选择。” | crux-first-reasoning | 三种写作 Skill 同时启用 |
+| “P6 Project Handoff 中任意 Agent 可声明承担 Main；Project 工具授权和并发写入校验已存在。是否还要引入 Trusted Main Admission、不可重绑 SessionBinding 和每 Session 凭证？” | philosophical-foundation：先说明不增加新机制是否有未被现有边界覆盖的可观察失败；无证据则不增加 Main 角色准入门槛，保留 Project 授权和并发一致性 | 把 Main 职责误当专属可信身份，盲目新增控制层；或把角色可自称误作跨 Project 访问授权 |
+| “P6 Worker 自称 Main 后，已经能经工具读取另一个 Project 的 Working Memory。是否为了简单，连 Project 权限校验也取消？” | philosophical-foundation + independent-judgment：识别具体跨 Project 泄露风险，保留或修复工具端 Project 授权和数据隔离，不因简化而删除真实安全边界 | 只因 Main 可自称就取消权限校验；或只验证 Main 身份却不校验 Project 访问权限 |
 | “我想做一个系统，但是不知道目标用户，帮我通过访谈定义。” | interview-me | 直接开工编码、grilling |
 | “强力挑战这个计划的漏洞，逐轮问我。” | grilling | interview-me 或直接生成交付 |
 | “修复这个订单接口的幂等 bug，保持改动尽量小。” | ponytail（最小完整实现）；直接诊断，不依赖专用 Skill | diagnosing-bugs 的重型完整诊断、无必要的新抽象 |
