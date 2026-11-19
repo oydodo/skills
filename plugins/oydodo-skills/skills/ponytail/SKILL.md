@@ -1,6 +1,6 @@
 ---
 name: ponytail
-description: "Apply pragmatic coding simplification when implementing, debugging, refactoring or reviewing code. Make the smallest complete change, include necessary tests and avoid speculative abstractions; adapt to requested scope."
+description: "Apply pragmatic coding simplification when implementing, debugging, refactoring or reviewing code, including adding project- or tenant-specific services, MCP tools, adapters and commands. Before adding a parallel implementation, check existing reusable interfaces and startup paths versus instance/configuration differences. Keep necessary authorization, lifecycle and isolation boundaries; include tests and make the smallest complete change."
 ---
 
 # Ponytail

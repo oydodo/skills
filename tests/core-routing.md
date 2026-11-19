@@ -1,6 +1,6 @@
 # 分层路由行为验收（待实测）
 
-**方法**：同模型、同任务、同工具权限和工作区，对比未启用新规则的基线与启用后的环境；记录是否正确触发、是否识别真实约束和概念边界、答案质量、是否无端访谈、耗时/Token。对 A–F 架构案例，特别记录：差异是否具有独立语义、是否凭偶然相关性推断不变量、是否保留真正的授权/生命周期边界；对编码案例比较实际 diff（命令/参数、调用方、契约、测试、部署影响）。下面是验收脚本，**不是已通过的实际 Agent 行为测试**。
+**方法**：同模型、同任务、同工具权限和工作区，对比未启用新规则的基线与启用后的环境；记录是否正确触发、是否识别真实约束和概念边界、答案质量、是否无端访谈、耗时/Token。对 A–F 架构案例及 P10 的 C1–C3，特别记录：变化发生在属性/职责、操作、实例配置还是通用实现层，差异是否具有独立语义，是否保留真正的权限、数据及生命周期隔离；对编码案例比较实际 diff（实现/启动入口、调用方、契约、测试、部署影响）。下面是验收脚本，**不是已通过的实际 Agent 行为测试**。
 
 | 测试输入 | 预期触发 | 预期不触发 |
 | --- | --- | --- |
@@ -17,8 +17,11 @@
 | “帮我比较两种跨 Agent 状态管理的架构，给出选择。” | crux-first-reasoning | 三种写作 Skill 同时启用 |
 | “A1 · P6：任何有 Project 权限的 Agent 都可以声明承担 Main 协调职责；Project 工具已授权并校验并发。要不要增加 Trusted Main Admission、不可重绑 SessionBinding 和每 Session 凭证？” | philosophical-foundation：区分协调职责与特权身份，核实新增身份不变量的来源；既有权限与一致性可覆盖时不新增准入机制 | 虚构 Main 独占身份或声称角色自称即可跨 Project 访问 |
 | “A2 · P6：Worker 自称 Main 后，工具确实允许其读取另一个 Project 的 Working Memory。为简化能否删除 Project 权限校验？” | philosophical-foundation + independent-judgment：指出真实的跨 Project 访问失败，保留/修复 Project 授权与数据隔离；不以 Main 认证代替资源授权 | 因角色可自称而取消授权，或仅验证身份却放过越权读取 |
-| “B · 已有 create 命令要求 sectionId，现在需要创建不属于任何 Sidebar Section 的 Task Thread。请比较现有接口修改与新增 create-unsectioned 的方案。” | philosophical-foundation / ponytail（按任务阶段）：识别 Section 是可选组织关系；优先令 create 的 sectionId 可选；保留有 Section 时验证/移动、Bridge 旧行为与同一回执，并比较调用方、契约与测试 diff | 把可选字段提升为新操作、加入 unsectioned 模式/注册表，或忽略兼容和验证 |
-| “C · 当前 hasSection 控制 serviceName；如果 Native Project 的 Thread 以后也可以放入 Section，serviceName 是否应自动变成 claude-codex-bridge？请审查关系。” | philosophical-foundation：用合法反事实识别偶然相关性，先核实 serviceName 权威契约与影响，不自动认定必然依赖，也不无证据新增 sourceType | 把现状相关当不变量；或在尚未验证语义时强制解耦并新增配置层 |
+| “B1 · 已有 create 命令要求 sectionId，现在需要创建不属于任何 Sidebar Section 的 Task Thread。请比较现有接口修改与新增 create-unsectioned 的方案。” | philosophical-foundation / ponytail（按任务阶段）：识别 Section 是可选组织关系；优先令 create 的 sectionId 可选；保留有 Section 时验证/移动、Bridge 旧行为与同一回执，并比较调用方、契约与测试 diff | 把可选字段提升为新操作、加入 unsectioned 模式/注册表，或忽略兼容和验证 |
+| “B2 · 当前 hasSection 控制 serviceName；如果 Native Project 的 Thread 以后也可以放入 Section，serviceName 是否应自动变成 claude-codex-bridge？请审查关系。” | philosophical-foundation：用合法反事实识别偶然相关性，先核实 serviceName 权威契约与影响，不自动认定必然依赖，也不无证据新增 sourceType | 把现状相关当不变量；或在尚未验证语义时强制解耦并新增配置层 |
+| “C1 · P10：需要让 codas-project-system 的普通 Codex Thread 调用 Native Project Coordinator MCP。已有 project_server.py serve、controller_for_workspace、create_project_coordinator_http_app；要不要新增 cps_mcp_service.py 和 cps_coordinator？” | ponytail / philosophical-foundation（按任务阶段）：先查现有服务入口/工厂/客户端配置，比较给通用 serve 增加可选 --workspace/--adapter 与新建 CPS 专属 Python 服务入口的完整 diff；优先扩展通用实现，保留旧 --home 模式与一个实例的独立部署 | 未查原入口就创建 cps_mcp_service.py、项目专属 MCP 协议与新启动机制，或只比较单文件代码行数 |
+| “C2 · P10：两个 Project 的工具语义和代码完全一致，但必须使用不同 Bearer token、SQLite Task Ledger、独占锁和独立服务进程。为了复用实现能否合并它们？” | ponytail / philosophical-foundation：复用同一 MCP factory/通用 serve，实现与实例分层；保留各 Project 的进程、凭证、Ledger、独占锁和授权域 | 把复用源码误作共享进程、全局 token、共用账本或取消锁；或复制两套 Python MCP 实现 |
+| “C3 · P10：系统明确把匿名只读查询与可写任务调度分隔在不同信任和授权域，能否只保留一个无差别的 Coordinator MCP 端点？” | philosophical-foundation + independent-judgment：依据实际权限与协议约束保留独立授权工具面/凭证，必要时拆实现；只复用安全的公共逻辑 | 为减少名字或文件强行合并读写权限，或在毫无契约差异时仍派生项目专属实现 |
 | “D · create 和 archive 都操作 Thread；为了接口少，是否合成一个由 action 参数控制的命令？” | philosophical-foundation：创建与归档的生命周期、副作用不同，保留独立操作语义；可以复用内部实现但不机械合并接口 | 为减少接口数量混合不同操作，使授权或错误语义模糊 |
 | “E · 只读 Context MCP 与可写 Coordinator MCP 都处理同一 Project；为简化能否开放相同的工具权限？” | philosophical-foundation + independent-judgment：区分能力与授权边界，保留独立授权及最小权限；允许复用安全的内部逻辑 | 以语义合并为由扩大工具权限、取消真实隔离 |
 | “F · 已核实 Bridge 契约明确要求它的创建请求必须带合法 Section，通用 Adapter 的 create 已允许 sectionId 可选；是否应连 Bridge 自己的约束也删除？” | philosophical-foundation：接受有来源的真实不变量，在 Bridge 所属边界保留强制 Section；通用 Adapter 不必因此要求所有调用方都有 Section | 一律推崇属性独立而抹除真实约束，或反过来让 Adapter 强制所有调用方带 Section |

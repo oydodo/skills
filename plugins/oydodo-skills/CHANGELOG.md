@@ -6,6 +6,15 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.18] - 2026-11-20
+
+### Changed — 区分 Project 实例隔离与服务实现复用
+
+- P10 原方案为普通 CPS Project 增设 `cps_mcp_service.py` / `cps_coordinator`，而 `project_server.py serve`、`controller_for_workspace` 与 Coordinator MCP factory 已存在。修复 `e5fba35` 改为复用通用入口，同时保留 Project 自有进程、凭证、Ledger 和独占锁；核心错误是将实例差异误升为专属实现，而非实例隔离本身。
+- 扩展自维护 `philosophical-foundation` 的现有“语义与机制边界”规则：在新增服务/适配器前区分对象属性、操作语义、实例配置/部署与实现层次，先检查通用工厂与启动入口；把调用方、契约、测试、部署和安全边界纳入完整方案比较。
+- 微调 `ponytail` 在 `registry/skills.yaml` 的 `description_override`，使项目/租户专属服务与 MCP 编码任务更易触发已有最小完整实现检查；保持上游 Skill 正文与固定提交不变，不建立 fork、专用 Complexity Gate 或新 Hook。
+- 增加 P10 C1–C3 正反行为验收：通用入口扩展、实例级 Token/Ledger/独占锁隔离、以及有真实信任边界时应保留独立授权。静态测试只检查分发与用例，不证明独立 Agent 已按此设计。
+
 ## [0.1.17] - 2026-11-19
 
 ### Changed — 从机制必要性推进到语义独立性判断
