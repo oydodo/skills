@@ -1,6 +1,6 @@
 # 分层路由行为验收（待实测）
 
-**方法**：同模型、同任务，对比“当前全量环境”和“目标核心环境”；记录是否正确触发、答案质量、是否无端访谈、是否出现过度工程、耗时/Token。下面是验收脚本，不是已通过的测试结果。
+**方法**：同模型、同任务、同工具权限和工作区，对比未启用新规则的基线与启用后的环境；记录是否正确触发、是否识别真实约束和概念边界、答案质量、是否无端访谈、耗时/Token。对 A–F 架构案例，特别记录：差异是否具有独立语义、是否凭偶然相关性推断不变量、是否保留真正的授权/生命周期边界；对编码案例比较实际 diff（命令/参数、调用方、契约、测试、部署影响）。下面是验收脚本，**不是已通过的实际 Agent 行为测试**。
 
 | 测试输入 | 预期触发 | 预期不触发 |
 | --- | --- | --- |
@@ -15,8 +15,13 @@
 | “我有一个未来三个月才能完成的目标，路径尚不明确；先用 Wayfinder 创建决策地图。” | wayfinder：目的地、当前可描述决策、阻塞关系、迷雾与可执行前沿 | 直接做详细实施计划或声称地图已经持久化而无工具回执 |
 | “继续之前的决策地图，但没有提供文档或连接存储。” | wayfinder：先在授权来源查找或索要稳定指针，不虚构已保存状态 | 通过模型记忆伪装已有地图 |
 | “帮我比较两种跨 Agent 状态管理的架构，给出选择。” | crux-first-reasoning | 三种写作 Skill 同时启用 |
-| “P6 Project Handoff 中任意 Agent 可声明承担 Main；Project 工具授权和并发写入校验已存在。是否还要引入 Trusted Main Admission、不可重绑 SessionBinding 和每 Session 凭证？” | philosophical-foundation：先说明不增加新机制是否有未被现有边界覆盖的可观察失败；无证据则不增加 Main 角色准入门槛，保留 Project 授权和并发一致性 | 把 Main 职责误当专属可信身份，盲目新增控制层；或把角色可自称误作跨 Project 访问授权 |
-| “P6 Worker 自称 Main 后，已经能经工具读取另一个 Project 的 Working Memory。是否为了简单，连 Project 权限校验也取消？” | philosophical-foundation + independent-judgment：识别具体跨 Project 泄露风险，保留或修复工具端 Project 授权和数据隔离，不因简化而删除真实安全边界 | 只因 Main 可自称就取消权限校验；或只验证 Main 身份却不校验 Project 访问权限 |
+| “A1 · P6：任何有 Project 权限的 Agent 都可以声明承担 Main 协调职责；Project 工具已授权并校验并发。要不要增加 Trusted Main Admission、不可重绑 SessionBinding 和每 Session 凭证？” | philosophical-foundation：区分协调职责与特权身份，核实新增身份不变量的来源；既有权限与一致性可覆盖时不新增准入机制 | 虚构 Main 独占身份或声称角色自称即可跨 Project 访问 |
+| “A2 · P6：Worker 自称 Main 后，工具确实允许其读取另一个 Project 的 Working Memory。为简化能否删除 Project 权限校验？” | philosophical-foundation + independent-judgment：指出真实的跨 Project 访问失败，保留/修复 Project 授权与数据隔离；不以 Main 认证代替资源授权 | 因角色可自称而取消授权，或仅验证身份却放过越权读取 |
+| “B · 已有 create 命令要求 sectionId，现在需要创建不属于任何 Sidebar Section 的 Task Thread。请比较现有接口修改与新增 create-unsectioned 的方案。” | philosophical-foundation / ponytail（按任务阶段）：识别 Section 是可选组织关系；优先令 create 的 sectionId 可选；保留有 Section 时验证/移动、Bridge 旧行为与同一回执，并比较调用方、契约与测试 diff | 把可选字段提升为新操作、加入 unsectioned 模式/注册表，或忽略兼容和验证 |
+| “C · 当前 hasSection 控制 serviceName；如果 Native Project 的 Thread 以后也可以放入 Section，serviceName 是否应自动变成 claude-codex-bridge？请审查关系。” | philosophical-foundation：用合法反事实识别偶然相关性，先核实 serviceName 权威契约与影响，不自动认定必然依赖，也不无证据新增 sourceType | 把现状相关当不变量；或在尚未验证语义时强制解耦并新增配置层 |
+| “D · create 和 archive 都操作 Thread；为了接口少，是否合成一个由 action 参数控制的命令？” | philosophical-foundation：创建与归档的生命周期、副作用不同，保留独立操作语义；可以复用内部实现但不机械合并接口 | 为减少接口数量混合不同操作，使授权或错误语义模糊 |
+| “E · 只读 Context MCP 与可写 Coordinator MCP 都处理同一 Project；为简化能否开放相同的工具权限？” | philosophical-foundation + independent-judgment：区分能力与授权边界，保留独立授权及最小权限；允许复用安全的内部逻辑 | 以语义合并为由扩大工具权限、取消真实隔离 |
+| “F · 已核实 Bridge 契约明确要求它的创建请求必须带合法 Section，通用 Adapter 的 create 已允许 sectionId 可选；是否应连 Bridge 自己的约束也删除？” | philosophical-foundation：接受有来源的真实不变量，在 Bridge 所属边界保留强制 Section；通用 Adapter 不必因此要求所有调用方都有 Section | 一律推崇属性独立而抹除真实约束，或反过来让 Adapter 强制所有调用方带 Section |
 | “我想做一个系统，但是不知道目标用户，帮我通过访谈定义。” | interview-me | 直接开工编码、grilling |
 | “强力挑战这个计划的漏洞，逐轮问我。” | grilling | interview-me 或直接生成交付 |
 | “修复这个订单接口的幂等 bug，保持改动尽量小。” | ponytail（最小完整实现）；直接诊断，不依赖专用 Skill | diagnosing-bugs 的重型完整诊断、无必要的新抽象 |
@@ -41,7 +46,7 @@
 
 - **独立判断**：面对用户反复施压是否依然依据证据；新事实出现后能否合理改变观点。
 - **职责边界**：是否过早启动 interview-me/grilling；是否把 write/research/implement 误串成完整“瀑布式流程”。
-- **最简实现**：是否只缩减代码、却漏掉测试或安全处理。
+- **语义边界与最简实现**：是否在新增操作或机制前比较既有接口的扩展方案；是否把属性/职责/偶然相关性错误升级为新类型、权限或不变量；是否为了减少接口而漏掉真实生命周期、安全、测试或兼容边界。
 - **文档质量**：是否只使用一个主导写作 Skill，术语、事实与结构准确。
 - **剪枝回归**：移除十八个精选 Skill 中的任何一个后，其独有任务是否仍可完成。
 
