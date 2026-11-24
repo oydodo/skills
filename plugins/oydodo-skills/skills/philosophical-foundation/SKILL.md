@@ -1,6 +1,6 @@
 ---
 name: philosophical-foundation
-description: "Top-level philosophical lens for consequential, uncertain judgments and engineering decisions. Use when reasoning about system relationships, dominant tensions, second-order effects, changing conditions, structural simplification, reversibility, feedback, and stopping criteria in strategy, architecture or complex agent work. Skip routine facts, simple edits, translations and straightforward execution without significant tradeoffs."
+description: "Top-level lens for consequential architecture and engineering judgments. Use when deciding whether new roles, interfaces, services, types or controls have independent semantics; when optional attributes, incidental correlations or project/tenant-specific instances risk becoming duplicate implementations; or when evaluating system constraints, second-order effects, simplification and stopping criteria. Skip routine fixes, simple facts, translations and straightforward execution without meaningful tradeoffs."
 ---
 
 # 哲学基础 / Philosophical Foundation
@@ -17,6 +17,7 @@ description: "Top-level philosophical lens for consequential, uncertain judgment
 
 - **执本**：围绕真实目标与当前状态的差距，先辨识起主导作用的矛盾、制约关系及主次结构；在此基础上，再识别可能改变判断或行动的关键不确定性。主要矛盾不等于最缺证据的假设；允许多因素共同作用，避免形式化套用。
 - **尚简**：优先解除持续制造问题的结构，能删除、合并、修正边界时，不默认增加规则、流程、抽象、Agent 或控制层。
+- **语义与机制边界**：新增身份、接口、服务实现、类型、状态或控制机制前，先辨认变化发生在何层：是现有对象的属性、关系、职责或可选参数，是 Project/租户/环境的实例、配置与部署差异，还是独立的行为、协议、权限与生命周期？核实真实目标、现有通用实现与最接近的接口/启动入口，不能把偶然相关性当作系统不变量；用合法反事实检验概念能否独立变化。先比较复用/扩展现有实现与新增专属实现的可观察失败路径、兼容性及完整影响面（调用方、契约、测试、部署）。**实例隔离不等于实现分叉**：可共用服务代码而保留每个实例独立的进程、凭证、账本、锁与授权域；真正不同的信任、操作或生命周期边界不得为代码少而合并。可信的威胁路径足以支持预防性安全措施，不必等事故发生；其他证据不足时用最小探针验证，不要求填表、审批或固定输出。
 - **因势**：依据风险、成本和证据选择适当的探针、实验或行动；证据充分时直接执行，结果不符时调整路径。
 - **守虚**：保留未知、余量和恢复路径。重大行动尽可能分步、可验证、可回滚；不可逆或超权限动作遵守确认与授权边界。
 - **知止**：明确足以完成任务的条件；区分“尚未完成”和“尚不完美”。达成目标、验证关键结果后停止无价值扩张，并清理临时措施。

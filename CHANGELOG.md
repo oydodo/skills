@@ -6,6 +6,16 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.19] - 2026-11-24
+
+### Changed — 语义与机制边界判断及 Project 实例复用预检
+
+- 情景：P6 `Trusted Main Admission`、P8 `create-unsectioned` 与 `serviceName` 依赖 `hasSection`、P10 `cps_mcp_service.py` / `cps_coordinator` 暴露出同一类偏差——把职责、可选关系、偶然相关性或实例隔离差异未经论证地升级为特权身份、独立操作或专属实现。
+- 在自维护的 `skills/philosophical-foundation/SKILL.md` 中加入「语义与机制边界」规则：新增概念、机制、服务或适配器前核实真实语义、约束来源与合法反事实，区分对象属性、操作语义、实例配置/部署与实现层次，先检查通用工厂与启动入口，并将调用方、契约、测试、部署与安全边界纳入完整比较；明确保留真正独立的生命周期与权限边界，可信安全威胁不必等到事故发生。
+- 在 `core/always-on.md` 第 5 条增加一句简明提示；微调 `ponytail` 在 `registry/skills.yaml` 的 `description_override`，使项目/租户专属服务与 MCP 编码任务更易触发已有最小完整实现检查，保持上游 Skill 正文与固定提交不变，不新增 Skill、审核门禁、Hook 或第三方 fork。
+- 新增 `tests/test_semantic_boundaries.py` 并在 `tests/core-routing.md` 补充 P6、P8、P10（C1–C3）正反行为用例。
+- 未验证：静态构建、分发检查与用例文本不证明独立 Agent 运行时已按此设计触发或避免了过度工程，跨客户端真实行为仍需实测。
+
 ## [0.1.18] - 2026-11-14
 
 ### Fixed — 插件里只留一份插件清单
