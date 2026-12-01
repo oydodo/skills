@@ -96,7 +96,7 @@ def package_agents(output: Path) -> None:
     expected = {entry["name"] for entry in catalog()[1]}
     version, _ = versions()
     owned = owned_entries(BUNDLE)
-    if portable_sig(PORTABLE, owned) != portable_sig(BUNDLE, owned):
+    if portable_sig(PORTABLE, owned, from_bundle=False) != portable_sig(BUNDLE, owned, from_bundle=True):
         raise ValueError("Portable .agents skills differ from the plugin source")
     names = {p.parent.name for p in (PORTABLE / "skills").glob("*/SKILL.md")
              if p.parent.name in owned["skills"]}

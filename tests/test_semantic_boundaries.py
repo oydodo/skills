@@ -79,6 +79,8 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "A1 · P6", "A2 · P6", "B1 ·", "B2 ·",
             "C1 · P10", "C2 · P10", "C3 · P10", "D ·", "E ·", "F ·",
             "G1 · 涌现", "G2 · 伪涌现", "G3 · 实践论",
+            "G4 · 二阶效应", "G5 · 代理指标", "G6 · 守虚",
+            "G7 · 知止", "G8 · 外因主导", "G9 · 经典引文",
         ):
             self.assertIn(scenario, cases)
         for critical in (
@@ -86,6 +88,8 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "serviceName", "cps_mcp_service.py", "--workspace",
             "Bearer token", "SQLite Task Ledger", "独占锁", "Bridge",
             "生命周期", "权限", "Portfolio 编排引擎", "单写所有权",
+            "20 个微服务", "续费率下降", "不可逆数据迁移",
+            "有限目标已经满足", "外部政策变化", "经典引文",
         ):
             self.assertIn(critical, cases)
         self.assertIn("不是已通过的实际 Agent 行为测试", cases)

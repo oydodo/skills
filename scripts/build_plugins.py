@@ -268,11 +268,10 @@ def owned_entries(*roots: Path) -> dict[str, set[str]]:
     }
 
 
-def portable_sig(folder: Path, owned: dict[str, set[str]]) -> dict[str, str]:
+def portable_sig(folder: Path, owned: dict[str, set[str]], *, from_bundle: bool = False) -> dict[str, str]:
     result = {}
     for name in PORTABLE_DIRS:
         result.update(signature(folder, (name,), (), owned[name]))
-    from_bundle = (folder / "core").is_dir()
     for dest, src in PORTABLE_SOURCES.items():
         path = folder / (src if from_bundle else dest)
         if path.is_file():
@@ -327,8 +326,8 @@ def sync(check: bool) -> None:
         if size > MAX_SIZE:
             raise ValueError(f"Skill content exceeds 25MB: {size}")
         before, after = signature(BUNDLE), signature(staging)
-        portable_before = portable_sig(PORTABLE, owned)
-        portable_after = portable_sig(staging, owned)
+        portable_before = portable_sig(PORTABLE, owned, from_bundle=False)
+        portable_after = portable_sig(staging, owned, from_bundle=True)
         changed = before != after
         portable_changed = portable_before != portable_after
         if check:

@@ -23,7 +23,10 @@ class PortableAgentsTest(unittest.TestCase):
         native = {p.parent.name for p in (PORTABLE / "skills").glob("*/SKILL.md")
                   if p.parent.name in owned["skills"]}
         self.assertEqual(native, expected)
-        self.assertEqual(portable_sig(PORTABLE, owned), portable_sig(BUNDLE, owned))
+        self.assertEqual(
+            portable_sig(PORTABLE, owned, from_bundle=False),
+            portable_sig(BUNDLE, owned, from_bundle=True),
+        )
         self.assertEqual((PORTABLE / "SOUL.md").read_bytes(), (ROOT / "core" / "soul.md").read_bytes())
         self.assertFalse((PORTABLE / "AGENTS.md").exists(),
                          "Portable .agents mirror must not ship AGENTS.md and overwrite user files")
