@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Build both platform plugins from the single curated Skill registry.
 
-Source of truth: registry/skills.yaml + skills/ + core/{always-on.md,hooks.json} + CHANGELOG.md + pinned upstream submodules.
+Source of truth: registry/skills.yaml + skills/ + core/{soul.md,hooks.json} + CHANGELOG.md + pinned upstream submodules.
 Generated outputs: plugins/oydodo-skills/{skills,licenses,core,hooks,SOURCES.md,CHANGELOG.md}
-                   and .agents/{skills,licenses,SOURCES.md,CHANGELOG.md}.
+                   and .agents/{skills,licenses,SOUL.md,SOURCES.md,CHANGELOG.md}.
 Only generated contents change; platform-specific manifests keep their identities.
 """
 from __future__ import annotations
@@ -26,7 +26,12 @@ MANIFESTS = ("plugin.json", ".codex-plugin/plugin.json", ".claude-plugin/plugin.
 GENERATED_DIRS = ("skills", "licenses", "core", "hooks")
 GENERATED_FILES = ("SOURCES.md", "CHANGELOG.md")
 PORTABLE_DIRS = ("skills", "licenses")
-PORTABLE_FILES = ("SOURCES.md", "CHANGELOG.md")
+PORTABLE_FILES = ("SOUL.md", "SOURCES.md", "CHANGELOG.md")
+PORTABLE_SOURCES = {
+    "SOUL.md": "core/soul.md",
+    "SOURCES.md": "SOURCES.md",
+    "CHANGELOG.md": "CHANGELOG.md",
+}
 MAX_SIZE = 25 * 1024 * 1024
 
 
@@ -114,15 +119,19 @@ def normalized_skill(original: bytes, name: str, description_override: str | Non
     return (front + value[m.end():]).encode("utf-8")
 
 def copy_core(stage: Path) -> None:
-    """Package one canonical core policy plus its fail-open SessionStart hook."""
-    rules = ROOT / "core" / "always-on.md"
+    """Package one canonical Soul plus its fail-open SessionStart hook."""
+    rules = ROOT / "core" / "soul.md"
     hooks = ROOT / "core" / "hooks.json"
     if any(not p.is_file() or p.is_symlink() for p in (rules, hooks)):
-        raise ValueError("Missing or unsafe core/always-on.md or core/hooks.json")
+        raise ValueError("Missing or unsafe core/soul.md or core/hooks.json")
     content = rules.read_text(encoding="utf-8")
-    for name in ("philosophical-foundation", "independent-judgment", "crux-first-reasoning"):
-        if f"skills/{name}/SKILL.md" not in content:
-            raise ValueError(f"Always-on core is missing reference: {name}")
+    for pointer in (
+        "docs/soul/README.md",
+        "skills/independent-judgment/SKILL.md",
+        "skills/crux-first-reasoning/SKILL.md",
+    ):
+        if pointer not in content:
+            raise ValueError(f"Always-on soul is missing reference: {pointer}")
     payload = json.loads(hooks.read_text(encoding="utf-8"))
     groups = payload.get("hooks", {}).get("SessionStart", [])
     if len(groups) != 1 or len(groups[0].get("hooks", [])) != 1:
@@ -130,9 +139,9 @@ def copy_core(stage: Path) -> None:
     handler = groups[0]["hooks"][0]
     command = handler.get("command")
     if (handler.get("type") != "command" or not isinstance(command, str)
-            or "core/always-on.md" not in command or "exit 0" not in command):
-        raise ValueError("Core Hook must read the packaged rules and fail open")
-    for source, relative in ((rules, "core/always-on.md"), (hooks, "hooks/hooks.json")):
+            or "core/soul.md" not in command or "exit 0" not in command):
+        raise ValueError("Core Hook must read the packaged soul and fail open")
+    for source, relative in ((rules, "core/soul.md"), (hooks, "hooks/hooks.json")):
         dest = stage / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, dest)
@@ -259,11 +268,14 @@ def owned_entries(*roots: Path) -> dict[str, set[str]]:
     }
 
 
-def portable_sig(folder: Path, owned: dict[str, set[str]]) -> dict[str, str]:
+def portable_sig(folder: Path, owned: dict[str, set[str]], *, from_bundle: bool = False) -> dict[str, str]:
     result = {}
     for name in PORTABLE_DIRS:
         result.update(signature(folder, (name,), (), owned[name]))
-    result.update(signature(folder, (), PORTABLE_FILES))
+    for dest, src in PORTABLE_SOURCES.items():
+        path = folder / (src if from_bundle else dest)
+        if path.is_file():
+            result[dest] = hashlib.sha256(path.read_bytes()).hexdigest()
     return result
 
 
@@ -314,8 +326,8 @@ def sync(check: bool) -> None:
         if size > MAX_SIZE:
             raise ValueError(f"Skill content exceeds 25MB: {size}")
         before, after = signature(BUNDLE), signature(staging)
-        portable_before = portable_sig(PORTABLE, owned)
-        portable_after = portable_sig(staging, owned)
+        portable_before = portable_sig(PORTABLE, owned, from_bundle=False)
+        portable_after = portable_sig(staging, owned, from_bundle=True)
         changed = before != after
         portable_changed = portable_before != portable_after
         if check:
@@ -369,8 +381,8 @@ def sync(check: bool) -> None:
                         shutil.copytree(source, target)
                     elif source.exists():
                         shutil.copy2(source, target)
-            for name in PORTABLE_FILES:
-                shutil.copy2(staging / name, PORTABLE / name)
+            for dest, src in PORTABLE_SOURCES.items():
+                shutil.copy2(staging / src, PORTABLE / dest)
             print(f"SYNCED: portable .agents distribution; {len(names)} skills")
 
 

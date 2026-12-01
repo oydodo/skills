@@ -72,8 +72,8 @@ def package(platform: str, output: Path) -> None:
         released = re.search(r"(?m)^## \[([0-9]+\.[0-9]+\.[0-9]+)\] - [0-9]{4}-[0-9]{2}-[0-9]{2}\s*$", notes)
         if released is None or released.group(1) != version:
             raise ValueError(f"Changelog version does not match packaged v{version}")
-        if not {"core/always-on.md", "hooks/hooks.json"}.issubset(inside):
-            raise ValueError("Required always-on policy or SessionStart Hook missing from ZIP")
+        if not {"core/soul.md", "hooks/hooks.json"}.issubset(inside):
+            raise ValueError("Required Soul or SessionStart Hook missing from ZIP")
         hooks = json.loads(verify.read("hooks/hooks.json").decode("utf-8"))
         if not hooks.get("hooks", {}).get("SessionStart"):
             raise ValueError("SessionStart Hook missing from packaged configuration")
@@ -96,7 +96,7 @@ def package_agents(output: Path) -> None:
     expected = {entry["name"] for entry in catalog()[1]}
     version, _ = versions()
     owned = owned_entries(BUNDLE)
-    if portable_sig(PORTABLE, owned) != portable_sig(BUNDLE, owned):
+    if portable_sig(PORTABLE, owned, from_bundle=False) != portable_sig(BUNDLE, owned, from_bundle=True):
         raise ValueError("Portable .agents skills differ from the plugin source")
     names = {p.parent.name for p in (PORTABLE / "skills").glob("*/SKILL.md")
              if p.parent.name in owned["skills"]}
@@ -134,8 +134,10 @@ def package_agents(output: Path) -> None:
                  if re.fullmatch(r"\.agents/skills/[^/]+/SKILL\.md", item)}
         if names != expected or verify.testzip() is not None:
             raise ValueError("Portable ZIP payload verification failed")
-        if not {".agents/SOURCES.md", ".agents/CHANGELOG.md"}.issubset(inside):
-            raise ValueError("Portable provenance or release notes missing")
+        if not {".agents/SOUL.md", ".agents/SOURCES.md", ".agents/CHANGELOG.md"}.issubset(inside):
+            raise ValueError("Portable Soul, provenance or release notes missing")
+        if ".agents/AGENTS.md" in inside:
+            raise ValueError("Portable archive must not overwrite user AGENTS.md")
         notes = verify.read(".agents/CHANGELOG.md").decode("utf-8")
         latest = re.search(r"(?m)^## \[([0-9]+\.[0-9]+\.[0-9]+)\] - ", notes)
         if latest is None or latest.group(1) != version:

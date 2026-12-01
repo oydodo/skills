@@ -1,5 +1,6 @@
 # Selected Skills only; submodules are sources, not automatic installations.
-version: 19
+# Always-on Soul lives in core/soul.md (not an on-demand Skill).
+version: 20
 upstreams:
   addyosmani:
     url: https://github.com/addyosmani/agent-skills
@@ -36,11 +37,6 @@ upstreams:
     module_path: upstream/visual-explainer
     branch: main
 skills:
-  - name: philosophical-foundation
-    source: maintained
-    category: reasoning
-    skill_path: skills/philosophical-foundation
-    capability_layer: philosophy
   - name: independent-judgment
     source: maintained
     category: reasoning

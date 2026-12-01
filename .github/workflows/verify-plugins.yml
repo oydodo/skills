@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "core/**"
+      - "docs/soul/**"
       - "CHANGELOG.md"
       - "skills/**"
       - "registry/skills.yaml"
@@ -14,6 +15,7 @@ on:
       - "scripts/package_plugins.py"
       - ".agents/skills/**"
       - ".agents/licenses/**"
+      - ".agents/SOUL.md"
       - ".agents/SOURCES.md"
       - ".agents/CHANGELOG.md"
       - "tests/test_*.py"

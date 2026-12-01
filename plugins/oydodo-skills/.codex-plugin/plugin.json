@@ -1,12 +1,12 @@
 {
   "name": "oydodo-skills",
-  "version": "0.1.19",
-  "description": "Eighteen curated skills for philosophical judgment, long-term decision navigation, domain modeling, CodeGraph repository navigation, evidence research, prototyping, lean coding, hard-bug diagnosis, agent-instruction quality, manual session retros, visual reporting, and technical writing.",
+  "version": "0.1.20",
+  "description": "Eighteen curated skills plus an always-on Soul for sound judgment, crux-first reasoning, long-term decision navigation, domain modeling, CodeGraph repository navigation, evidence research, prototyping, lean coding, hard-bug diagnosis, agent-instruction quality, manual session retros, visual reporting, and technical writing.",
   "skills": "./skills/",
   "interface": {
     "displayName": "oydodo Skills",
     "shortDescription": "Reasoning, coding and writing",
-    "longDescription": "Philosophical foundation; independent judgment; crux-first reasoning; Wayfinder decision maps; grilling; domain modeling; optional local CodeGraph exploration; evidence research; lightweight prototyping; figure-first visual reports and architecture diagrams; requirements interviews; coding simplicity; hard-bug diagnosis; writing-for-agents; user-invoked retro; and three technical writing skills.",
+    "longDescription": "Always-on Soul (core/soul.md); independent judgment; crux-first reasoning; Wayfinder decision maps; grilling; domain modeling; optional local CodeGraph exploration; evidence research; lightweight prototyping; figure-first visual reports and architecture diagrams; requirements interviews; coding simplicity; hard-bug diagnosis; writing-for-agents; user-invoked retro; crux-first writing; and three technical writing skills.",
     "developerName": "oydodo",
     "category": "Productivity",
     "defaultPrompt": [

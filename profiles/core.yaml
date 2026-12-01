@@ -1,10 +1,10 @@
 # Desired workset only, not automatic runtime activation.
-version: 12
-philosophy_skills:
-  - name: philosophical-foundation
-    role: top_level_philosophical_lens
-    path: skills/philosophical-foundation
-    trigger: consequential_dynamic_system_judgment
+version: 13
+soul:
+  path: core/soul.md
+  portable_mirror: .agents/SOUL.md
+  deep_references: docs/soul/README.md
+  role: always_on_philosophical_and_epistemic_foundation
 foundation_skills:
   - name: independent-judgment
     role: evidence_discipline

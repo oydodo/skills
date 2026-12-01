@@ -8,7 +8,7 @@ on:
       - "package.json"
       - "CHANGELOG.md"
       - "skills/**"
-      - "core/always-on.md"
+      - "core/soul.md"
       - "core/hooks.json"
       - "tests/test_*.py"
       - "upstream/**"
@@ -16,6 +16,7 @@ on:
       - "plugins/oydodo-skills/**"
       - ".agents/skills/**"
       - ".agents/licenses/**"
+      - ".agents/SOUL.md"
       - ".agents/SOURCES.md"
       - ".agents/CHANGELOG.md"
       - "scripts/build_plugins.py"
@@ -79,7 +80,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -- .agents/skills .agents/licenses \
-            .agents/SOURCES.md .agents/CHANGELOG.md \
+            .agents/SOUL.md .agents/SOURCES.md .agents/CHANGELOG.md \
             plugins/oydodo-skills/skills plugins/oydodo-skills/licenses \
             plugins/oydodo-skills/SOURCES.md plugins/oydodo-skills/core \
             plugins/oydodo-skills/hooks plugins/oydodo-skills/CHANGELOG.md \
