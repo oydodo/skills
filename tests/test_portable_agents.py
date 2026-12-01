@@ -17,12 +17,16 @@ from scripts.package_plugins import package_agents
 class PortableAgentsTest(unittest.TestCase):
     def test_one_level_skills_are_identical_to_curated_plugin(self):
         expected = {entry["name"] for entry in catalog()[1]}
-        self.assertEqual(len(expected), 19)
+        self.assertEqual(len(expected), 18)
+        self.assertNotIn("philosophical-foundation", expected)
         owned = owned_entries(BUNDLE)
         native = {p.parent.name for p in (PORTABLE / "skills").glob("*/SKILL.md")
                   if p.parent.name in owned["skills"]}
         self.assertEqual(native, expected)
         self.assertEqual(portable_sig(PORTABLE, owned), portable_sig(BUNDLE, owned))
+        self.assertEqual((PORTABLE / "SOUL.md").read_bytes(), (ROOT / "core" / "soul.md").read_bytes())
+        self.assertFalse((PORTABLE / "AGENTS.md").exists(),
+                         "Portable .agents mirror must not ship AGENTS.md and overwrite user files")
         self.assertTrue((PORTABLE / "plugins" / "marketplace.json").is_file(),
                         "Regeneration must preserve the existing ChatGPT marketplace")
         self.assertFalse((PORTABLE / "hooks").exists(),
@@ -61,8 +65,10 @@ class PortableAgentsTest(unittest.TestCase):
                      and path.count("/") == 3}, expected,
                 )
                 self.assertFalse(any(p.startswith(".agents/plugins/") for p in files))
-                self.assertTrue({".agents/SOURCES.md", ".agents/CHANGELOG.md"}
+                self.assertNotIn(".agents/AGENTS.md", files)
+                self.assertTrue({".agents/SOUL.md", ".agents/SOURCES.md", ".agents/CHANGELOG.md"}
                                 .issubset(files))
+                self.assertEqual(z.read(".agents/SOUL.md"), (ROOT / "core" / "soul.md").read_bytes())
                 self.assertIn(f"## [{version}]", z.read(".agents/CHANGELOG.md").decode())
                 external = {entry["name"] for entry in catalog()[1]
                             if entry["source"] != "maintained"}

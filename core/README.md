@@ -1,15 +1,16 @@
-# 最小核心
+# 常驻 Soul 与最小判断核心
 
-**三个核心 Skill，各司其职**（分工见 [skills/README.md](../skills/README.md)）：
+本目录维护唯一常驻 **Soul** 正文及 Plugin 侧可选的本地 `SessionStart` Hook。
 
-- [philosophical-foundation](../skills/philosophical-foundation/SKILL.md)：方法论底层，按需使用，不强制其他 Skill 走它的流程。
-- [independent-judgment](../skills/independent-judgment/SKILL.md)：证据独立、认识诚实、立场可修正。广泛适用于需要判断的任务，**不是强制分析步骤**。
-- [crux-first-reasoning](../skills/crux-first-reasoning/SKILL.md)：复杂判断与检查、调研汇报中，先识别主要矛盾和主次关系，再验证可能改变判断的关键不确定性，并呈现依据与取舍，帮助用户理解和行动。
+- **[`soul.md`](soul.md)**：单源常驻认识与行动底色，融汇三项思想源流——**毛泽东《矛盾论》《实践论》**、**老子《道德经》**、**约翰·霍兰德《涌现：从混沌到有序》**（含语义与机制边界及四类伪涌现护栏）。深度思想源流与原典按需查阅 [`docs/soul/README.md`](../docs/soul/README.md)。
+- **[`hooks.json`](hooks.json)**：定义可选、失败放行（fail-open）的 `SessionStart` 注入命令，仅供支持 Plugin Hook 的本地运行时读取 `core/soul.md`。
 
-**场景工具**：`interview-me`（关键需求确实缺失）、`grilling`（明确要求挑战）、`ponytail`（编码简化）、`technical-writing` / `technical-documentation` / `technical-language`（选与交付物匹配的一项）。
+**与两个按需判断 Skill 的分工**（详见 [skills/README.md](../skills/README.md)）：
+- [independent-judgment](../skills/independent-judgment/SKILL.md)：证据独立、认识诚实与建设性质疑，广泛适用于需要判断的任务，**不是强制分析步骤**。
+- [crux-first-reasoning](../skills/crux-first-reasoning/SKILL.md)：复杂判断与检查、调研汇报中，先识别主要矛盾和主次关系，再验证可能改变判断的关键不确定性，并呈现依据与取舍。
 
-**本地常驻核心**：[`always-on.md`](always-on.md) 是唯一的简短核心原则正文（包含三个核心 Skill 的本地入口及 GitHub 链接）；[`hooks.json`](hooks.json) 定义可选、失败放行的 SessionStart 注入。发布流程自动将两者打包进 Plugin，无须单独维护本机 AGENTS/CLAUDE 文件。完整 Skill 仍按需加载。Web Plugin 不保证运行这些本地 Hook。
+**多端承载边界**：
+- **Plugin（Claude Code / Codex Plugin）**：构建自动打包 `core/soul.md` 与 `hooks/hooks.json`。它只是辅助判断的轻提示，不是安全控制；文件缺失时静默跳过（fail-open），这种做法不能套用到安全边界上。ChatGPT / Claude 网页端装了 Plugin 也不执行本地 Hook，需要开局生效时可手动将精炼的 `core/soul.md` 粘贴进 Project / Custom Instructions。
+- **原生 `.agents`（Codex / Pi / DSH）**：构建将 `core/soul.md` 同步镜像为 `.agents/SOUL.md`（不命名为 `AGENTS.md`，避免覆盖用户已有配置），**不含 Hook 或 Pi Extension**。客户端不会自动发现名为 `SOUL.md` 的文件，本地常驻需挂载到各客户端的全局指令入口（如 `~/.agents/AGENTS.md`、`~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.pi/agent/AGENTS.md`）。
 
-**常驻提醒的边界**：它只是辅助判断的轻提示，不是安全措施；文件缺失时静默跳过（fail-open），这种做法不能套用到安全控制上。它只在支持 SessionStart Hook 的本地运行时生效，ChatGPT / Claude 网页端装了 Plugin 也仍是按需加载，不能说成全局常驻。情景：0.1.8 引入 Hook 时，只验证了构建和脚本，没有在真实客户端验证注入（见 [CHANGELOG](../CHANGELOG.md) 0.1.8）。
-
-[选用配置](../profiles/core.yaml) · [Skill 索引](../registry/skills.yaml) · [剪枝状态](../registry/curation.yaml)
+[深度思想源流](../docs/soul/README.md) · [选用配置](../profiles/core.yaml) · [Skill 索引](../registry/skills.yaml) · [剪枝状态](../registry/curation.yaml)

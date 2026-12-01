@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 HOOK = ROOT / "core" / "hooks.json"
-CORE = ROOT / "core" / "always-on.md"
+CORE = ROOT / "core" / "soul.md"
 
 
 def command():
@@ -40,7 +40,7 @@ class CoreHookTest(unittest.TestCase):
         )
 
     def install_core(self, content=None):
-        path = self.root / "core" / "always-on.md"
+        path = self.root / "core" / "soul.md"
         path.parent.mkdir(exist_ok=True)
         path.write_text(CORE.read_text(encoding="utf-8") if content is None else content,
                         encoding="utf-8")
@@ -72,7 +72,7 @@ class CoreHookTest(unittest.TestCase):
         self.assert_silent_success(self.run_hook(PLUGIN_ROOT=str(self.root)))
 
     def test_directory_instead_of_file_is_silent(self):
-        (self.root / "core" / "always-on.md").mkdir(parents=True)
+        (self.root / "core" / "soul.md").mkdir(parents=True)
         self.assert_silent_success(self.run_hook(PLUGIN_ROOT=str(self.root)))
 
     def test_cat_failure_is_silent(self):
@@ -86,15 +86,21 @@ class CoreHookTest(unittest.TestCase):
 
     def test_core_links_and_priority(self):
         text = CORE.read_text(encoding="utf-8")
-        for skill in ("philosophical-foundation", "independent-judgment",
-                      "crux-first-reasoning"):
+        self.assertIn("docs/soul/README.md", text)
+        self.assertIn("github.com/oydodo/skills/blob/main/docs/soul/README.md", text)
+        for skill in ("independent-judgment", "crux-first-reasoning"):
             self.assertIn(f"skills/{skill}/SKILL.md", text)
             self.assertIn(f"github.com/oydodo/skills/blob/main/skills/{skill}/SKILL.md", text)
+        self.assertNotIn("skills/philosophical-foundation/SKILL.md", text)
         self.assertLess(text.index("主要矛盾优先"), text.index("关键不确定性从属"))
 
     def test_bundled_assets_match_sources(self):
         bundle = ROOT / "plugins" / "oydodo-skills"
-        self.assertEqual((bundle / "core" / "always-on.md").read_bytes(),
+        self.assertFalse((ROOT / "core" / "always-on.md").exists())
+        self.assertFalse((bundle / "core" / "always-on.md").exists())
+        self.assertEqual((bundle / "core" / "soul.md").read_bytes(),
+                         CORE.read_bytes())
+        self.assertEqual((ROOT / ".agents" / "SOUL.md").read_bytes(),
                          CORE.read_bytes())
         self.assertEqual((bundle / "hooks" / "hooks.json").read_bytes(),
                          HOOK.read_bytes())

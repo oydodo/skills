@@ -6,6 +6,17 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.20] - 2026-12-01
+
+### Changed — 退役 `philosophical-foundation`（19 → 18），升格为三源融合单源常驻 Soul
+
+- 情景：哲学与认识底色不适合作为按需触发的 Skill，且本机 `~/.agents/AGENTS.md`（318 行旧版）、`skills/philosophical-foundation/SKILL.md`（含 `v0.1.19`）与 `core/always-on.md` 长期形成三源漂移；同时 Vault 跨项目常驻 Coordinator 实践暴露出「涌现」认识论缺口（积木自然涌现有效层时，应识别描述而非妄造重引擎），原思想文档亦缺少《实践论》。
+- 新增单源精炼常驻 Soul [`core/soul.md`](core/soul.md) 取代 `core/always-on.md`，融汇三大思想核心：**毛泽东《矛盾论》《实践论》**（结构主次与实践校验闭环）、**老子《道德经》**（知反、不执、尚简、因势、守虚、知止）、**约翰·霍兰德《涌现：从混沌到有序》**，并将 `v0.1.19`「语义与机制边界」及四类伪涌现防滥用护栏合流进同一套结构与边界判断。个人偏好段（`Output style` / `Coordinator` / `面向人的可视化`）继续留在用户本机配置，不进仓库 Soul。
+- 新增按需深度参考目录 [`docs/soul/`](docs/soul/README.md)（`README.md`、`dialectical-materialism.md`、`dao-de-jing.md`、`emergence-and-boundaries.md`），避免将长篇原典塞入常驻上下文。
+- 从 `skills/` 与 `registry/skills.yaml` 移除 `philosophical-foundation`（精选独立 Skill **19 → 18**；保留 `independent-judgment` 与 `crux-first-reasoning` 为按需判断 Skill）；`core/hooks.json` 的现有 fail-open `SessionStart` Hook 改指 `core/soul.md`，不新增跨平台 Hook 抽象或 Pi Extension。
+- 构建脚本同步将 `core/soul.md` 镜像为 `.agents/SOUL.md` 并随 `oydodo-skills-agents.zip` 分发（绝不写入 `.agents/AGENTS.md` 以免覆盖用户配置）；更新 `tests/` 全部契约测试与 `tests/core-routing.md`（补充实践论与涌现正反例）。
+- 未验证：本地静态构建、一致性检查、单元测试与三端 ZIP 打包不证明 Codex/Claude Code/Pi/Antigravity 已在真实会话中自动加载 Soul（`SOUL.md` 不会由客户端自动发现，仍需挂载到各端全局指令入口或信任 Plugin Hook），也不证明 Web Marketplace 同步及真实 Agent A/B 行为效果。
+
 ## [0.1.19] - 2026-11-24
 
 ### Changed — 语义与机制边界判断及 Project 实例复用预检

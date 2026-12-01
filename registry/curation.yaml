@@ -1,11 +1,9 @@
-# Non-destructive curation: historical 80-skill snapshot; 14 selected external, 5 maintained in repository.
-version: 12
+# Non-destructive curation: historical 80-skill snapshot; 14 selected external, 4 maintained Skills in repository (+ always-on Soul in core/soul.md).
+version: 13
 installed_snapshot: 80
-selected_count: 19
+selected_count: 18
 selected_local_count: 14
 selected:
-  philosophy:
-    - philosophical-foundation
   foundation:
     - independent-judgment
   cognition:
@@ -105,6 +103,7 @@ not_selected:
     - codas-review
     - codas-trim-cot
 notes:
+  - philosophical_foundation_retired_as_skill_and_promoted_to_always_on_soul_in_core_soul_md
   - wayfinder_and_dependencies_fetched_unmodified_from_pinned_matt_submodule
   - github_selection_only
   - local_installs_unchanged
