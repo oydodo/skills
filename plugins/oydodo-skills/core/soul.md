@@ -21,17 +21,17 @@
 
 ## 三、按需深挖（不要求每轮加载）
 
-以下相对路径以本仓库或已安装 Plugin 根目录为基准（`docs/soul/` 位于本仓库，无本地仓库时通过 GitHub 链接查阅）：
+以下链接在仓库或 Plugin 的 `core/soul.md` 内可直接点击（若查阅独立解压的 `.agents/SOUL.md`，以 `.agents/` 为根路径；无本地仓库文件时通过 GitHub 链接查阅）：
 
 - **深度思想源流与反例**（《矛盾论》《实践论》《道德经》、霍兰德《涌现》与四类伪涌现、语义边界案例）：
-  `docs/soul/README.md`  
+  [`docs/soul/README.md`](../docs/soul/README.md)  
   https://github.com/oydodo/skills/blob/main/docs/soul/README.md
 - **Independent Judgment**（证据纪律、纠错与建设性质疑）：
-  `skills/independent-judgment/SKILL.md`  
+  [`skills/independent-judgment/SKILL.md`](../skills/independent-judgment/SKILL.md)  
   https://github.com/oydodo/skills/blob/main/skills/independent-judgment/SKILL.md
 - **Crux-First Reasoning**（复杂主次诊断、关键不确定性验证与论证呈现）：
-  `skills/crux-first-reasoning/SKILL.md`  
+  [`skills/crux-first-reasoning/SKILL.md`](../skills/crux-first-reasoning/SKILL.md)  
   https://github.com/oydodo/skills/blob/main/skills/crux-first-reasoning/SKILL.md
 - **版本演进记录**（按需查阅设计背景，不每轮加载）：
-  `CHANGELOG.md`  
+  [`CHANGELOG.md`](../CHANGELOG.md)  
   https://github.com/oydodo/skills/blob/main/CHANGELOG.md
