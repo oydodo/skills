@@ -11,7 +11,7 @@
 | [Matt Pocock](https://github.com/mattpocock/skills) | 31 | 一个 submodule，逐项选取路径 |
 | [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/tree/master/.agents/skills) | 19 | Git submodule + Sparse Checkout，仅检出 `.agents/skills/` |
 | 3 个既有来源 | 3 | 保留原 submodule |
-| 其他来源 | 15 | [13 个已追溯公开来源、2 个本地定制未证实公开上游](other-sources.md)；`code-explainer` 在审计记录中但已排除 |
+| 其他来源 | 15 | [13 个已追溯公开来源（其中 `i-have-adhd` 后续已按用户要求移除、不再接入）、2 个本地定制未证实公开上游](other-sources.md)；`code-explainer` 在审计记录中但已排除 |
 | **合计** | **68** | |
 
 ## 领域汇总
@@ -102,7 +102,7 @@
 
 ### 8. 教学与个人效率 (3)
 
-- `i-have-adhd` — 已核实上游，待接入
+- `i-have-adhd` — 已按用户要求移除，不再接入
 - `scaffold-exercises` — Matt
 - `teach` — Matt
 
@@ -128,6 +128,6 @@
 
 ## 维护边界
 
-- 该文件是本机盘点的**筛选视图**，不是安装指令；其他来源的 15 个仍在筛选清单中，其中 ponytail 已作为 submodule 接入；没有复制其他目录源码，来源审查见 [other-sources.md](other-sources.md)。
+- 该文件是本机盘点的**筛选视图**，不是安装指令；其他来源的 15 个在 2026-10-28 快照清单中（其中 `ponytail` 已作为 submodule 接入，`i-have-adhd` 后续已按用户要求移除、不再接入）；没有复制其他目录源码，来源审查见 [other-sources.md](other-sources.md)。
 - 本仓库对第三方 Git submodule 或稀疏克隆的固定 SHA 作版本管理；多 Skill 仓库仅采用列出的 Skill 路径。
 - [正式精选清单](skills.yaml) 目前仅 **8 个 Skill**（6 个本机已有、2 个仓库自研），未全盘采用 Matt 或 DSH。

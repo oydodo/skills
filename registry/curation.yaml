@@ -1,5 +1,5 @@
 # Non-destructive curation: historical 80-skill snapshot; 14 selected external, 4 maintained Skills in repository (+ always-on Soul in core/soul.md).
-version: 13
+version: 14
 installed_snapshot: 80
 selected_count: 18
 selected_local_count: 14
@@ -65,7 +65,6 @@ not_selected:
     - find-skills
     - nopua
     - write-a-skill
-    - i-have-adhd
   dsh_project_only:
     - record-browser-gif
     - agent-experience
@@ -110,3 +109,4 @@ notes:
   - retained_git_submodules
   - codegraph_is_a_new_maintained_adapter_for_colbymchenry_codegraph_not_the_excluded_codas_skill
   - visual_explainer_selected_from_prior_local_snapshot_as_pinned_nicobailon_upstream
+  - i_have_adhd_removed_by_user
