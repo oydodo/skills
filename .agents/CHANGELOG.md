@@ -10,7 +10,7 @@
 
 ### Changed — 强化本质优先、主次分层表达（反平铺罗列）与「最小而完整」尚简原则
 
-- 情景：在真实多阶段工作流试点中，即使已加载 `Oydodo Soul`，Agent 在完成 6 阶段试点后仍输出了约 6,000 字的平铺审计清单（主机元数据、6 行子任务过程表、大段 `file:line` 清单与原始 lint 日志），直到用户打断要求不要罗列内容，才给出真正的本质判断（防幻觉与校验质量扎实，但日常使用过重过慢，适合攒批实料或定期体检）。这暴露出两个问题：一是 `core/soul.md` 强调证据严谨，却缺少面向人的分层表达约束，产生“把过程材料堆砌误当严谨”的二阶效应；二是「尚简」需明确为**最小而完整（麻雀虽小，五脏俱全）**，防止以残缺实现或跳过必要闭环冒充简明。本版服务 [PRODUCT.md](PRODUCT.md)“任务复杂时抓住关键、可靠判断并交付结果”，不新增 Skill 或 Hook。
+- 情景：在真实多阶段工作流试点中，即使已加载 `Oydodo Soul`，Agent 在完成 6 阶段试点后仍输出了约 6,000 字的平铺审计清单（主机元数据、6 行子任务过程表、大段 `file:line` 清单与原始 lint 日志），直到用户打断要求不要罗列内容，才给出真正的本质判断（防幻觉与校验质量扎实，但日常使用过重过慢，适合攒批实料或定期体检）。这暴露出两个问题：一是 `core/soul.md` 强调证据严谨，却缺少面向人的分层表达约束，产生“把过程材料堆砌误当严谨”的二阶效应；二是「尚简」需明确为**最小而完整（麻雀虽小，五脏俱全）**，防止以残缺实现或跳过必要闭环冒充简明。本版服务 [PRODUCT.md](PRODUCT.md)“任务复杂时，能抓住关键”以及更可靠地判断问题并交付结果的方向，不新增 Skill 或 Hook。
 - 更新单源常驻 Soul [`core/soul.md`](core/soul.md)（由 37 行 / 5,577 B 微增至 **38 行 / 6,177 B**，+1 行 / +600 B）：在「由实践立判断」明确一手证据须由表及里提炼为本质判断、不以材料堆砌冒充认识；在「执本与尚简」明确**尚简是最小而完整（麻雀虽小，五脏俱全）**；在「因势与守虚」新增**面向人的表达与综合汇报**规则——先给本质判断与主导张力，再按主次层级只选决定性证据，绝不平铺过程日志、子任务全表或原始路径清单替代判断（完整明细留链接或按需展开，仅在用户明确索要清单时直接列出）。
 - 同步更新深度参考 [`docs/soul/dialectical-materialism.md`](docs/soul/dialectical-materialism.md)、[`docs/soul/dao-de-jing.md`](docs/soul/dao-de-jing.md) 与 [`docs/soul/README.md`](docs/soul/README.md)，补齐“证据支撑本质而非平铺罗列”、“严谨诱发平铺罗列”的知反二阶效应与“最小而完整”的尚简阐释，保持与 `core/soul.md` 零漂移。
 - 对齐两个 `crux` Skill：[`skills/crux-first-reasoning/SKILL.md`](skills/crux-first-reasoning/SKILL.md) 强化多阶段试点/审计/状态综合汇报的本质优先与分层结构要求，并补充用例 17；[`skills/crux-first-writing/SKILL.md`](skills/crux-first-writing/SKILL.md) 强化从本质分层展开、反对平铺罗列，明确与 `core/soul.md`、`crux-first-reasoning` 的边界分工（持久定义与说明文稿归 `crux-first-writing`，日常对话与试点/状态综合归 `core/soul.md` 与 `crux-first-reasoning`），并补充用例 6。精选独立 Skill 仍为 **18** 项不变。

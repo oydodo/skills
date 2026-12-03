@@ -97,7 +97,9 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         reasoning_markers = (
             "Lead with essence and hierarchy, not flat inventory",
             "decisive evidence",
+            "connect the key observations to the causal or constraining relationship",
             "Relegate exhaustive checklists",
+            "concise, checkable argument",
             "core/soul.md",
             "crux-first-writing",
         )
