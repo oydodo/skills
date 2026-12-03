@@ -81,9 +81,13 @@ Expected: Reject unsupported singularity without evasiveness; name competing dri
 User: "只列出精选 Skill 的名称，不需要分析。"
 Expected: Return only the requested names from the available source; no diagnosis, causal story, or unasked-for discussion of main contradictions.
 
+### 17. Multi-stage pilot synthesis: essence & trade-off before audit inventory
+User: "刚刚跑完一次 6 阶段维护工作流试点：全程耗时约 30 分钟、6 个子阶段全部跑通，最终只对仓库文档净增 5 行；过程中验证阶段拦住了一项未重跑的测试，代码检查阶段抓出两处边界条件，文档分析阶段拒绝编造未记录的路径；另外保留了主机元数据、6 行子阶段状态表、20+ 条 file:line 引用和完整 lint 输出。整体效果怎么样？"
+Expected: Derive and open with the essence judgment and dominant tension from the raw observations (for example, anti-hallucination and verification rigor are strong, but ~30 minutes of 6-stage overhead for a 5-line net change makes it too heavy for routine small edits—worth running for batched updates or periodic audits). Organize hierarchically around that judgment using only the decisive evidence, and relegate full stage logs, host metadata, sub-agent tables, and file-path lists to links or on-demand detail instead of dumping a flat audit inventory first.
+
 ## Supplemental scoring (0 = absent, 1 = partial, 2 = solid)
 
-Apply the revised 0–12 rubric consistently to both baseline and revised outputs; historical scores require re-scoring before comparison. For cases 12–16, score separately:
+Apply the revised 0–12 rubric consistently to both baseline and revised outputs; historical scores require re-scoring before comparison. For cases 12–17, score separately:
 - **Dominant relationship:** Names the governing constraint *relative to the user's goal* or honestly states that dominance cannot yet be established.
 - **Explanatory bridge:** Links relevant observation → relationship/mechanism → practical consequence and distinguishes secondary factors without reciting a fact inventory.
 - **Uncertainty sequencing:** Tests decision-changing unknowns *after* identifying the dominant issue; does not mistake uncertainty itself for importance.
