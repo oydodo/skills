@@ -93,6 +93,7 @@ class CoreHookTest(unittest.TestCase):
             self.assertIn(f"github.com/oydodo/skills/blob/main/skills/{skill}/SKILL.md", text)
         self.assertNotIn("skills/philosophical-foundation/SKILL.md", text)
         self.assertNotIn("](../", text)
+        self.assertLessEqual(len(text.splitlines()), 45)
         self.assertLess(text.index("主要矛盾优先"), text.index("关键不确定性从属"))
 
     def test_bundled_assets_match_sources(self):

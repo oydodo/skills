@@ -1,6 +1,6 @@
 {
   "name": "oydodo-skills",
-  "version": "0.1.20",
+  "version": "0.1.21",
   "description": "Eighteen curated skills plus an always-on Soul for sound judgment, crux-first reasoning, long-term decision navigation, domain modeling, CodeGraph repository navigation, evidence research, prototyping, lean coding, hard-bug diagnosis, agent-instruction quality, manual session retros, visual reporting, and technical writing.",
   "skills": "./skills/",
   "interface": {

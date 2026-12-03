@@ -28,6 +28,12 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "可观察失败路径",
             "可信的威胁路径",
             "不要求填表",
+            "最小而完整（麻雀虽小，五脏俱全）",
+            "面向人的表达与综合汇报",
+            "本质判断与主导张力",
+            "按主次层级展开",
+            "决定性证据",
+            "绝不平铺过程日志、子任务全表或原始路径清单来替代判断",
         ):
             self.assertIn(required, body)
         for relative in (
@@ -42,9 +48,23 @@ class SemanticBoundaryContractTest(unittest.TestCase):
 
     def test_deep_soul_references_exist_for_all_three_pillars(self):
         expected_docs = {
-            "docs/soul/README.md": ("毛泽东辩证唯物主义", "老子《道德经》", "涌现"),
-            "docs/soul/dialectical-materialism.md": ("《矛盾论》", "《实践论》", "实践—认识—再实践—再认识"),
-            "docs/soul/dao-de-jing.md": ("知反", "不执", "尚简", "因势", "守虚", "知止"),
+            "docs/soul/README.md": ("毛泽东辩证唯物主义", "老子《道德经》", "涌现", "最小而完整", "反平铺罗列"),
+            "docs/soul/dialectical-materialism.md": (
+                "《矛盾论》",
+                "《实践论》",
+                "实践—认识—再实践—再认识",
+                "证据支撑本质，而非平铺罗列",
+            ),
+            "docs/soul/dao-de-jing.md": (
+                "知反",
+                "不执",
+                "尚简",
+                "因势",
+                "守虚",
+                "知止",
+                "最小而完整（麻雀虽小，五脏俱全）",
+                "平铺罗列",
+            ),
             "docs/soul/emergence-and-boundaries.md": (
                 "《涌现：从混沌到有序》",
                 "隐式耦合",
@@ -73,6 +93,33 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         generated = (ROOT / "plugins/oydodo-skills/skills/ponytail/SKILL.md").read_text(encoding="utf-8")
         self.assertEqual(original.split("---", 2)[2], generated.split("---", 2)[2])
 
+    def test_crux_skills_align_with_soul_essence_hierarchy_expression(self):
+        reasoning_markers = (
+            "Lead with essence and hierarchy, not flat inventory",
+            "decisive evidence",
+            "Relegate exhaustive checklists",
+            "core/soul.md",
+            "crux-first-writing",
+        )
+        writing_markers = (
+            "unfold it hierarchically",
+            "flat list",
+            "Boundary with `core/soul.md` and `crux-first-reasoning`",
+            "anti-flat-listing",
+        )
+        for skill, markers in (
+            ("crux-first-reasoning", reasoning_markers),
+            ("crux-first-writing", writing_markers),
+        ):
+            for base in (
+                ROOT / "skills" / skill / "SKILL.md",
+                ROOT / ".agents" / "skills" / skill / "SKILL.md",
+                ROOT / "plugins" / "oydodo-skills" / "skills" / skill / "SKILL.md",
+            ):
+                text = base.read_text(encoding="utf-8")
+                for marker in markers:
+                    self.assertIn(marker, text, f"{base} missing expected marker: {marker}")
+
     def test_manual_cases_cover_nontrivial_emergence_and_counterexamples(self):
         cases = (ROOT / "tests/core-routing.md").read_text(encoding="utf-8")
         for scenario in (
@@ -81,6 +128,7 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "G1 · 涌现", "G2 · 伪涌现", "G3 · 实践论",
             "G4 · 二阶效应", "G5 · 代理指标", "G6 · 守虚",
             "G7 · 知止", "G8 · 外因主导", "G9 · 经典引文",
+            "G10 · 多阶段试点汇报与反平铺罗列", "G11 · 尚简即最小而完整",
         ):
             self.assertIn(scenario, cases)
         for critical in (
@@ -90,6 +138,7 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "生命周期", "权限", "Portfolio 编排引擎", "单写所有权",
             "20 个微服务", "续费率下降", "不可逆数据迁移",
             "有限目标已经满足", "外部政策变化", "经典引文",
+            "6 阶段维护工作流试点", "主次层级", "最小而完整（麻雀虽小，五脏俱全）",
         ):
             self.assertIn(critical, cases)
         self.assertIn("不是已通过的实际 Agent 行为测试", cases)
