@@ -6,6 +6,16 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.22] - 2026-12-04
+
+### Changed — 退役 `wayfinder`（18 → 17），并将 `research` 升格为自维护 Skill
+
+- 情景：真实项目中，`wayfinder` 的前置式长链决策盘问与“实践先行、边探边修正”的节奏冲突，且耦合外部 Issue Tracker 假设，从未顺畅跑通；与此同时，跨会话调研沉淀中“一手资料核验 + 正反两面证据等重记录（含否决理由、红线与盲区）+ 默认落盘”属于调研方法本身，不应由 Coordinator 编排层代劳。本次调整服务 [PRODUCT.md](PRODUCT.md)“少而精”与“各自独立，不做强制编排”的方向。
+- 移除 `wayfinder` 并取消单成员的 `navigation` 能力层：从 `registry/skills.yaml` 移除精选条目、退回 `registry/curation.yaml` 的 `not_selected.matt`，并清理 `profiles/core.yaml`、README、分发文档与 Plugin 清单中的 Wayfinder 描述与示例提示词。同源 Matt 的其余 6 项 Skill（`grilling`、`domain-modeling`、`prototype`、`diagnosing-bugs`、`writing-for-agents`、`retro`）继续从固定提交原样构建，`retro` 仍保留 `disable-model-invocation: true` 与 Codex `allow_implicit_invocation: false`。
+- 将 `research` 从上游 12 行简版升格为仓库自维护 Skill（[`skills/research/SKILL.md`](skills/research/SKILL.md)，29 行 / 3,506 B，附 `agents/openai.yaml` 与 `references/evaluation.md`，保留 `mattpocock/skills@59db609` MIT 来源标注）：明确一手资料校验、正反两面证据等重记录（优点与缺点/否决理由/许可与安全隔离红线/缺失原语/盲区并重）、本质优先分层结构、默认沉淀为仓库引用文档，以及零 Issue Tracker 依赖和顶层可委派、已作为 Worker 时直接执行不嵌套派生的运行时边界。
+- 精选数量变化：独立精选 Skill **18 → 17**；固定上游第三方 Skill **14 → 12**（其中 Matt **8 → 6**，其余上游 6 项不变，仍来自 7 个固定 Git Submodule）；自维护 Skill **4 → 5**（`independent-judgment`、`crux-first-reasoning`、`crux-first-writing`、`codegraph`、`research`）。同步更新 `tests/core-routing.md` 及全部静态契约/回归测试。
+- 未验证：本次仅完成本地构建、一致性检查、单元测试与三端 ZIP 打包校验；各客户端运行时加载与发现、ChatGPT / Claude Web Marketplace 同步，以及自维护 `research` 相对旧版 12 行简版的同模型有/无 A/B 行为效果均未实测。
+
 ## [0.1.21] - 2026-12-03
 
 ### Changed — 强化本质优先、主次分层表达（反平铺罗列）与「最小而完整」尚简原则

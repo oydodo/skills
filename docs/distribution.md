@@ -1,6 +1,6 @@
 # Unified portable Agents / ChatGPT / Claude distribution
 
-`registry/skills.yaml` is the source of truth for the selected 18-Skill set and curated trigger descriptions. The four maintained Skill bodies (two reasoning cores, `crux-first-writing`, and the CodeGraph adapter) live in `skills/`; the canonical always-on Soul and optional Plugin hook definition live in `core/soul.md` and `core/hooks.json` (with deep philosophical references in `docs/soul/`); fourteen third-party bodies and their resources come from pinned Git submodules under `upstream/`. Do not directly edit either generated distribution: `plugins/oydodo-skills/skills/` or `.agents/skills/`. Both come from one staging build; the latter is the preferred native Codex, Pi, and DSH path.
+`registry/skills.yaml` is the source of truth for the selected 17-Skill set and curated trigger descriptions. The five maintained Skill bodies (two reasoning cores, `crux-first-writing`, `research`, and the CodeGraph adapter) live in `skills/`; the canonical always-on Soul and optional Plugin hook definition live in `core/soul.md` and `core/hooks.json` (with deep philosophical references in `docs/soul/`); twelve third-party bodies and their resources come from pinned Git submodules under `upstream/`. Do not directly edit either generated distribution: `plugins/oydodo-skills/skills/` or `.agents/skills/`. Both come from one staging build; the latter is the preferred native Codex, Pi, and DSH path.
 
 ## Updating
 
@@ -43,7 +43,7 @@ The native release intentionally **omits** Plugin Hooks and `.agents/plugins/mar
 
 ## Pi Package — one Git install and batch update
 
-Pi supports packages containing only Skills. This repository now declares a root `package.json` with `pi.skills: ["./.agents/skills"]`, so Pi can consume all 18 Skills from the **same generated native tree**. No Pi-specific Skill fork or executable extension is included. The Pi package does not run custom scripts or install CodeGraph/MCP services.
+Pi supports packages containing only Skills. This repository now declares a root `package.json` with `pi.skills: ["./.agents/skills"]`, so Pi can consume all 17 Skills from the **same generated native tree**. No Pi-specific Skill fork or executable extension is included. The Pi package does not run custom scripts or install CodeGraph/MCP services.
 
 Install one Git package globally:
 
@@ -68,7 +68,7 @@ pi update --extensions
 
 The pinned Matt submodule also supplies `writing-for-agents` (agent-consumed documents), `diagnosing-bugs` (hard failures needing reproducible evidence), and `retro` (an **explicitly user-invoked** coding-agent session retrospective). They are copied without changes to their instruction bodies, along with their supporting references, scripts, and licenses. They do **not** run on SessionStart and do not add global hooks.
 
-For Claude, the build preserves upstream `disable-model-invocation: true` in `SKILL.md` for user-only skills, including existing `wayfinder`. For Codex, it keeps or adds `policy.allow_implicit_invocation: false` in the packaged `agents/openai.yaml`. This is an intentionally narrow portability exception beyond the common `name` and `description` fields; client behavior still requires real-world testing, particularly in Web.
+For Claude, the build preserves upstream `disable-model-invocation: true` in `SKILL.md` for user-only skills (currently `retro`). For Codex, it keeps or adds `policy.allow_implicit_invocation: false` in the packaged `agents/openai.yaml`. This is an intentionally narrow portability exception beyond the common `name` and `description` fields; client behavior still requires real-world testing, particularly in Web.
 
 ## CodeGraph adapter (optional local tool)
 
@@ -101,6 +101,6 @@ Do not equate successful ZIP building with actual auto-invocation accuracy. Main
 
 1. In Claude Web, open **Customize → Plugins → Add → Add marketplace → Add from a repository** (labels can vary by rollout).
 2. Enter `oydodo/skills` or `https://github.com/oydodo/skills`, add the marketplace, then add the **single** `oydodo-skills` plugin.
-3. Start a fresh chat and verify the eighteen independent skills with the `/` menu or chat `+` menu. Avoid keeping duplicate standalone skill names active.
+3. Start a fresh chat and verify the seventeen independent skills with the `/` menu or chat `+` menu. Avoid keeping duplicate standalone skill names active.
 
 Anthropic [documents personal Git marketplace installation](https://support.claude.com/en/articles/13837440-use-plugins-in-claude). This is preferable to repeatedly uploading ZIP files, but **do not claim every push automatically reaches an installed personal plugin** until the sync cadence has been observed on the actual account. If the marketplace UI is unavailable, upload `oydodo-skills-claude.zip` from the [latest release](https://github.com/oydodo/skills/releases/latest) and manually replace it for updates.

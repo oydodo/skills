@@ -9,9 +9,8 @@ DO NOT edit here. Edit registry/skills.yaml, maintained skills, or the pinned su
 | crux-first-reasoning | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | crux-first-writing | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | grilling | [mattpocock](https://github.com/mattpocock/skills) | 59db609eb1e18aaf59b63284d0e52255aff0c63c | Curated trigger description; body unmodified |
-| wayfinder | [mattpocock](https://github.com/mattpocock/skills) | 59db609eb1e18aaf59b63284d0e52255aff0c63c | Body unmodified |
 | domain-modeling | [mattpocock](https://github.com/mattpocock/skills) | 59db609eb1e18aaf59b63284d0e52255aff0c63c | Body unmodified |
-| research | [mattpocock](https://github.com/mattpocock/skills) | 59db609eb1e18aaf59b63284d0e52255aff0c63c | Body unmodified |
+| research | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | prototype | [mattpocock](https://github.com/mattpocock/skills) | 59db609eb1e18aaf59b63284d0e52255aff0c63c | Body unmodified |
 | diagnosing-bugs | [mattpocock](https://github.com/mattpocock/skills) | 59db609eb1e18aaf59b63284d0e52255aff0c63c | Curated trigger description; body unmodified |
 | ponytail | [ponytail](https://github.com/DietrichGebert/ponytail) | 09c434ab73ca43761c5d8b0c5d341926c2fba710 | Curated trigger description; body unmodified |
