@@ -12,7 +12,7 @@ description: "Investigate a question against primary sources, evaluate external 
 1. **Verify against primary sources.** Check official documentation, source code, specifications, or empirical command outputs directly. Trace every load-bearing claim back to the artifact that owns it rather than treating secondary write-ups or re-quotes as independent evidence. Cite exact URLs, `file:line` pointers, or commit SHAs.
 2. **Record both sides equally.** Document positive value (what works, strengths, adoptable patterns) alongside negative evidence (downsides, rejection rationale, license/security/isolation redlines, missing primitives, and blind spots) at equal rigor. A rejected tool or pattern remains a high-value deliverable when its failure modes are written down clearly enough to prevent blind re-investigation.
 3. **Lead with essence and hierarchy.** Open with the core verdict, applicability, and governing trade-off, then unfold hierarchically by the key dimensions that decide the question. Relegate exhaustive quotes, raw logs, and full link inventories to appendices or references rather than flat dumps. Explicitly separate verified facts from unverified claims and open unknowns.
-4. **Persist by default.** Write the findings to a single cited Markdown file matching the repository's existing convention (`docs/research/`, `docs/notes/`, or a sensible `docs/` path when none exists, stating the path clearly). Skip writing a file only when the user explicitly requests a throwaway chat answer or the environment lacks write access; never claim a file was saved without writing it.
+4. **Persist by default.** Write the findings to a single cited Markdown file matching the repository's existing convention (`docs/research/`, `docs/notes/`, or a sensible `docs/` path when none exists, stating the path clearly). Skip writing a file only when the user or task explicitly forbids writes, requests a throwaway chat answer, or the environment lacks write access; never claim a file was saved without writing it.
 
 ## Runtime & Boundaries
 
@@ -26,4 +26,4 @@ description: "Investigate a question against primary sources, evaluate external 
 - Both positive value and negative evidence (downsides, rejection rationale, redlines, missing primitives, blind spots) are recorded with equal clarity.
 - Findings are written to the stated repository Markdown path (unless explicitly throwaway or read-only).
 
-For evaluation cases, see `references/evaluation.md`.
+For evaluation cases, see `references/evaluation.md`. Adapted from `mattpocock/skills@59db609` `research` (MIT).
