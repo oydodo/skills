@@ -1,10 +1,12 @@
 # 自维护 Skill
 
-本目录是本仓库自己维护的 4 个 Skill 的源码：两个判断核心 `independent-judgment`、`crux-first-reasoning`，写作 Skill `crux-first-writing`，以及 CodeGraph 工具适配 `codegraph`。
+本目录是本仓库自己维护的 5 个 Skill 的源码：两个判断核心 `independent-judgment`、`crux-first-reasoning`，写作 Skill `crux-first-writing`，调研 Skill `research`，以及 CodeGraph 工具适配 `codegraph`。
 
 原 `philosophical-foundation` 已从按需 Skill 退役，升格为单源常驻 Soul（[`core/soul.md`](../core/soul.md)，深度思想源流见 [`docs/soul/README.md`](../docs/soul/README.md)）。
 
 `crux-first-writing` 是 `crux-first-reasoning` 在写作上的对应：后者围绕主要矛盾组织判断，前者围绕对象的本质组织讲“它是什么”的文字，每次修改都从本质重写受影响的整段。它先于其他写作 Skill，那些 Skill 管文体和措辞。
+
+`research` 负责基于一手资料开展外部调研与方案评估，等重记录正反两面证据（含否决理由、红线与盲区）并默认沉淀为带引用的仓库 Markdown 文档，不依赖外部 Issue Tracker。
 
 不在这里的：第三方 Skill 在 `upstream/` 以固定提交引入；`.agents/skills/` 和 `plugins/oydodo-skills/skills/` 里是构建生成的副本，不在那里改。
 

@@ -17,8 +17,11 @@ from scripts.package_plugins import package_agents
 class PortableAgentsTest(unittest.TestCase):
     def test_one_level_skills_are_identical_to_curated_plugin(self):
         expected = {entry["name"] for entry in catalog()[1]}
-        self.assertEqual(len(expected), 18)
+        self.assertEqual(len(expected), 17)
         self.assertNotIn("philosophical-foundation", expected)
+        self.assertNotIn("wayfinder", expected)
+        self.assertFalse((PORTABLE / "skills" / "wayfinder").exists())
+        self.assertFalse((BUNDLE / "skills" / "wayfinder").exists())
         owned = owned_entries(BUNDLE)
         native = {p.parent.name for p in (PORTABLE / "skills").glob("*/SKILL.md")
                   if p.parent.name in owned["skills"]}
@@ -38,7 +41,7 @@ class PortableAgentsTest(unittest.TestCase):
         self.assertFalse((PORTABLE / ".dsh").exists())
 
     def test_cross_harness_invocation_policy_and_resources(self):
-        for name in ("retro", "wayfinder"):
+        for name in ("retro",):
             with self.subTest(manual=name):
                 meta = yaml.safe_load(
                     (PORTABLE / "skills" / name / "agents" / "openai.yaml")
@@ -77,7 +80,7 @@ class PortableAgentsTest(unittest.TestCase):
                             if entry["source"] != "maintained"}
                 for name in external:
                     self.assertIn(f".agents/licenses/{name}-LICENSE", files)
-                self.assertEqual(len(external), 14)
+                self.assertEqual(len(external), 12)
 
 
 if __name__ == "__main__":

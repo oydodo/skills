@@ -1,5 +1,5 @@
 # Desired workset only, not automatic runtime activation.
-version: 13
+version: 14
 soul:
   path: core/soul.md
   portable_mirror: .agents/SOUL.md
@@ -27,16 +27,11 @@ cognition_skills:
     role: refine_domain_concepts_and_decisions
     path: upstream/mattpocock-skills/skills/engineering/domain-modeling
     trigger: active_domain_model_design
-navigation_skills:
-  - name: wayfinder
-    role: long_horizon_decision_navigation
-    path: upstream/mattpocock-skills/skills/engineering/wayfinder
-    trigger: uncertain_multisession_destination
 investigation_skills:
   - name: research
-    role: primary_source_research
-    path: upstream/mattpocock-skills/skills/engineering/research
-    trigger: delegated_research_with_written_result
+    role: primary_source_both_sides_research
+    path: skills/research
+    trigger: primary_source_research_or_external_evaluation
   - name: prototype
     role: throwaway_design_probe
     path: upstream/mattpocock-skills/skills/engineering/prototype
@@ -90,10 +85,9 @@ routing:
   philosophy_does_not_override_evidence_or_safety: true
   crux_for_consequential_analysis: true
   interview_only_when_essential: true
-  grilling_when_requested_or_by_wayfinder: true
+  grilling_when_requested: true
   writing_select_one_primary: true
-  wayfinder_only_for_uncertain_multisession_goals: true
-  wayfinder_do_not_claim_persistence_without_storage_receipt: true
+  research_record_both_sides_and_persist_by_default: true
   skip_unneeded_layers: true
   project_specific_skills: not_global
   codegraph_requires_local_cli_or_mcp_and_index: true

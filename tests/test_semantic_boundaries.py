@@ -122,6 +122,38 @@ class SemanticBoundaryContractTest(unittest.TestCase):
                 for marker in markers:
                     self.assertIn(marker, text, f"{base} missing expected marker: {marker}")
 
+    def test_wayfinder_retired_and_research_maintained_contract(self):
+        registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
+        entries = registry["skills"]
+        by_name = {s["name"]: s for s in entries}
+        self.assertEqual(len(entries), 17)
+        self.assertNotIn("wayfinder", by_name)
+        self.assertFalse((ROOT / ".agents/skills/wayfinder").exists())
+        self.assertFalse((ROOT / "plugins/oydodo-skills/skills/wayfinder").exists())
+
+        research_entry = by_name["research"]
+        self.assertEqual(research_entry["source"], "maintained")
+        self.assertEqual(research_entry["skill_path"], "skills/research")
+
+        source = (ROOT / "skills/research/SKILL.md").read_bytes()
+        for rel in (
+            ".agents/skills/research/SKILL.md",
+            "plugins/oydodo-skills/skills/research/SKILL.md",
+        ):
+            self.assertEqual(source, (ROOT / rel).read_bytes())
+
+        text = source.decode("utf-8")
+        for marker in (
+            "primary sources",
+            "negative evidence",
+            "downsides",
+            "rejection rationale",
+            "redlines",
+            "blind spots",
+            "issue-tracker",
+        ):
+            self.assertIn(marker, text.lower(), f"skills/research/SKILL.md missing marker: {marker}")
+
     def test_manual_cases_cover_nontrivial_emergence_and_counterexamples(self):
         cases = (ROOT / "tests/core-routing.md").read_text(encoding="utf-8")
         for scenario in (

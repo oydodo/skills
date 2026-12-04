@@ -1,6 +1,6 @@
 # Selected Skills only; submodules are sources, not automatic installations.
 # Always-on Soul lives in core/soul.md (not an on-demand Skill).
-version: 20
+version: 21
 upstreams:
   addyosmani:
     url: https://github.com/addyosmani/agent-skills
@@ -66,20 +66,15 @@ skills:
     capability_layer: cognition
     description_override: >-
       Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
-  - name: wayfinder
-    source: mattpocock
-    category: planning
-    skill_path: upstream/mattpocock-skills/skills/engineering/wayfinder
-    capability_layer: navigation
   - name: domain-modeling
     source: mattpocock
     category: reasoning
     skill_path: upstream/mattpocock-skills/skills/engineering/domain-modeling
     capability_layer: cognition
   - name: research
-    source: mattpocock
+    source: maintained
     category: research
-    skill_path: upstream/mattpocock-skills/skills/engineering/research
+    skill_path: skills/research
     capability_layer: investigation
   - name: prototype
     source: mattpocock
