@@ -81,6 +81,11 @@ class PortableAgentsTest(unittest.TestCase):
                 for name in external:
                     self.assertIn(f".agents/licenses/{name}-LICENSE", files)
                 self.assertEqual(len(external), 11)
+                self.assertIn(".agents/skills/interview-me/LICENSE", files)
+                self.assertEqual(
+                    z.read(".agents/skills/interview-me/LICENSE"),
+                    (ROOT / "skills/interview-me/LICENSE").read_bytes(),
+                )
 
 
 if __name__ == "__main__":

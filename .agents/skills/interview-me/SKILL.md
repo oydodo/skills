@@ -234,4 +234,4 @@ After applying interview-me:
 - [ ] Upon receiving explicit confirmation, stopped the turn immediately without invoking tools or starting downstream work
 - [ ] Any handoff to a downstream skill (`scout`, `research`, `prototype`, `grilling`) was framed in terms of the confirmed intent, not the original underspecified ask
 
-For evaluation cases, see `references/evaluation.md`. Adapted from `addyosmani/agent-skills@aeac41d` `interview-me` (MIT).
+For evaluation cases, see `references/evaluation.md`. Adapted from `addyosmani/agent-skills@aeac41d` `interview-me` (MIT; see `LICENSE`).

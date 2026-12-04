@@ -77,7 +77,7 @@ def pinned_commit(module_path: str) -> str:
     return installed
 
 
-def files_under(source: Path):
+def files_under(source: Path, *, include_license: bool = False):
     if not source.is_dir() or source.is_symlink():
         raise ValueError(f"Missing or unsafe Skill source: {source}")
     # A Skill is a directory inside one plugin; an upstream's own plugin
@@ -91,7 +91,7 @@ def files_under(source: Path):
             continue
         if path.is_symlink():
             raise ValueError(f"Symlink in Skill source: {path}")
-        if path.is_file() and path.name not in {"LICENSE", "LICENSE.md"}:
+        if path.is_file() and (include_license or path.name not in {"LICENSE", "LICENSE.md"}):
             yield path, rel
 
 
@@ -168,7 +168,7 @@ def make_tree(stage: Path) -> list[str]:
                 raise ValueError(f"Skill {name} is outside its declared submodule")
         destination = stage / "skills" / name
         count = 0
-        for item, relfile in files_under(source):
+        for item, relfile in files_under(source, include_license=(entry["source"] == "maintained")):
             dest = destination / relfile
             dest.parent.mkdir(parents=True, exist_ok=True)
             content = item.read_bytes()

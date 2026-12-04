@@ -181,6 +181,8 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "Out of scope",
             "Frontier",
             "[fog]",
+            "≤3 turns within one session",
+            ">3 turns, cross-session, or preserving material rejected paths",
             "docs/notes/YYYY-MM-DD-<slug>.md",
             "[探索中]",
             "[现行]",
@@ -190,6 +192,8 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "触发场景",
             "复议条件",
             "探路脉络",
+            "record the prototype path and takeaway",
+            "standalone requests for `interview-me`, `research`, `prototype`, or `grilling`",
             "issue-tracker",
             "interview-me",
             "research",
@@ -215,6 +219,19 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         self.assertTrue((ROOT / "skills/interview-me/references/evaluation.md").is_file())
         self.assertFalse((ROOT / ".agents/licenses/interview-me-LICENSE").exists())
         self.assertFalse((ROOT / "plugins/oydodo-skills/licenses/interview-me-LICENSE").exists())
+        license_source = (ROOT / "skills/interview-me/LICENSE").read_bytes()
+        for rel in (
+            ".agents/skills/interview-me/LICENSE",
+            "plugins/oydodo-skills/skills/interview-me/LICENSE",
+        ):
+            self.assertEqual(license_source, (ROOT / rel).read_bytes())
+        license_text = license_source.decode("utf-8")
+        for notice in (
+            "MIT License",
+            "Copyright (c) 2025 Addy Osmani",
+            "Permission is hereby granted, free of charge",
+        ):
+            self.assertIn(notice, license_text)
         interview_text = interview_source.decode("utf-8")
         for marker in (
             "HYPOTHESIS:",
@@ -229,7 +246,7 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "prototype",
             "grilling",
             "addyosmani/agent-skills@aeac41d",
-            "(MIT)",
+            "(MIT; see `LICENSE`)",
         ):
             self.assertIn(marker, interview_text, f"skills/interview-me/SKILL.md missing marker: {marker}")
         for stale in (
