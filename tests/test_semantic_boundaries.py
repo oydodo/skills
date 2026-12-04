@@ -300,32 +300,36 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         meta = yaml.safe_load((ROOT / "skills/context-audit/agents/openai.yaml").read_text(encoding="utf-8"))
         self.assertIs(meta["policy"]["allow_implicit_invocation"], False)
 
-        body_lines = [line for line in body.splitlines() if line.strip() or True]
+        body_lines = body.splitlines()
         self.assertLessEqual(len(skill_text.splitlines()), 70)
         self.assertGreaterEqual(len(body_lines), 35)
 
         for marker in (
+            "Write boundary (both modes)",
+            "read-only by default",
+            "disposable isolated experiment copies/worktrees",
+            "explicit human authorization",
             "Mode 1",
             "audit",
             "byte and line counts",
-            "3 buckets",
-            "Duplicates code or environment truth",
-            "Mechanically enforceable",
-            "Irreducible judgment call",
-            "read-only",
-            "scheduled or unattended runs",
-            "explicitly authorized by the user",
             "deliverable skills/docs",
+            "agent-governance/steering",
+            "3 mutually exclusive buckets",
+            "Already enforced or directly derivable from code/environment",
+            "Mechanically enforceable but not yet enforced in code",
+            "Irreducible judgment call",
             "Mode 2",
             "ablate",
             "not covered by this task set",
-            "Pre-register",
+            "whole instruction sets",
+            "tested set granularity",
             "3 fresh isolated replicates",
-            "Audit leakage",
+            "host-injected system/rule context",
             "actually opened/read",
+            "inconclusive",
             "independent judge model",
-            "human-gated deletion",
-            "deterministic test or lint",
+            "item-level evidence",
+            "deterministic tests or lints",
             "No fabricated ablation",
             "writing-for-agents",
             "retro",
@@ -341,6 +345,9 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "Mode 1",
             "Mode 2",
             "read-only",
+            "disposable isolated",
+            "inconclusive",
+            "item-level evidence",
             "writing-for-agents",
             "retro",
             "out-of-scope",
