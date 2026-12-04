@@ -1,7 +1,7 @@
-# Non-destructive curation: historical 80-skill snapshot; 11 selected external, 7 maintained Skills in repository (+ always-on Soul in core/soul.md).
-version: 16
+# Non-destructive curation: historical 80-skill snapshot; 11 selected external, 8 maintained Skills in repository (+ always-on Soul in core/soul.md).
+version: 17
 installed_snapshot: 80
-selected_count: 18
+selected_count: 19
 selected_local_count: 11
 selected:
   foundation:
@@ -22,6 +22,7 @@ selected:
   agent_quality:
     - writing-for-agents
     - retro
+    - context-audit
   visualization:
     - visual-explainer
   writing:
@@ -107,6 +108,7 @@ notes:
   - research_promoted_from_matt_stub_to_maintained_skill_in_v0_1_22
   - scout_added_as_maintained_tracker_free_pathfinding_skill_in_v0_1_23
   - interview_me_promoted_to_maintained_skill_and_addyosmani_submodule_removed_in_v0_1_23
+  - context_audit_added_as_maintained_explicit_only_skill_in_v0_1_24
   - remaining_six_matt_skills_fetched_unmodified_from_pinned_matt_submodule
   - github_selection_only
   - local_installs_unchanged

@@ -1,0 +1,5 @@
+interface:
+  display_name: Context Audit
+  short_description: Audit repo agent prose, replace rules with checks, and run blinded A/B/C ablation.
+policy:
+  allow_implicit_invocation: false

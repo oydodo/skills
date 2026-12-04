@@ -1,6 +1,6 @@
 # 自维护 Skill
 
-本目录是本仓库自己维护的 7 个 Skill 的源码：两个判断核心 `independent-judgment`、`crux-first-reasoning`，需求访谈 Skill `interview-me`，轻探路 Skill `scout`，调研 Skill `research`，写作 Skill `crux-first-writing`，以及 CodeGraph 工具适配 `codegraph`。
+本目录是本仓库自己维护的 8 个 Skill 的源码：两个判断核心 `independent-judgment`、`crux-first-reasoning`，需求访谈 Skill `interview-me`，轻探路 Skill `scout`，调研 Skill `research`，写作 Skill `crux-first-writing`，CodeGraph 工具适配 `codegraph`，以及显式调用的跨仓上下文审计与消融 Skill `context-audit`。
 
 原 `philosophical-foundation` 已从按需 Skill 退役，升格为单源常驻 Soul（[`core/soul.md`](../core/soul.md)，深度思想源流见 [`docs/soul/README.md`](../docs/soul/README.md)）。
 
@@ -11,6 +11,8 @@
 `interview-me` 负责在关键需求缺失或用户显式请求时以单题附猜测访谈澄清真实意图，直至 ~95% 把握并以显式确认收口（由 `addyosmani/agent-skills@aeac41d` `interview-me`（MIT）演进而来，已移除未安装的外部下游 Skill 指针并对齐本仓原生协作与扁平笔记约定）。
 
 `research` 负责基于一手资料开展外部调研与方案评估，等重记录正反两面证据（含否决理由、红线与盲区）并默认沉淀为带引用的仓库 Markdown 文档，不依赖外部 Issue Tracker（由 `mattpocock/skills@59db609` `research`（MIT）演进而来）。
+
+`context-audit` 为**仅限显式手动或定时调用**的跨仓 Agent 散文审计 Skill（`disable-model-invocation: true` / `allow_implicit_invocation: false`）：模式 1（默认）盘点仓库内全部 Agent 可读散文并三分类（删重复、转机械检查、留极简判断），定时/无人值守运行严格只读、删改需人工授权；模式 2 提供预注册剪枝阈值、3 次隔离复现、工具轨迹防泄漏审查与独立模型盲评的 A/B/C 消融协议（并显式保护低频/超纲专项 Skill 不被误删），无隔离多跑能力时诚实标明未执行。与 `writing-for-agents`（单篇写作工艺）和 `retro`（单会话日志复盘）正交。
 
 不在这里的：第三方 Skill 在 `upstream/` 以固定提交引入；`.agents/skills/` 和 `plugins/oydodo-skills/skills/` 里是构建生成的副本，不在那里改。
 

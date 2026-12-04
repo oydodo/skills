@@ -1,13 +1,13 @@
 # 精选与剪枝
 
-**当前精选 18 个独立 Skill + 1 份常驻 Soul**：原 `philosophical-foundation` 已退役为常驻 Soul（[`core/soul.md`](../core/soul.md)），按需判断核心保留 `independent-judgment` 与 `crux-first-reasoning` 两项；其余能力按实际任务触发。原版第三方 Skill 通过固定 commit 的 Submodule 分发，不直接修改指令正文；构建保留用户主动触发标志。
+**当前精选 19 个独立 Skill + 1 份常驻 Soul**：原 `philosophical-foundation` 已退役为常驻 Soul（[`core/soul.md`](../core/soul.md)），按需判断核心保留 `independent-judgment` 与 `crux-first-reasoning` 两项；其余能力按实际任务触发。原版第三方 Skill 通过固定 commit 的 Submodule 分发，不直接修改指令正文；构建保留用户主动触发标志。
 
 | 状态 | 数量 | 说明 |
 | --- | ---: | --- |
 | 常驻 Soul | 1 | `core/soul.md`（非按需 Skill；三源融合：毛泽东《矛盾论》《实践论》、老子《道德经》、霍兰德《涌现》） |
-| 精选 Skill | 18 | 判断 1 / 认知 4 / 探路调研原型 3 / 编码与故障 3 / Agent 质量 2 / 可视化 1 / 技术表达 4 |
+| 精选 Skill | 19 | 判断 1 / 认知 4 / 探路调研原型 3 / 编码与故障 3 / Agent 质量 3 / 可视化 1 / 技术表达 4 |
 | 第三方精选 | 11 | 来自 6 个受控 Git Submodule，其中 Matt 的 6 项 Skill 来自同一个 Submodule |
-| 自维护精选 | 7 | 两个判断核心 + `interview-me` + `scout` + `research` + `crux-first-writing` + `codegraph` 工具适配 |
+| 自维护精选 | 8 | 两个判断核心 + `interview-me` + `scout` + `research` + `crux-first-writing` + `codegraph` 工具适配 + `context-audit` |
 | Matt 未选中 | 24 | 如 wayfinder、code-review、tdd、implement-spec；避免无需求地引入完整工程编排或前置式盘问 |
 | DSH 项目专用 | 19 | 不进入通用精选 |
 | 其他未选中 | 10 | 按真实任务与效果再考虑 |
@@ -16,6 +16,7 @@
 
 ## 本轮取舍与保留边界
 
+- 新增自维护显式调用 Skill **`context-audit`**（18 → 19，归入 `agent-quality` 能力层，设 `disable-model-invocation: true` 与 `allow_implicit_invocation: false`）：面向跨仓 Agent 可读散文审计、机械规则转代码检查（linter/类型/CI/单测）与预注册盲评 A/B/C 消融验证；定时/无人值守运行强制只读、删改必须经人工把关，并在消融中保护低频或超纲专项 Skill 不被误删，与 `writing-for-agents`（单篇写作工艺）和 `retro`（单会话日志复盘）正交。
 - 新增自维护轻探路 Skill **`scout`**（17 → 18）：将多轮模糊问题探路与 Coordinator 调度解耦，1 页零 Tracker 设计；先锚定 `Destination` + `Out of scope`，每轮仅推 1–2 个 `Frontier` 探针并停放 `[fog]`，按需路由原生 Skill，复杂跨轮探索以扁平 `docs/notes/YYYY-MM-DD-<slug>.md` 原地翻态定案（不搬家、不污染父级 README）。
 - `interview-me` 升格为自维护 Skill（第三方 12 → 11，自维护 6 → 7，移除不再使用的 `upstream/addyosmani-agent-skills` submodule）：保留原 `addyosmani/agent-skills@aeac41d`（MIT）的全部核心访谈工艺，移除 5 个本仓未安装的外部下游 Skill 死指针，改接原生协作栈（`scout`、`research`、`prototype`、`grilling`）与扁平 `docs/notes/YYYY-MM-DD-<slug>.md` 约定。
 - `wayfinder` 退役（v0.1.22，取消单成员 `navigation` 层）：前置式长链决策盘问与实践先行、边探边修正的节奏冲突，在真实项目中未能跑通；退回 `not_selected.matt`，保留 `grilling`、`domain-modeling`、`prototype` 及三项工程质量 Skill。
@@ -26,6 +27,6 @@
 - `retro`：基于会话证据优化指令、工具和检查。**只由用户主动调用**；上游依赖的 `writing-for-agents` 已一并精选。
 - `code-review`、`tdd`、`codebase-design` 等继续保留为候选；其中的方法论可借鉴，但不因此自动绑定完整 Matt 工程流程。
 
-**停用原则**：先通过正例与负例检验十八个 Skill 与常驻 Soul 的路由和实际行为，再做可逆剪枝。精选与 Plugin 分发并未改变旧版本机 80 项安装快照；不得声称客户端当前仅加载这十八项。
+**停用原则**：先通过正例与负例检验十九个 Skill 与常驻 Soul 的路由和实际行为，再做可逆剪枝。精选与 Plugin 分发并未改变旧版本机 80 项安装快照；不得声称客户端当前仅加载这十九项。
 
 [精选清单](skills.yaml) · [历史盘点](curation.yaml) · [路由测试](../tests/core-routing.md) · [统一更新 SOP](../docs/skill-lifecycle.md)

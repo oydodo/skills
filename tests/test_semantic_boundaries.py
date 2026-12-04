@@ -126,7 +126,7 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
         by_name = {s["name"]: s for s in entries}
-        self.assertEqual(len(entries), 18)
+        self.assertEqual(len(entries), 19)
         self.assertNotIn("wayfinder", by_name)
         self.assertFalse((ROOT / ".agents/skills/wayfinder").exists())
         self.assertFalse((ROOT / "plugins/oydodo-skills/skills/wayfinder").exists())
@@ -158,7 +158,7 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
         by_name = {s["name"]: s for s in entries}
-        self.assertEqual(registry["version"], 22)
+        self.assertEqual(registry["version"], 23)
         self.assertNotIn("addyosmani", registry["upstreams"])
         self.assertFalse((ROOT / "upstream/addyosmani-agent-skills").exists())
 
@@ -258,6 +258,107 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "docs/intent/",
         ):
             self.assertNotIn(stale, interview_text, f"skills/interview-me/SKILL.md still contains stale pointer: {stale}")
+
+    def test_context_audit_maintained_explicit_only_contract(self):
+        registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
+        entries = registry["skills"]
+        by_name = {s["name"]: s for s in entries}
+        self.assertEqual(registry["version"], 23)
+        self.assertEqual(len(entries), 19)
+
+        entry = by_name["context-audit"]
+        self.assertEqual(entry["source"], "maintained")
+        self.assertEqual(entry["category"], "agent-engineering")
+        self.assertEqual(entry["skill_path"], "skills/context-audit")
+        self.assertEqual(entry["capability_layer"], "agent-quality")
+        self.assertNotIn("description_override", entry)
+
+        curation = yaml.safe_load((ROOT / "registry/curation.yaml").read_text(encoding="utf-8"))
+        self.assertEqual(curation["version"], 17)
+        self.assertEqual(curation["selected_count"], 19)
+        self.assertIn("context-audit", curation["selected"]["agent_quality"])
+
+        profile = yaml.safe_load((ROOT / "profiles/core.yaml").read_text(encoding="utf-8"))
+        self.assertEqual(profile["version"], 16)
+        self.assertIn("context-audit", [item["name"] for item in profile["quality_skills"]])
+        self.assertIs(profile["routing"]["context_audit_explicit_only_and_read_only_when_scheduled"], True)
+
+        for rel in ("SKILL.md", "agents/openai.yaml", "references/evaluation.md"):
+            source = (ROOT / "skills/context-audit" / rel).read_bytes()
+            for target_root in (".agents/skills/context-audit", "plugins/oydodo-skills/skills/context-audit"):
+                self.assertEqual(
+                    source,
+                    (ROOT / target_root / rel).read_bytes(),
+                    f"Mirror drift in {target_root}/{rel}",
+                )
+
+        skill_text = (ROOT / "skills/context-audit/SKILL.md").read_text(encoding="utf-8")
+        front, body = skill_text.split("---", 2)[1], skill_text.split("---", 2)[2]
+        header = yaml.safe_load(front)
+        self.assertEqual(header["name"], "context-audit")
+        self.assertIs(header["disable-model-invocation"], True)
+        meta = yaml.safe_load((ROOT / "skills/context-audit/agents/openai.yaml").read_text(encoding="utf-8"))
+        self.assertIs(meta["policy"]["allow_implicit_invocation"], False)
+
+        body_lines = body.splitlines()
+        self.assertLessEqual(len(skill_text.splitlines()), 70)
+        self.assertGreaterEqual(len(body_lines), 35)
+
+        for marker in (
+            "Write boundary (both modes)",
+            "read-only by default",
+            "independent disposable clones",
+            "never linked worktrees sharing the target repo's `.git` metadata",
+            "explicit human authorization",
+            "Mode 1",
+            "audit",
+            "byte and line counts",
+            "deliverable skills/docs",
+            "agent-governance/steering",
+            "3 mutually exclusive buckets",
+            "Pure descriptive restatement or already enforced in code/CI/types/environment",
+            "Normative rule mechanically enforceable but not yet enforced by an automated check",
+            "Irreducible judgment call",
+            "Mode 2",
+            "ablate",
+            "not covered by this task set",
+            "whole instruction sets",
+            "tested set granularity",
+            "3 fresh isolated replicates",
+            "host-injected system/rule context",
+            "actually opened/read",
+            "inconclusive",
+            "independent judge model",
+            "item-level evidence",
+            "deterministic tests or lints",
+            "No fabricated ablation",
+            "writing-for-agents",
+            "retro",
+            "references/evaluation.md",
+        ):
+            self.assertIn(marker, skill_text, f"skills/context-audit/SKILL.md missing marker: {marker}")
+
+        for forbidden in ("Vault", "_coordinator.md"):
+            self.assertNotIn(forbidden, skill_text, f"skills/context-audit/SKILL.md must stay repo-portable: {forbidden}")
+
+        eval_text = (ROOT / "skills/context-audit/references/evaluation.md").read_text(encoding="utf-8")
+        for eval_marker in (
+            "Mode 1",
+            "Mode 2",
+            "read-only",
+            "independent disposable clones",
+            "normative rule",
+            "inconclusive",
+            "item-level evidence",
+            "writing-for-agents",
+            "retro",
+            "out-of-scope",
+            "unattended",
+        ):
+            self.assertIn(eval_marker, eval_text, f"skills/context-audit/references/evaluation.md missing marker: {eval_marker}")
+
+        self.assertNotIn("context-audit", (ROOT / "core/soul.md").read_text(encoding="utf-8"))
+        self.assertNotIn("context-audit", (ROOT / "core/hooks.json").read_text(encoding="utf-8"))
 
     def test_manual_cases_cover_nontrivial_emergence_and_counterexamples(self):
         cases = (ROOT / "tests/core-routing.md").read_text(encoding="utf-8")
