@@ -17,7 +17,7 @@ from scripts.package_plugins import package_agents
 class PortableAgentsTest(unittest.TestCase):
     def test_one_level_skills_are_identical_to_curated_plugin(self):
         expected = {entry["name"] for entry in catalog()[1]}
-        self.assertEqual(len(expected), 17)
+        self.assertEqual(len(expected), 18)
         self.assertNotIn("philosophical-foundation", expected)
         self.assertNotIn("wayfinder", expected)
         self.assertFalse((PORTABLE / "skills" / "wayfinder").exists())
@@ -80,7 +80,12 @@ class PortableAgentsTest(unittest.TestCase):
                             if entry["source"] != "maintained"}
                 for name in external:
                     self.assertIn(f".agents/licenses/{name}-LICENSE", files)
-                self.assertEqual(len(external), 12)
+                self.assertEqual(len(external), 11)
+                self.assertIn(".agents/skills/interview-me/LICENSE", files)
+                self.assertEqual(
+                    z.read(".agents/skills/interview-me/LICENSE"),
+                    (ROOT / "skills/interview-me/LICENSE").read_bytes(),
+                )
 
 
 if __name__ == "__main__":

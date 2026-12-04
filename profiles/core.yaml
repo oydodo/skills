@@ -1,5 +1,5 @@
 # Desired workset only, not automatic runtime activation.
-version: 14
+version: 15
 soul:
   path: core/soul.md
   portable_mirror: .agents/SOUL.md
@@ -13,7 +13,7 @@ foundation_skills:
 cognition_skills:
   - name: interview-me
     role: clarification
-    path: upstream/addyosmani-agent-skills/skills/interview-me
+    path: skills/interview-me
     trigger: critical_requirement_missing
   - name: crux-first-reasoning
     role: dominant_tension_reasoning
@@ -28,6 +28,10 @@ cognition_skills:
     path: upstream/mattpocock-skills/skills/engineering/domain-modeling
     trigger: active_domain_model_design
 investigation_skills:
+  - name: scout
+    role: tracker_free_fog_clearing_pathfinding
+    path: skills/scout
+    trigger: ambiguous_multi_turn_problem_exploration
   - name: research
     role: primary_source_both_sides_research
     path: skills/research
@@ -88,6 +92,7 @@ routing:
   grilling_when_requested: true
   writing_select_one_primary: true
   research_record_both_sides_and_persist_by_default: true
+  scout_anchor_destination_and_settle_in_place: true
   skip_unneeded_layers: true
   project_specific_skills: not_global
   codegraph_requires_local_cli_or_mcp_and_index: true

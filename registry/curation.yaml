@@ -1,8 +1,8 @@
-# Non-destructive curation: historical 80-skill snapshot; 12 selected external, 5 maintained Skills in repository (+ always-on Soul in core/soul.md).
-version: 15
+# Non-destructive curation: historical 80-skill snapshot; 11 selected external, 7 maintained Skills in repository (+ always-on Soul in core/soul.md).
+version: 16
 installed_snapshot: 80
-selected_count: 17
-selected_local_count: 12
+selected_count: 18
+selected_local_count: 11
 selected:
   foundation:
     - independent-judgment
@@ -12,6 +12,7 @@ selected:
     - grilling
     - domain-modeling
   investigation:
+    - scout
     - research
     - prototype
   coding:
@@ -104,6 +105,8 @@ notes:
   - philosophical_foundation_retired_as_skill_and_promoted_to_always_on_soul_in_core_soul_md
   - wayfinder_retired_and_navigation_layer_removed_in_v0_1_22
   - research_promoted_from_matt_stub_to_maintained_skill_in_v0_1_22
+  - scout_added_as_maintained_tracker_free_pathfinding_skill_in_v0_1_23
+  - interview_me_promoted_to_maintained_skill_and_addyosmani_submodule_removed_in_v0_1_23
   - remaining_six_matt_skills_fetched_unmodified_from_pinned_matt_submodule
   - github_selection_only
   - local_installs_unchanged

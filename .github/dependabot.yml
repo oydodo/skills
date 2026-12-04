@@ -11,9 +11,8 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Taipei"
-    open-pull-requests-limit: 7
+    open-pull-requests-limit: 6
     allow:
-      - dependency-name: "upstream/addyosmani-agent-skills"
       - dependency-name: "upstream/mattpocock-skills"
       - dependency-name: "upstream/ponytail"
       - dependency-name: "upstream/technical-writing"

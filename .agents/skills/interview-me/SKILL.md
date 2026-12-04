@@ -11,7 +11,7 @@ What people ask for and what they actually want are different things. They ask f
 
 The cheapest moment to find this gap is before any plan, spec, or code exists. Once you've started building, switching costs are real, and the user will rationalize the wrong thing into a "good enough" thing. The misfit gets locked in.
 
-This skill closes the gap before it costs anything. The other Define-phase skills assume you already know roughly what you want: `idea-refine` generates variations from an idea, `spec-driven-development` writes the requirements down, `doubt-driven-development` stress-tests a plan after you've drafted one. Interview-me is the part before all of those, where you ask one question at a time, with your best guess attached, until you can predict what the user is going to say before they say it.
+This skill closes the gap before it costs anything. Other skills assume you already know roughly what you want: `scout` explores a foggy problem space and narrows the path, `research` verifies primary-source facts, `prototype` tests UI or state feel, and `grilling` stress-tests a plan after you've drafted one. Interview-me is the part before all of those, where you ask one question at a time, with your best guess attached, until you can predict what the user is going to say before they say it.
 
 ## When to Use
 
@@ -21,11 +21,12 @@ Apply this skill when:
 - The request is conventional rather than specific ("build me X", "make it faster") and you can't unpack the convention without guessing
 - You're tempted to start with assumptions you haven't surfaced
 - The user hasn't said which value they're optimizing for when two reasonable ones are in tension (simplicity vs. flexibility, cost vs. speed)
-- The user explicitly invokes: "interview me", "grill me", "before we start, are we sure?", "stress-test my thinking"
+- The user explicitly invokes an interview ("interview me", "before we start, are we sure?", "help me clarify what I actually want")
 
 **When NOT to use:**
 
 - The ask is unambiguous and self-contained ("rename this variable", "fix this typo")
+- The user wants generic critique or to stress-test an already-defined plan or decision — use `grilling` instead
 - The user has explicitly asked for speed over verification
 - Pure information requests ("how does X work?", "what does this code do?")
 - Mechanical operations (renames, formats, file moves)
@@ -126,7 +127,7 @@ If they correct you, fold the correction in and restate. Loop until you get an e
 When the user confirms the statement of intent with an explicit "yes":
 
 1. **Deliver the confirmed Statement of Intent.**
-2. **Offer downstream paths** (offer to save it to `docs/intent/[topic].md`, draft a spec with `spec-driven-development`, or move to task planning after the spec).
+2. **Offer downstream paths** (offer to save it to a flat repo note at `docs/notes/YYYY-MM-DD-<slug>.md`, explore remaining foggy scope with `scout`, verify facts with `research`, build a throwaway probe with `prototype`, stress-test a draft plan with `grilling`, or proceed directly to implementation).
 3. **STOP YOUR TURN IMMEDIATELY.** Do NOT invoke tools or start downstream work in this turn. Hand control back to the user to choose the next step.
 
 ### The 95% Confidence Stop
@@ -141,9 +142,9 @@ This is a checkable test, not a vibe. It also has a floor: if you've gone severa
 
 ## Output
 
-The output of this skill is a **confirmed statement of intent**: the restate from Step 4, with an explicit yes from Step 5. That's the deliverable. Specs, plans, and task lists are downstream; they consume the intent this skill produces.
+The output of this skill is a **confirmed statement of intent**: the restate from Step 4, with an explicit yes from Step 5. That's the deliverable. Explorations, research, prototypes, plans, and code are downstream; they consume the intent this skill produces.
 
-If the user wants the intent to persist (a multi-session project, a handoff to another collaborator), offer to save it to `docs/intent/[topic].md`. Only save if they confirm.
+If the user wants the intent to persist (a multi-session project, a handoff to another collaborator), offer to save it to `docs/notes/YYYY-MM-DD-<slug>.md`. Only save if they confirm.
 
 ## Example
 
@@ -164,7 +165,7 @@ The agent has assumed: who it's for, what metrics, what "for our team" means, wh
 User: build me a dashboard for our metrics
 
 Agent:
-HYPOTHESIS: You want a way to answer "how are we doing?" in standup, and "dashboard" came to mind because that's the conventional answer.
+HYPOTHESIS: You want a way to answer "how are we doing?" in standup, and "dashboard" was the convention that came to mind because that's the conventional answer.
 CONFIDENCE: ~30% — missing: who it's for, what "metrics" are, and what success looks like
 
 Q:     When you say "how are we doing?", who's asking — you alone, the engineering team in standup, or up the chain (e.g., your manager, an exec, a board)?
@@ -187,11 +188,10 @@ Two questions in, the agent has discovered the actual ask isn't "a dashboard." I
 
 ## Interaction with Other Skills
 
-- **`idea-refine`**: downstream. If the confirmed intent is "I want X but I don't know how to scope it," hand off to `idea-refine` to generate variations against the now-explicit intent.
-- **`spec-driven-development`**: downstream. If the confirmed intent is concrete ("I want X for Y users with Z success criteria"), hand off to `spec-driven-development` to write it down.
-- **`planning-and-task-breakdown`**: two hops downstream of this skill (after the spec).
-- **`doubt-driven-development`**: opposite end of the timeline. Interview-me is pre-decision intent extraction; doubt-driven is post-decision artifact review. Both catch divergence, but at different moments.
-- **`source-driven-development`**: orthogonal. Interview-me clarifies what the user wants; SDD verifies framework facts. They don't compete.
+- **`scout`**: downstream or companion. When the confirmed intent still sits inside a foggy problem space that needs multi-turn exploration and scope narrowing, hand off to `scout` with the confirmed intent as its `Destination` and `Out of scope`.
+- **`research`**: orthogonal or downstream. `interview-me` clarifies what the user wants; `research` verifies primary-source facts, APIs, or external tools and persists cited findings. They don't compete.
+- **`prototype`**: downstream. When the confirmed intent leaves an open design-feel question (UI or state logic), hand off to `prototype` for a throwaway probe.
+- **`grilling`**: opposite end of the timeline. `interview-me` is pre-decision intent extraction; `grilling` relentlessly stress-tests an already-drafted plan or decision. Both catch divergence, but at different moments.
 
 ## Common Rationalizations
 
@@ -232,4 +232,6 @@ After applying interview-me:
 - [ ] The user confirmed the restate with an explicit yes (not "whatever you think," not "sounds good," not silence)
 - [ ] At the stop point, the agent could predict reactions to the next three questions it would ask
 - [ ] Upon receiving explicit confirmation, stopped the turn immediately without invoking tools or starting downstream work
-- [ ] Any handoff to a downstream skill (`idea-refine`, `spec-driven-development`) was framed in terms of the confirmed intent, not the original underspecified ask
+- [ ] Any handoff to a downstream skill (`scout`, `research`, `prototype`, `grilling`) was framed in terms of the confirmed intent, not the original underspecified ask
+
+For evaluation cases, see `references/evaluation.md`. Adapted from `addyosmani/agent-skills@aeac41d` `interview-me` (MIT; see `LICENSE`).

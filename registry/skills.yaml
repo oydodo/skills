@@ -1,11 +1,7 @@
 # Selected Skills only; submodules are sources, not automatic installations.
 # Always-on Soul lives in core/soul.md (not an on-demand Skill).
-version: 21
+version: 22
 upstreams:
-  addyosmani:
-    url: https://github.com/addyosmani/agent-skills
-    module_path: upstream/addyosmani-agent-skills
-    branch: main
   ponytail:
     url: https://github.com/DietrichGebert/ponytail
     module_path: upstream/ponytail
@@ -43,12 +39,10 @@ skills:
     skill_path: skills/independent-judgment
     capability_layer: foundation
   - name: interview-me
-    source: addyosmani
+    source: maintained
     category: reasoning
-    skill_path: upstream/addyosmani-agent-skills/skills/interview-me
+    skill_path: skills/interview-me
     capability_layer: cognition
-    description_override: >-
-      Clarify the user's actual goal through a focused one-question-at-a-time interview only when a critical requirement is missing or the user explicitly requests an interview. Do not use for generic critique or stress-testing an already-defined plan; use grilling for that.
   - name: crux-first-reasoning
     source: maintained
     category: reasoning
@@ -71,6 +65,11 @@ skills:
     category: reasoning
     skill_path: upstream/mattpocock-skills/skills/engineering/domain-modeling
     capability_layer: cognition
+  - name: scout
+    source: maintained
+    category: research
+    skill_path: skills/scout
+    capability_layer: investigation
   - name: research
     source: maintained
     category: research

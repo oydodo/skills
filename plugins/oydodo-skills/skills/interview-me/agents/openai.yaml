@@ -1,4 +1,3 @@
 interface:
   display_name: Interview Me
-  short_description: Clarify the user's actual goal through a focused one-question-at-a-time
-    interview only when a critical require
+  short_description: Clarify actual user intent one question at a time with guesses until ~95% confidence.

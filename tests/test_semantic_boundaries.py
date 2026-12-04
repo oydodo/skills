@@ -126,7 +126,7 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
         by_name = {s["name"]: s for s in entries}
-        self.assertEqual(len(entries), 17)
+        self.assertEqual(len(entries), 18)
         self.assertNotIn("wayfinder", by_name)
         self.assertFalse((ROOT / ".agents/skills/wayfinder").exists())
         self.assertFalse((ROOT / "plugins/oydodo-skills/skills/wayfinder").exists())
@@ -153,6 +153,111 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "issue-tracker",
         ):
             self.assertIn(marker, text.lower(), f"skills/research/SKILL.md missing marker: {marker}")
+
+    def test_scout_and_maintained_interview_me_contract(self):
+        registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
+        entries = registry["skills"]
+        by_name = {s["name"]: s for s in entries}
+        self.assertEqual(registry["version"], 22)
+        self.assertNotIn("addyosmani", registry["upstreams"])
+        self.assertFalse((ROOT / "upstream/addyosmani-agent-skills").exists())
+
+        scout_entry = by_name["scout"]
+        self.assertEqual(scout_entry["source"], "maintained")
+        self.assertEqual(scout_entry["skill_path"], "skills/scout")
+        self.assertEqual(scout_entry["capability_layer"], "investigation")
+        scout_source = (ROOT / "skills/scout/SKILL.md").read_bytes()
+        for rel in (
+            ".agents/skills/scout/SKILL.md",
+            "plugins/oydodo-skills/skills/scout/SKILL.md",
+        ):
+            self.assertEqual(scout_source, (ROOT / rel).read_bytes())
+        self.assertTrue((ROOT / "skills/scout/agents/openai.yaml").is_file())
+        self.assertTrue((ROOT / "skills/scout/references/evaluation.md").is_file())
+        scout_text = scout_source.decode("utf-8")
+        self.assertLessEqual(len(scout_text.splitlines()), 45)
+        for marker in (
+            "Destination",
+            "Out of scope",
+            "Frontier",
+            "[fog]",
+            "≤3 turns within one session",
+            ">3 turns, cross-session, or preserving material rejected paths",
+            "docs/notes/YYYY-MM-DD-<slug>.md",
+            "[探索中]",
+            "[现行]",
+            "[暂缓]",
+            "[否决]",
+            "结论与关联",
+            "触发场景",
+            "复议条件",
+            "探路脉络",
+            "record the prototype path and takeaway",
+            "standalone requests for `interview-me`, `research`, `prototype`, or `grilling`",
+            "issue-tracker",
+            "interview-me",
+            "research",
+            "prototype",
+            "grilling",
+        ):
+            self.assertIn(marker, scout_text, f"skills/scout/SKILL.md missing marker: {marker}")
+        for forbidden in ("Vault", "_coordinator.md"):
+            self.assertNotIn(forbidden, scout_text, f"skills/scout/SKILL.md must stay repo-portable: {forbidden}")
+
+        interview_entry = by_name["interview-me"]
+        self.assertEqual(interview_entry["source"], "maintained")
+        self.assertEqual(interview_entry["skill_path"], "skills/interview-me")
+        self.assertEqual(interview_entry["capability_layer"], "cognition")
+        self.assertNotIn("description_override", interview_entry)
+        interview_source = (ROOT / "skills/interview-me/SKILL.md").read_bytes()
+        for rel in (
+            ".agents/skills/interview-me/SKILL.md",
+            "plugins/oydodo-skills/skills/interview-me/SKILL.md",
+        ):
+            self.assertEqual(interview_source, (ROOT / rel).read_bytes())
+        self.assertTrue((ROOT / "skills/interview-me/agents/openai.yaml").is_file())
+        self.assertTrue((ROOT / "skills/interview-me/references/evaluation.md").is_file())
+        self.assertFalse((ROOT / ".agents/licenses/interview-me-LICENSE").exists())
+        self.assertFalse((ROOT / "plugins/oydodo-skills/licenses/interview-me-LICENSE").exists())
+        license_source = (ROOT / "skills/interview-me/LICENSE").read_bytes()
+        for rel in (
+            ".agents/skills/interview-me/LICENSE",
+            "plugins/oydodo-skills/skills/interview-me/LICENSE",
+        ):
+            self.assertEqual(license_source, (ROOT / rel).read_bytes())
+        license_text = license_source.decode("utf-8")
+        for notice in (
+            "MIT License",
+            "Copyright (c) 2025 Addy Osmani",
+            "Permission is hereby granted, free of charge",
+        ):
+            self.assertIn(notice, license_text)
+        interview_text = interview_source.decode("utf-8")
+        for marker in (
+            "HYPOTHESIS:",
+            "CONFIDENCE:",
+            "GUESS:",
+            "Out of scope:",
+            "Terminal Turn & Stop Rule",
+            "95% Confidence Stop",
+            "docs/notes/YYYY-MM-DD-<slug>.md",
+            "scout",
+            "research",
+            "prototype",
+            "grilling",
+            "addyosmani/agent-skills@aeac41d",
+            "(MIT; see `LICENSE`)",
+        ):
+            self.assertIn(marker, interview_text, f"skills/interview-me/SKILL.md missing marker: {marker}")
+        for stale in (
+            "idea-refine",
+            "spec-driven-development",
+            "planning-and-task-breakdown",
+            "doubt-driven-development",
+            "source-driven-development",
+            "docs/intent/",
+        ):
+            self.assertNotIn(stale, interview_text, f"skills/interview-me/SKILL.md still contains stale pointer: {stale}")
 
     def test_manual_cases_cover_nontrivial_emergence_and_counterexamples(self):
         cases = (ROOT / "tests/core-routing.md").read_text(encoding="utf-8")

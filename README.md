@@ -26,12 +26,12 @@
 ```mermaid
 flowchart TB
     SOUL["常驻底色 · core/soul.md（三源融合，非 Skill）"]
-    ROOT["精选工作集 · 17 个独立 Skill"]
+    ROOT["精选工作集 · 18 个独立 Skill"]
 
     SOUL -. "按需深入" .-> DOCS["docs/soul/（深度源流与反例）"]
     ROOT --> L0J["L1 · 判断准则"]
     ROOT --> L1["L2 · 理解与分析"]
-    ROOT --> INVEST["L3 · 调研与原型"]
+    ROOT --> INVEST["L3 · 探路、调研与原型"]
     ROOT --> L2C["L4a · 编码与故障诊断"]
     ROOT --> L2W["L4b · 技术表达"]
     ROOT --> VIS["L4c · 可视化汇报"]
@@ -42,6 +42,7 @@ flowchart TB
     L1 --> IM["interview-me"]
     L1 --> GR["grilling"]
     L1 --> DM["domain-modeling"]
+    INVEST --> SC["scout"]
     INVEST --> RS["research"]
     INVEST --> PR["prototype"]
     L2C --> PT["ponytail"]
@@ -59,7 +60,7 @@ flowchart TB
     class SOUL,IJ,CR core
 ```
 
-*蓝色边框为常驻 Soul 与两个按需判断核心。层级是能力分类，不是强制调用顺序，也不是自动调度器；17 个 Skill 仍单独按需加载。*
+*蓝色边框为常驻 Soul 与两个按需判断核心。层级是能力分类，不是强制调用顺序，也不是自动调度器；18 个 Skill 仍单独按需加载。*
 
 ### 常驻 Soul 与两个判断核心如何配合
 
@@ -71,13 +72,14 @@ flowchart TB
 
 例如，用户说“接口变慢了，把数据库全部换掉”。前者提醒 Agent：**用户提出的解决办法尚未被证实**；后者围绕性能目标与当前调用链表现的差距，判断真正制约响应速度的环节。如果证据不足，再选择能区分数据库、业务服务等解释的检查，并说明为什么它最有判断价值。两者可配合，也可以独立使用。
 
-### 十五个专项 Skill 为什么保留
+### 十六个专项 Skill 为什么保留
 
 | Skill | 解决的问题 | 何时调用 |
 | --- | --- | --- |
-| `interview-me` | 关键需求不明确，贸然执行容易理解错目标 | 缺失信息确实影响下一步时 |
+| [`interview-me`](skills/interview-me/SKILL.md) | 关键需求不明确，贸然执行容易理解错目标 | 缺失信息确实影响下一步或用户显式请求访谈时；压力测试已有计划归 `grilling` |
 | `grilling` | 需要系统性挑战已有观点或方案 | 用户明确要求压力测试时 |
 | `domain-modeling` | 统一领域术语、模型边界和 ADR 决策依据 | 主动设计领域模型时 |
+| [`scout`](skills/scout/SKILL.md) | 面对模糊、多轮问题容易过早切票或陷入迷雾，需要边探边收敛并在拍板后原地沉淀 | 多轮模糊问题探路、廓清范围与按需路由；明确小任务或单一访谈/压测不触发 |
 | [`research`](skills/research/SKILL.md) | 基于一手资料开展调研与外部方案评估，等重记录正反两面证据（含否决理由、红线与盲区）并沉淀入库 | 需要一手事实调研、外部工具/模式评估或持久化研究记录时 |
 | `prototype` | 用低成本、可丢弃的逻辑或 UI 原型验证设计选项 | 决策需要可交互原型时 |
 | `ponytail` | 工程实现容易引入不必要的复杂性 | 编码时追求最小但完整的实现 |
@@ -91,19 +93,19 @@ flowchart TB
 | `technical-documentation` | 开发文档难以帮助读者理解或完成任务 | README、API 文档、教程等开发者文档 |
 | `technical-language` | 英文技术表达不准确、不自然或不一致 | 技术英语编辑与改写时 |
 
-这十五项提供专项方法，不改变通用判断准则。例如写一篇已有明确事实依据的 README，可以直接使用文档写作能力，不必先启动访谈或复杂推理。
+这十六项提供专项方法，不改变通用判断准则。例如写一篇已有明确事实依据的 README，可以直接使用文档写作能力，不必先启动访谈、探路或复杂推理。
 
 ## 怎么筛选，而不是继续堆积
 
 一个 Skill 进入精选清单，应当满足三个条件：有**独特且重复出现**的用途，触发边界明确，以及相较于不加载该 Skill 有可以检验的价值。我们不按上游仓库整体引入，也不因为一个流程看起来专业就默认启用。
 
-`code-review`、`tdd`、`wayfinder` 等专项 Skill 仍在未选/候选清单中。来自 Matt 的 `grilling`、`domain-modeling`、`prototype`、`writing-for-agents`、`diagnosing-bugs`、`retro` 共 6 项均从固定版本的 Submodule 构建，不复制或修改正文；`research` 已升格为仓库自维护 Skill（`skills/research/`），不依赖外部 Issue Tracker。
+`code-review`、`tdd`、`wayfinder` 等专项 Skill 仍在未选/候选清单中。来自 Matt 的 `grilling`、`domain-modeling`、`prototype`、`writing-for-agents`、`diagnosing-bugs`、`retro` 共 6 项均从固定版本的 Submodule 构建，不复制或修改正文；`scout` 为本仓自研无 Tracker 轻探路 Skill，`research` 与 `interview-me` 均已升格为仓库自维护 Skill（`skills/research/`、`skills/interview-me/`）。
 
 ## 预期获得什么，以及目前做到哪里
 
 这套组织方式希望产生三个效果：减少不必要的 Skill 触发和流程负担；让用户提出错误前提时，Agent 能保持独立判断；让复杂分析优先关注真正影响选择的因素，同时保持交付物对读者友好。
 
-**这些是设计目标，不是已经验证的性能结论。** 目前维护 **1 份常驻 Soul**（[`core/soul.md`](core/soul.md)）+ **17 个独立精选 Skill**：其中 12 个来自固定版本上游来源，另有 5 个自维护 Skill（2 个自研判断核心、1 个自研写作 Skill `crux-first-writing`、1 个自维护调研 Skill `research` 和 1 个开源工具适配 Skill `codegraph`）。原有 **80 个本机目录尚未停用或删除**；Skill 的版本管理也不意味着它已在各客户端自动安装或每次被调用。后续应通过同任务的 A/B 行为测试，检验触发准确性、结果质量及额外开销。
+**这些是设计目标，不是已经验证的性能结论。** 目前维护 **1 份常驻 Soul**（[`core/soul.md`](core/soul.md)）+ **18 个独立精选 Skill**：其中 11 个来自固定版本上游来源（6 个固定 Git Submodule），另有 7 个自维护 Skill（2 个自研判断核心、1 个自维护需求访谈 Skill `interview-me`、1 个自研轻探路 Skill `scout`、1 个自维护调研 Skill `research`、1 个自研写作 Skill `crux-first-writing` 和 1 个开源工具适配 Skill `codegraph`）。原有 **80 个本机目录尚未停用或删除**；Skill 的版本管理也不意味着它已在各客户端自动安装或每次被调用。后续应通过同任务的 A/B 行为测试，检验触发准确性、结果质量及额外开销。
 
 ## 仓库中的文件分别做什么
 
@@ -111,9 +113,9 @@ flowchart TB
 | --- | --- |
 | [`core/`](core/) | 单源常驻 Soul（[`core/soul.md`](core/soul.md)）及 Plugin 可选 fail-open `SessionStart` Hook（[`core/hooks.json`](core/hooks.json)） |
 | [`docs/soul/`](docs/soul/README.md) | Soul 三大思想源流（《矛盾论》《实践论》《道德经》、霍兰德《涌现》与语义边界）按需深度参考 |
-| [`skills/`](skills/) | 维护两个自研判断核心、`crux-first-writing`、`research` 与 CodeGraph 工具适配共 5 个 Skill 的正文与测试 |
+| [`skills/`](skills/) | 维护两个自研判断核心、`interview-me`、`scout`、`research`、`crux-first-writing` 与 CodeGraph 工具适配共 7 个 Skill 的正文与测试 |
 | [`upstream/`](upstream/) | 通过 Git submodule 固定第三方来源；**来源库不等于全量启用** |
-| [`registry/skills.yaml`](registry/skills.yaml) | 当前 17 个精选 Skill 的唯一注册表及来源路径 |
+| [`registry/skills.yaml`](registry/skills.yaml) | 当前 18 个精选 Skill 的唯一注册表及来源路径 |
 | [`.agents/`](.agents/) | **Codex / Pi / DSH 原生扫描的优先入口**（含 `skills/`、`SOUL.md`、`licenses/`）；构建生成，禁止单独修改 |
 | [`registry/curation.yaml`](registry/curation.yaml) | 全部盘点对象的精选、未选中、项目专用等状态 |
 | [`profiles/core.yaml`](profiles/core.yaml) | 目标角色与触发条件；**不是客户端自动生效的配置** |
@@ -127,7 +129,7 @@ flowchart TB
 
 ## Codex / Pi / DSH：优先使用通用 `.agents/skills/`
 
-`registry/skills.yaml` 是唯一精选注册表；构建会将 **17 项 Skill、关联参考资料和脚本**同时生成到根目录 `.agents/skills/<name>/SKILL.md` 和 ChatGPT/Claude Plugin，并将 [`core/soul.md`](core/soul.md) 同步镜像为 `.agents/SOUL.md`（不命名 `AGENTS.md`，避免覆盖用户个人全局配置）。不要在两个位置各自改正文，也不要另建 `.codex/skills`、`.pi/skills`、`.dsh/skills` 的同名副本。
+`registry/skills.yaml` 是唯一精选注册表；构建会将 **18 项 Skill、关联参考资料和脚本**同时生成到根目录 `.agents/skills/<name>/SKILL.md` 和 ChatGPT/Claude Plugin，并将 [`core/soul.md`](core/soul.md) 同步镜像为 `.agents/SOUL.md`（不命名 `AGENTS.md`，避免覆盖用户个人全局配置）。不要在两个位置各自改正文，也不要另建 `.codex/skills`、`.pi/skills`、`.dsh/skills` 的同名副本。
 
 - **使用本仓库作为工作目录**：Codex、Pi、DSH 可直接发现根目录 `.agents/skills/`；Pi 需要项目已信任，DSH 如存在同名 `.dsh/skills/`，其优先级更高。
 - **让其他仓库使用**：从 [最新 Release](https://github.com/oydodo/skills/releases/latest) 下载 `oydodo-skills-agents.zip`，解压到目标项目根目录，得到 `.agents/skills/` 与 `.agents/SOUL.md`（连同第三方许可和版本记录）。需要全局通用时解压到用户 Home，生成 `~/.agents/skills/` 与 `~/.agents/SOUL.md`。**注意**：客户端不会自动加载名为 `SOUL.md` 的文件，本地常驻需将其挂载到对应客户端的全局指令入口（详见 [分发指南](docs/distribution.md)）。覆盖已有同名 Skill 前应备份并检查冲突。
@@ -137,12 +139,12 @@ flowchart TB
 
 完整操作及三端差异见 [分发指南](docs/distribution.md)。
 
-## 一次安装 17 个 Skill：ChatGPT / Claude Plugin
+## 一次安装 18 个 Skill：ChatGPT / Claude Plugin
 
 **本地 Agent 常驻 Soul（可选 Hook）**：[`core/soul.md`](core/soul.md) 维护三源融合的精炼常驻底色，并附深度思想源流与两个判断 Skill 的相对路径及 GitHub 链接。发布工具将其与 [`core/hooks.json`](core/hooks.json) 一起打包；在支持 SessionStart Hook 的 Codex/Claude Code 本地运行时，安装 Plugin 并按需信任 Hook 后，于启动、恢复、清除、压缩或分叉时注入。缺失规则文件时静默跳过，不阻断会话。**Web Plugin 不执行本地 Hook，需要开局注入时可手动将 `core/soul.md` 贴入 Project / Custom Instructions。**
 
 
-ChatGPT 的单个 Skill 上传入口不能直接识别包含多个 Skill 的仓库；为保留独立触发并免去 17 次手工上传，本仓库提供 [oydodo Skills Plugin](plugins/oydodo-skills/README.md)：一个 Plugin 内打包 **17 个独立的 Skill**（加一份常驻 Soul），通过 [GitHub Marketplace](.agents/plugins/marketplace.json) 分发，不合并成“万能 Skill”。
+ChatGPT 的单个 Skill 上传入口不能直接识别包含多个 Skill 的仓库；为保留独立触发并免去 18 次手工上传，本仓库提供 [oydodo Skills Plugin](plugins/oydodo-skills/README.md)：一个 Plugin 内打包 **18 个独立的 Skill**（加一份常驻 Soul），通过 [GitHub Marketplace](.agents/plugins/marketplace.json) 分发，不合并成“万能 Skill”。
 
 **可视化汇报**：`visual-explainer` 复用 MIT 开源的成熟 HTML 图示与报表能力，支持技术架构、流程、方案对比、项目回顾与数据说明；不作为全局 Hook，也不把每条普通答复转换成图。浏览器/文件能力不可用时应使用当前平台支持的图表或文字说明，不能声称生成了本地 HTML。
 

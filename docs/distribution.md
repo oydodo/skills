@@ -1,6 +1,6 @@
 # Unified portable Agents / ChatGPT / Claude distribution
 
-`registry/skills.yaml` is the source of truth for the selected 17-Skill set and curated trigger descriptions. The five maintained Skill bodies (two reasoning cores, `crux-first-writing`, `research`, and the CodeGraph adapter) live in `skills/`; the canonical always-on Soul and optional Plugin hook definition live in `core/soul.md` and `core/hooks.json` (with deep philosophical references in `docs/soul/`); twelve third-party bodies and their resources come from pinned Git submodules under `upstream/`. Do not directly edit either generated distribution: `plugins/oydodo-skills/skills/` or `.agents/skills/`. Both come from one staging build; the latter is the preferred native Codex, Pi, and DSH path.
+`registry/skills.yaml` is the source of truth for the selected 18-Skill set and curated trigger descriptions. The seven maintained Skill bodies (two reasoning cores, `interview-me`, `scout`, `research`, `crux-first-writing`, and the CodeGraph adapter) live in `skills/`; the canonical always-on Soul and optional Plugin hook definition live in `core/soul.md` and `core/hooks.json` (with deep philosophical references in `docs/soul/`); eleven third-party bodies and their resources come from six pinned Git submodules under `upstream/`. Do not directly edit either generated distribution: `plugins/oydodo-skills/skills/` or `.agents/skills/`. Both come from one staging build; the latter is the preferred native Codex, Pi, and DSH path.
 
 ## Updating
 
@@ -18,7 +18,7 @@ The GitHub Release notes are taken from the matching version section of `CHANGEL
 
 ```bash
 python3 -m pip install PyYAML==6.0.2
-git submodule update --init upstream/addyosmani-agent-skills upstream/mattpocock-skills upstream/ponytail upstream/technical-writing upstream/wondelai-skills upstream/technical-language-skill upstream/visual-explainer
+git submodule update --init upstream/mattpocock-skills upstream/ponytail upstream/technical-writing upstream/wondelai-skills upstream/technical-language-skill upstream/visual-explainer
 python3 scripts/build_plugins.py --write
 python3 scripts/build_plugins.py --check
 python3 -m unittest discover -s tests -p 'test_*.py' -v
@@ -43,7 +43,7 @@ The native release intentionally **omits** Plugin Hooks and `.agents/plugins/mar
 
 ## Pi Package — one Git install and batch update
 
-Pi supports packages containing only Skills. This repository now declares a root `package.json` with `pi.skills: ["./.agents/skills"]`, so Pi can consume all 17 Skills from the **same generated native tree**. No Pi-specific Skill fork or executable extension is included. The Pi package does not run custom scripts or install CodeGraph/MCP services.
+Pi supports packages containing only Skills. This repository now declares a root `package.json` with `pi.skills: ["./.agents/skills"]`, so Pi can consume all 18 Skills from the **same generated native tree**. No Pi-specific Skill fork or executable extension is included. The Pi package does not run custom scripts or install CodeGraph/MCP services.
 
 Install one Git package globally:
 
@@ -101,6 +101,6 @@ Do not equate successful ZIP building with actual auto-invocation accuracy. Main
 
 1. In Claude Web, open **Customize → Plugins → Add → Add marketplace → Add from a repository** (labels can vary by rollout).
 2. Enter `oydodo/skills` or `https://github.com/oydodo/skills`, add the marketplace, then add the **single** `oydodo-skills` plugin.
-3. Start a fresh chat and verify the seventeen independent skills with the `/` menu or chat `+` menu. Avoid keeping duplicate standalone skill names active.
+3. Start a fresh chat and verify the eighteen independent skills with the `/` menu or chat `+` menu. Avoid keeping duplicate standalone skill names active.
 
 Anthropic [documents personal Git marketplace installation](https://support.claude.com/en/articles/13837440-use-plugins-in-claude). This is preferable to repeatedly uploading ZIP files, but **do not claim every push automatically reaches an installed personal plugin** until the sync cadence has been observed on the actual account. If the marketplace UI is unavailable, upload `oydodo-skills-claude.zip` from the [latest release](https://github.com/oydodo/skills/releases/latest) and manually replace it for updates.
