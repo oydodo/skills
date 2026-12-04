@@ -1,10 +1,14 @@
 # 自维护 Skill
 
-本目录是本仓库自己维护的 5 个 Skill 的源码：两个判断核心 `independent-judgment`、`crux-first-reasoning`，写作 Skill `crux-first-writing`，调研 Skill `research`，以及 CodeGraph 工具适配 `codegraph`。
+本目录是本仓库自己维护的 7 个 Skill 的源码：两个判断核心 `independent-judgment`、`crux-first-reasoning`，需求访谈 Skill `interview-me`，轻探路 Skill `scout`，调研 Skill `research`，写作 Skill `crux-first-writing`，以及 CodeGraph 工具适配 `codegraph`。
 
 原 `philosophical-foundation` 已从按需 Skill 退役，升格为单源常驻 Soul（[`core/soul.md`](../core/soul.md)，深度思想源流见 [`docs/soul/README.md`](../docs/soul/README.md)）。
 
 `crux-first-writing` 是 `crux-first-reasoning` 在写作上的对应：后者围绕主要矛盾组织判断，前者围绕对象的本质组织讲“它是什么”的文字，每次修改都从本质重写受影响的整段。它先于其他写作 Skill，那些 Skill 管文体和措辞。
+
+`scout` 负责在模糊、多轮问题中轻探路：先锚定 `Destination` 与 `Out of scope`，每轮只推进 1–2 个尖锐的 `Frontier` 探针、把未明朗分支停放为 `[fog]`，按需路由给原生 Skill，并在跨轮复杂探索中以扁平 `docs/notes/YYYY-MM-DD-<slug>.md` 原地翻态定案（不搬家、不依赖外部 Issue Tracker）。
+
+`interview-me` 负责在关键需求缺失或用户显式请求时以单题附猜测访谈澄清真实意图，直至 ~95% 把握并以显式确认收口（由 `addyosmani/agent-skills@aeac41d` `interview-me`（MIT）演进而来，已移除未安装的外部下游 Skill 指针并对齐本仓原生协作与扁平笔记约定）。
 
 `research` 负责基于一手资料开展外部调研与方案评估，等重记录正反两面证据（含否决理由、红线与盲区）并默认沉淀为带引用的仓库 Markdown 文档，不依赖外部 Issue Tracker（由 `mattpocock/skills@59db609` `research`（MIT）演进而来）。
 

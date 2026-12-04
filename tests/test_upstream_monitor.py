@@ -27,12 +27,15 @@ class UpstreamMonitorContractTest(unittest.TestCase):
         sources = {item["source"] for item in catalog["skills"] if item["source"] != "maintained"}
         selected = {catalog["upstreams"][source]["module_path"] for source in sources}
         self.assertEqual(wanted, selected, "Dependabot allow list drifted from selected sources")
+        self.assertEqual(len(wanted), 6)
 
         module_config = ConfigParser(interpolation=None)
         module_config.read(ROOT / ".gitmodules", encoding="utf-8")
         declared_paths = {module_config[section]["path"] for section in module_config.sections()}
         self.assertTrue(wanted <= declared_paths)
         self.assertNotIn("upstream/deepseek-harness", wanted)
+        self.assertNotIn("upstream/addyosmani-agent-skills", wanted)
+        self.assertNotIn("upstream/addyosmani-agent-skills", declared_paths)
 
     def test_no_unattended_merge(self):
         # Auto-PR creation is permitted; auto-merge remains a human decision.

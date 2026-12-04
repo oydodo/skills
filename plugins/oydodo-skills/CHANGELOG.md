@@ -6,6 +6,16 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.23] - 2026-12-04
+
+### Added & Changed — 新增自维护轻探路 Skill `scout`（17 → 18），并将 `interview-me` 升格为自维护 Skill
+
+- 情景：真实跨会话探路实践表明，多轮模糊问题的“轻探路”与长期项目协调属于正交职能，不应绑死在单一协调层或外部 Issue Tracker 上；同时上游 `interview-me` 虽具备扎实的单题附猜测访谈工艺，但正文硬编码了 5 个本仓未安装的外部下游 Skill（`idea-refine`、`spec-driven-development`、`planning-and-task-breakdown`、`doubt-driven-development`、`source-driven-development`）及 `docs/intent/[topic].md` 路径，容易诱导 Agent 推荐断链工具。本次改动服务 [PRODUCT.md](PRODUCT.md)“少而精”与“各自独立，不做强制编排”的方向，不改动 `core/soul.md`。
+- 新增自维护轻探路 Skill [`skills/scout/SKILL.md`](skills/scout/SKILL.md)（34 行 / 3,434 B，附 `agents/openai.yaml` 与 `references/evaluation.md`，归入 `investigation` 能力层）：1 页零 Tracker、可跨仓复用的轻探路协议——先锚定 `Destination` 与 `Out of scope`，每轮仅推 1–2 个尖锐的 `Frontier` 探针并将未明朗分支停放为 `[fog]`，按需路由给原生 Skill（`interview-me` / `research` / `prototype` / `grilling`）并在路径清晰后退出至常规执行；约 3 轮内收敛的轻探索不落盘，跨轮复杂探索使用扁平 `docs/notes/YYYY-MM-DD-<slug>.md`（`[探索中]`），人类拍板后原地翻态（`[现行]` / `[暂缓]` / `[否决]`，不搬家）、补齐页首倒金字塔 3 行（结论与关联 / 含口语别名与废弃歧途的触发场景 / 复议条件）、冻结文末 `## 探路脉络`，在归属现行文档留 1 行直链（不以未定案 `[探索中]` 污染父级 README），并提醒清理活跃工作台（若存在）。
+- 将 `interview-me` 升格为仓库自维护 Skill（[`skills/interview-me/SKILL.md`](skills/interview-me/SKILL.md)，237 行 / 15,348 B，附 `agents/openai.yaml` 与 `references/evaluation.md`，保留 `addyosmani/agent-skills@aeac41d` MIT 来源标注）：完整保留 6 步单题附猜测访谈、置信度与缺口理由、want-vs-should-want 探针、强制 `Out of scope` 复述、显式 yes 门禁、Terminal Turn 立即停轮、95% 预测检验与红旗/核查清单；彻底移除上述 5 个未安装外部下游 Skill 引用，替换为原生协作栈（`scout`、`research`、`prototype`、`grilling`）与扁平 `docs/notes/YYYY-MM-DD-<slug>.md` 可选持久化约定，并清理不再使用的 `upstream/addyosmani-agent-skills` Git Submodule、`registry/skills.yaml` 中的 `upstreams.addyosmani` 及 `.github/dependabot.yml` 监控项。
+- 精选数量变化：独立精选 Skill **17 → 18**；自维护 Skill **5 → 7**（`independent-judgment`、`interview-me`、`crux-first-reasoning`、`scout`、`research`、`crux-first-writing`、`codegraph`）；固定上游第三方 Skill **12 → 11**，受监控上游 Git Submodule **7 → 6**（移除 `upstream/addyosmani-agent-skills`）。同步更新 `registry/skills.yaml`（v22）、`registry/curation.yaml`（v16）、`profiles/core.yaml`（v15）、README、分发文档、`tests/core-routing.md` 及全部静态契约/回归测试。
+- 未验证：本次仅完成本地构建、一致性检查、单元测试与三端 ZIP 打包校验；各客户端运行时发现与自动触发、ChatGPT / Claude Web Marketplace 同步，以及新增 `scout` 与自维护 `interview-me` 的同模型有/无 A/B 行为效果均未实测。
+
 ## [0.1.22] - 2026-12-04
 
 ### Changed — 退役 `wayfinder`（18 → 17），并将 `research` 升格为自维护 Skill

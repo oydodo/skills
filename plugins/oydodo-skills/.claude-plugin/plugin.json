@@ -1,7 +1,7 @@
 {
   "name": "oydodo-skills",
-  "version": "0.1.22",
-  "description": "Seventeen curated, independently triggered skills plus an always-on Soul for sound judgment, reasoning, requirements interviews, plan review, primary-source research, optional CodeGraph repository analysis, lean coding, evidence-based debugging, agent-instruction quality, manual session retros, HTML visual reporting and technical writing.",
+  "version": "0.1.23",
+  "description": "Eighteen curated, independently triggered skills plus an always-on Soul for sound judgment, reasoning, requirements interviews, fog-clearing exploration, plan review, primary-source research, optional CodeGraph repository analysis, lean coding, evidence-based debugging, agent-instruction quality, manual session retros, HTML visual reporting and technical writing.",
   "author": {
     "name": "oydodo",
     "url": "https://github.com/oydodo"

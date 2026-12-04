@@ -31,12 +31,12 @@ class MattQualitySkillsTest(unittest.TestCase):
         self.assertIn(PIN, pinned)
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
-        self.assertEqual(len(entries), 17)
-        self.assertEqual(len({e["name"] for e in entries}), 17)
+        self.assertEqual(len(entries), 18)
+        self.assertEqual(len({e["name"] for e in entries}), 18)
         by_name = {e["name"]: e for e in entries}
         self.assertNotIn("wayfinder", by_name)
-        self.assertEqual(sum(1 for e in entries if e["source"] == "maintained"), 5)
-        self.assertEqual(sum(1 for e in entries if e["source"] != "maintained"), 12)
+        self.assertEqual(sum(1 for e in entries if e["source"] == "maintained"), 7)
+        self.assertEqual(sum(1 for e in entries if e["source"] != "maintained"), 11)
         self.assertEqual(sum(1 for e in entries if e["source"] == "mattpocock"), 6)
         for name, source_path in NEW_SKILLS.items():
             with self.subTest(name=name):
@@ -48,11 +48,11 @@ class MattQualitySkillsTest(unittest.TestCase):
         self.assertIn("not an automatic status summary", by_name["retro"]["description_override"])
         self.assertIn("not invoke for ordinary", by_name["writing-for-agents"]["description_override"])
         curation = yaml.safe_load((ROOT / "registry/curation.yaml").read_text(encoding="utf-8"))
-        self.assertEqual(curation["selected_count"], 17)
-        self.assertEqual(curation["selected_local_count"], 12)
+        self.assertEqual(curation["selected_count"], 18)
+        self.assertEqual(curation["selected_local_count"], 11)
         self.assertNotIn("navigation", curation["selected"])
         selected = {n for group in curation["selected"].values() for n in group}
-        self.assertEqual(len(selected), 17)
+        self.assertEqual(len(selected), 18)
         self.assertNotIn("wayfinder", selected)
         self.assertIn("wayfinder", curation["not_selected"]["matt"])
         self.assertTrue(set(NEW_SKILLS) <= selected)
@@ -102,6 +102,7 @@ class MattQualitySkillsTest(unittest.TestCase):
         self.assertFalse((ROOT / ".agents/skills/wayfinder").exists())
         self.assertFalse((BUNDLE / "licenses/wayfinder-LICENSE").exists())
         self.assertFalse((BUNDLE / "licenses/research-LICENSE").exists())
+        self.assertFalse((BUNDLE / "licenses/interview-me-LICENSE").exists())
         for name in ("diagnosing-bugs", "writing-for-agents"):
             front = (BUNDLE / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
             self.assertNotIn("disable-model-invocation: true", front.split("---", 2)[1])
@@ -110,7 +111,7 @@ class MattQualitySkillsTest(unittest.TestCase):
         manifests = ["plugin.json", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json"]
         for manifest in manifests:
             meta = json.loads((BUNDLE / manifest).read_text(encoding="utf-8"))
-            self.assertEqual(meta["version"], "0.1.22")
+            self.assertEqual(meta["version"], "0.1.23")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn("## [0.1.12] - 2026-10-30", changelog)
         core = (ROOT / "core/soul.md").read_text(encoding="utf-8")
