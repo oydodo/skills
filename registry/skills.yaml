@@ -1,6 +1,6 @@
 # Selected Skills only; submodules are sources, not automatic installations.
 # Always-on Soul lives in core/soul.md (not an on-demand Skill).
-version: 22
+version: 23
 upstreams:
   ponytail:
     url: https://github.com/DietrichGebert/ponytail
@@ -113,6 +113,11 @@ skills:
     capability_layer: agent-quality
     description_override: >-
       Conduct a coding-agent session retrospective ONLY when the user explicitly requests one, using actual session evidence to identify improvements to navigation, tests, agent instructions and tooling. This is a manual user-invoked workflow, not an automatic status summary or generic review.
+  - name: context-audit
+    source: maintained
+    category: agent-engineering
+    skill_path: skills/context-audit
+    capability_layer: agent-quality
   - name: visual-explainer
     source: visual-explainer
     category: visualization

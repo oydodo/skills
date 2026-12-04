@@ -6,6 +6,18 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.24] - 2026-12-04
+
+### Added — 新增自维护显式调用 Skill `context-audit`（18 → 19）
+
+- 情景：跨仓库长期演进后，Agent 可读散文（`AGENTS.md`、`CLAUDE.md`、Skill、编辑器规则、架构/规格文档）容易沉淀出与代码/环境重复的缓存或本可用 linter/类型/测试机械校验的规则，持续消耗上下文窗口，而剩余散文是否真能带来可验证收益缺乏统一实证协议。本次改动直接服务 [PRODUCT.md](PRODUCT.md) 的“少而精”、“各自独立，不做强制编排”与 Success Criteria（同任务有/无对比检验实效），**不改动 `core/soul.md`**。
+- 新增自维护显式调用 Skill [`skills/context-audit/SKILL.md`](skills/context-audit/SKILL.md)（48 行 / 5,606 B，附 `agents/openai.yaml` 与 `references/evaluation.md`，归入 `agent-quality` 能力层）：
+  - **显式调用边界**：声明 `disable-model-invocation: true`（Claude）与 `policy.allow_implicit_invocation: false`（Codex），与 `retro` 共同作为显式触发工作流，零常驻上下文负载，不自动触发于常规编码、单篇文档润色（归 `writing-for-agents`）或单会话日志复盘（归 `retro`）。
+  - **Mode 1 — 静态审计与机械化收口（`audit`，定期/定时巡检默认模式）**：盘点仓库全部 Agent 可读散文并记录精确字节/行数；将每条声明分为三桶（与代码/环境真值重复 → 候选删除；可机械检查 → 转为 lint/类型检查/CI/单测后删散文；不可约判断 → 精简候选保留，配合 `writing-for-agents` 收紧）；在 Skill/文档类产品仓显式区分仓库治理散文与交付物；定时或无人值守运行强制**严格只读**，仅在用户显式授权后改文件（优先独立分支）。
+  - **Mode 2 — 预注册盲评 A/B/C 消融（`ablate`）**：选 1–2 个带客观 Rubric 与压力探针的真实任务，显式保护低频/超纲专项 Skill 不因 2 题未打开而被误删；跑前预注册数值剪枝阈值（如中位数至少 +2 分）；在仅文字不同的干净提交上对 A（全量）/ B（仅领域指令）/ C（极简根指令）各跑 3 次独立复现；审计执行轨迹确认真实读取与防泄漏；剥离分支名/SHA/标识注释后交由独立裁判模型 + 自动化探针盲评；输出评分卡、区分域内未用与超纲专项、人工把关删除清单，并将反复失败模式转为测试/lint 而非新增散文。明确诚实边界：宿主无隔离多跑能力时仅跑 Mode 1 并标明 Mode 2 未执行，严禁虚报消融结果。
+- 精选数量变化：独立精选 Skill **18 → 19**；自维护 Skill **7 → 8**（`independent-judgment`、`interview-me`、`crux-first-reasoning`、`scout`、`research`、`crux-first-writing`、`codegraph`、`context-audit`）；固定上游第三方 Skill 保持 **11**（仍来自 6 个受监控 Git Submodule）。同步更新 `registry/skills.yaml`（v23）、`registry/curation.yaml`（v17）、`profiles/core.yaml`（v16）、README、分发文档、Plugin 清单描述、`tests/core-routing.md` 及全部静态契约/回归测试（覆盖 `retro` 与 `context-audit` 双显式边界以及其余 17 项模型可调用约束）。
+- 未验证：本次仅完成本地构建、一致性检查、单元测试与三端 ZIP 打包校验；各客户端对 `disable-model-invocation: true` / `allow_implicit_invocation: false` 的实际运行时执行、ChatGPT / Claude Web Marketplace 同步，以及 `context-audit` 在真实业务仓与 Skill 仓运行 Mode 1/Mode 2 的端到端行为效果均未实测。
+
 ## [0.1.23] - 2026-12-04
 
 ### Added & Changed — 新增自维护轻探路 Skill `scout`（17 → 18），并将 `interview-me` 升格为自维护 Skill
