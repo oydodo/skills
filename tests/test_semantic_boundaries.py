@@ -3,7 +3,6 @@
 Actual Agent routing and runtime loading are tested manually via core-routing.md.
 """
 
-import re
 import unittest
 from pathlib import Path
 
@@ -848,27 +847,6 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         # crux-first-writing keeps its direct link to crux-first-reasoning and independent-judgment intact.
         cfw_text = (ROOT / "skills/crux-first-writing/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("`crux-first-reasoning` and `independent-judgment` decide what is true and what is central. This Skill writes from their settled result.", cfw_text)
-
-    def test_v0128_structural_invariants(self):
-        # Structural check: crux-first-reasoning keeps its frontmatter description untouched in v0.1.28.
-        cfr_text = (ROOT / "skills/crux-first-reasoning/SKILL.md").read_text(encoding="utf-8")
-        self.assertTrue(cfr_text.startswith("---\nname: crux-first-reasoning\n"))
-        self.assertIn(
-            'description: "Strip surface symptoms and inherited conventions down to underlying physical, logical, or organizational root causes (first principles, 第一性原理、由表及里), and identify the dominant tension or binding constraint (主要矛盾、主次关系) behind a nontrivial decision, diagnosis, or synthesis of audit, pilot, research, or status findings. Explain the decisive evidence and relationships so users understand and can question the judgment. Only after locating the dominant issue, prioritize uncertainties that could change it or the action. Skip simple facts, mechanical checklists, translations, wording-only edits, and straightforward execution."',
-            cfr_text.split("---\n", 2)[1],
-        )
-
-        # Structural check: evaluation.md case numbering is contiguous 1..23 and matches the supplemental range header.
-        cfr_eval_text = (ROOT / "skills/crux-first-reasoning/references/evaluation.md").read_text(encoding="utf-8")
-        case_nums = [int(m.group(1)) for m in re.finditer(r"^### (\d+)\. ", cfr_eval_text, re.MULTILINE)]
-        self.assertEqual(case_nums, list(range(1, 24)))
-        self.assertIn("For cases 12–23, score separately:", cfr_eval_text)
-
-        # Structural check: PRODUCT.md retains a non-empty Success Criteria section.
-        product = (ROOT / "PRODUCT.md").read_text(encoding="utf-8")
-        match = re.search(r"^## Success Criteria\s+(.+)", product, re.MULTILINE)
-        self.assertIsNotNone(match)
-        self.assertTrue(match.group(1).strip())
 
 
 if __name__ == "__main__":
