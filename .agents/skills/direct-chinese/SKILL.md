@@ -18,7 +18,7 @@ description: "Write or revise Chinese expository, analytical, or persuasive pros
 
 | Slop pattern | Cut | Write plainly |
 | --- | --- | --- |
-| Stacked hedges | 在某种程度上可能对整体效率存在一定负面影响 | 这项改动拖慢了发布流程，具体耗时还没实测（若已有实测，直接报数） |
+| Stacked hedges | 在某种程度上可能对整体效率存在一定负面影响 | 整体效率可能下降，影响有多大还没实测（若已有实测，直接报数） |
 | Empty verbs / passives | 针对该问题进行深入排查并开展落地整改，应引起高度重视 | 先抓调用链定位瓶颈，再改慢查询 |
 | Corporate buzzwords | 通过平台化抓手赋能业务，形成心智沉淀与闭环 | 把公共鉴权抽成库，三个服务直接复用 |
 | AI four-char coinages | 拆解押注前提、定位实证断点、划清借拒切口 | 说清它在什么条件下成立、实践里哪儿会失效、取什么舍什么 |

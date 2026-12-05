@@ -552,7 +552,7 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "破立分明、敢下判断",
             "preserve the source's evidence, meaning, and warranted certainty",
             "never invent numbers, measurements, or fake certainty",
-            "具体耗时还没实测",
+            "整体效率可能下降，影响有多大还没实测",
             "Boundaries & Completion Check",
             "说实在话、动词落到实事上",
             "反角色扮演、不喊口号",
