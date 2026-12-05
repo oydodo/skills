@@ -1,3 +1,4 @@
 interface:
   display_name: Crux-First Reasoning
-  short_description: Strip conventions to root realities (first principles / 第一性原理), locate dominant tensions, then test unknowns.
+  short_description: Strip conventions to root causes, locate dominant tensions.
+  default_prompt: Use first principles (第一性原理) to locate the dominant tension and decisive evidence.

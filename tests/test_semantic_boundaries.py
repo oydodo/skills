@@ -490,8 +490,11 @@ class SemanticBoundaryContractTest(unittest.TestCase):
 
         meta = yaml.safe_load((ROOT / "skills/crux-first-reasoning/agents/openai.yaml").read_text(encoding="utf-8"))
         short_desc = meta["interface"]["short_description"]
-        self.assertIn("first principles", short_desc)
-        self.assertIn("第一性原理", short_desc)
+        self.assertGreaterEqual(len(short_desc), 25)
+        self.assertLessEqual(len(short_desc), 64)
+        default_prompt = meta["interface"]["default_prompt"]
+        self.assertIn("first principles", default_prompt)
+        self.assertIn("第一性原理", default_prompt)
 
         eval_text = (ROOT / "skills/crux-first-reasoning/references/evaluation.md").read_text(encoding="utf-8")
         self.assertIn("First-principles stripping without blind from-scratch rewrite", eval_text)
@@ -499,6 +502,9 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         routing_text = (ROOT / "tests/core-routing.md").read_text(encoding="utf-8")
         self.assertIn("用第一性原理分析", routing_text)
         self.assertIn("请从第一性原理拆解", routing_text)
+        # Ensure the routing table has no stray blank line breaking the first-principles rows.
+        table_section = routing_text.split("| 测试输入 |", 1)[1].split("## 人工观察项", 1)[0].strip()
+        self.assertNotIn("\n\n|", table_section, "tests/core-routing.md routing table has a broken blank line")
 
     def test_direct_chinese_maintained_contract_and_technical_writing_boundary(self):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
@@ -536,11 +542,18 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         self.assertNotIn("disable-model-invocation", header)
         meta = yaml.safe_load((ROOT / "skills/direct-chinese/agents/openai.yaml").read_text(encoding="utf-8"))
         self.assertIsNot(meta.get("policy", {}).get("allow_implicit_invocation"), False)
+        dc_short_desc = meta["interface"]["short_description"]
+        self.assertGreaterEqual(len(dc_short_desc), 25)
+        self.assertLessEqual(len(dc_short_desc), 64)
 
         for marker in (
             "观点文、方法论长文、问题剖析、评论、公开分享稿、演讲稿",
             "看对象开口",
             "破立分明、敢下判断",
+            "preserve the source's evidence, meaning, and warranted certainty",
+            "never invent numbers, measurements, or fake certainty",
+            "具体耗时还没实测",
+            "Boundaries & Completion Check",
             "说实在话、动词落到实事上",
             "反角色扮演、不喊口号",
             "赋能",
@@ -554,6 +567,20 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "references/evaluation.md",
         ):
             self.assertIn(marker, skill_text, f"skills/direct-chinese/SKILL.md missing marker: {marker}")
+        self.assertNotIn("每次发布被硬生生拖慢了 20 分钟", skill_text)
+
+        # Reciprocal handoff from crux-first-writing to both technical-writing and direct-chinese.
+        for cfw_path in (
+            ROOT / "skills/crux-first-writing/SKILL.md",
+            ROOT / ".agents/skills/crux-first-writing/SKILL.md",
+            ROOT / "plugins/oydodo-skills/skills/crux-first-writing/SKILL.md",
+        ):
+            cfw_text = cfw_path.read_text(encoding="utf-8")
+            cfw_header = yaml.safe_load(cfw_text.split("---", 2)[1])
+            self.assertIn("direct-chinese", cfw_header["description"], f"{cfw_path} frontmatter missing direct-chinese")
+            self.assertIn("technical-writing", cfw_header["description"])
+            self.assertIn("`direct-chinese`", cfw_text, f"{cfw_path} body missing direct-chinese handoff")
+            self.assertIn("`technical-writing`", cfw_text)
 
         self.assertNotIn("direct-chinese", (ROOT / "core/soul.md").read_text(encoding="utf-8"))
         self.assertNotIn("direct-chinese", (ROOT / "core/hooks.json").read_text(encoding="utf-8"))

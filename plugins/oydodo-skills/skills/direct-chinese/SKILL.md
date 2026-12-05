@@ -10,7 +10,7 @@ description: "Write or revise Chinese expository, analytical, or persuasive pros
 ## Method
 
 1. **Speak to a real reader (`看对象开口`).** Name who is reading and what concrete confusion, blind spot, or false frame this piece resolves before writing a word. Skip throat-clearing intros and background tours the reader does not need to weigh the argument.
-2. **Frame around the central contradiction; break before building (`破立分明、敢下判断`).** Open with the real knot of the problem. Show concretely where a prevailing view or approach breaks down in practice before stating your own path. Replace stacked hedges (`在某种程度上可能存在一定影响`) with plain, defensible verdicts plus the concrete condition that would reverse them.
+2. **Frame around the central contradiction; break before building (`破立分明、敢下判断`).** Open with the real knot of the problem. Show concretely where a prevailing view or approach breaks down in practice before stating your own path. Replace stacked hedges (`在某种程度上可能存在一定影响`) with plain verdicts that preserve the source's evidence, meaning, and warranted certainty—never invent numbers, measurements, or fake certainty to sound punchy. When evidence is genuinely partial or uncertain, state directly what is known, what remains unverified, and what concrete condition would reverse the call.
 3. **Concrete verbs and facts over abstract nouns (`说实在话、动词落到实事上`).** Favor short, rhythmic Chinese sentences and active verbs tied to observable facts. Cut empty verbs (`进行`/`作出`/`开展`/`落实`), subjectless passives (`应引起高度重视`), old corporate buzzwords (`赋能`/`抓手`/`闭环`/`沉淀`/`心智`), AI-coined four-character abstractions (`押注前提`/`实证断点`/`借拒切口`), and translationese. Use at most 1–2 earned everyday metaphors that genuinely make a hard point vivid—never decorative idioms.
 4. **Zero persona cosplay or sloganizing (`反角色扮演、不喊口号`).** Never adopt a historical persona, archaic/dialectal mimicry, or political slogans (`同志们`, `纸老虎`, `唯物辩证法指出`). Litmus test: *if every classical or philosophical label is removed, does the argument still stand on facts and logic alone?*
 
@@ -18,17 +18,17 @@ description: "Write or revise Chinese expository, analytical, or persuasive pros
 
 | Slop pattern | Cut | Write plainly |
 | --- | --- | --- |
-| Stacked hedges | 在某种程度上可能对整体效率存在一定负面影响 | 每次发布被硬生生拖慢了 20 分钟 |
+| Stacked hedges | 在某种程度上可能对整体效率存在一定负面影响 | 这项改动拖慢了发布流程，具体耗时还没实测（若已有实测，直接报数） |
 | Empty verbs / passives | 针对该问题进行深入排查并开展落地整改，应引起高度重视 | 先抓调用链定位瓶颈，再改慢查询 |
 | Corporate buzzwords | 通过平台化抓手赋能业务，形成心智沉淀与闭环 | 把公共鉴权抽成库，三个服务直接复用 |
 | AI four-char coinages | 拆解押注前提、定位实证断点、划清借拒切口 | 说清它在什么条件下成立、实践里哪儿会失效、取什么舍什么 |
 | Translationese | 当它来到处理边界情况时，提供一个更健壮的机制是重要的 | 边界出错时直接报错停住，比悄悄吞掉更稳妥 |
 | Persona cosplay / slogans | 同志们，一切复杂架构都是纸老虎，我们要从唯物辩证法出发…… | 这套架构复杂不是因为业务难，是因为把配置差异写成了两套代码 |
 
-## Boundaries
+## Boundaries & Completion Check
 
 - Sharpness comes from factual precision and clear stance, not hostility, personal attacks, or overstating uncertain evidence.
-- Cut fluff without stripping the concrete caveats or flip conditions a reader needs to trust the verdict.
+- Before finishing, verify every rewrite preserves the source's evidence, meaning, and warranted certainty—no invented figures, no stripped caveats or flip conditions, and zero slop or persona cosplay.
 
 ## Working with other Skills
 
