@@ -20,10 +20,10 @@ description: "Write or revise English or Chinese expository, analytical, or pers
 | --- | --- | --- |
 | Stacked hedges (ZH) | 在某种程度上可能对整体效率存在一定负面影响 | 可能会拖慢整体效率 |
 | Empty verbs / passives (ZH) | 针对该故障进行深入排查并开展落地整改，应引起高度重视 | 优先查清这次故障的根因并修掉 |
-| Corporate buzzwords (ZH) | 通过平台化抓手赋能业务，形成心智沉淀与闭环 | 把公共能力做成平台给业务复用，跑通流程并留住经验 |
+| Corporate buzzwords (ZH) | 通过平台化抓手赋能业务，形成心智沉淀与闭环 | 用平台支持业务，把流程接完整并留住经验 |
 | Stacked hedges (EN) | It is worth noting that this change may potentially have some impact on latency | This change may affect latency |
-| Corporate buzzwords (EN) | Leverage our next-generation platform to empower seamless, robust reliability | Use our platform to make the service more reliable |
-| AI four-char coinages (ZH) | 拆解押注前提、定位实证断点、划清借拒切口 | 看清它靠什么条件成立、实际哪一步走不通、取什么舍什么 |
+| Corporate buzzwords (EN) | Leverage our next-generation platform to empower seamless, robust reliability | Use our new platform to run reliably without interruptions |
+| AI four-char coinages (ZH) | 拆解押注前提、定位实证断点、划清借拒切口 | 说清它靠什么条件成立、实际证据在哪儿断了或行不通、取什么舍什么 |
 
 ## Boundaries & Completion Check
 
