@@ -52,10 +52,10 @@ flowchart TB
     L2Q --> RT["retro"]
     L2Q --> CA["context-audit"]
     L2W --> CW["crux-first-writing"]
-    L2W --> DC["direct-chinese"]
+    L2W --> DP["direct-prose"]
     L2W --> TW["technical-writing"]
     L2W --> TD["technical-documentation"]
-    L2W --> TL["technical-language"]
+    L2W --> TE["technical-english"]
     VIS --> IV["inline-visual"]
     VIS --> VE["visual-explainer"]
 
@@ -94,10 +94,10 @@ flowchart TB
 | [`retro`](https://github.com/mattpocock/skills/blob/main/skills/engineering/retro/SKILL.md) | 从真实开发会话中改进导航、自动检查和 Agent 工作环境 | **用户显式提出会话复盘**时使用；不自动运行 |
 | [`context-audit`](skills/context-audit/SKILL.md) | 跨仓盘点 Agent 可读散文、将机械规则转为 lint/类型/测试，并通过预注册盲评 A/B/C 消融实证留存散文价值 | **仅用户显式或定时调用**；定时运行严格只读，删改需人工确认，与 `writing-for-agents`/`retro` 正交 |
 | [`crux-first-writing`](skills/crux-first-writing/SKILL.md) | 讲“某样东西是什么”的文字只列它不是什么、或被逐句修成旧版的差分 | 写或改定义、README 首页、文档小节、决策记录正文、代码注释时；先于其他写作 Skill |
-| [`direct-chinese`](skills/direct-chinese/SKILL.md) | 中文观点文、方法论长文、问题剖析、公开分享稿、演讲稿与决策备忘录容易堆砌官话、套话、AI 四字黑话或模仿腔 | 需要鲜明立场与平实直白中文论证时；跳过平稳内部工程方案（`technical-writing`）、对象定义（先 `crux-first-writing`）与英文文稿 |
-| `technical-writing` | 内部中文技术方案与评审稿有结论却缺少背景、证据和设计依据 | 写平稳、克制的内部技术设计文档、RFC、架构说明与评审材料时；公开观点文/剖析稿转 `direct-chinese` |
+| [`direct-prose`](skills/direct-prose/SKILL.md) | 中英文观点文、方法论长文、问题剖析、公开分享稿、演讲稿与决策备忘录容易堆砌官话、套话、AI 黑话或模仿腔 | 需要鲜明立场与平实直白的中英文论证时；跳过剥离个人声音的受控技术英语（`technical-english`）、平稳内部中文工程方案（`technical-writing`）与对象定义（先 `crux-first-writing`） |
+| `technical-writing` | 内部中文技术方案与评审稿有结论却缺少背景、证据和设计依据 | 写平稳、克制的内部技术设计文档、RFC、架构说明与评审材料时；有鲜明立场的中英文观点文/剖析稿转 `direct-prose` |
 | `technical-documentation` | 开发文档难以帮助读者理解或完成任务 | README、API 文档、教程等开发者文档 |
-| `technical-language` | 英文技术表达不准确、不自然或不一致 | 技术英语编辑与改写时 |
+| `technical-english` | 英文技术文案（README 措辞、PR 说明、报错文案、发布说明与待翻译英文源稿）含糊、冗长或夹杂 AI 套话 | 需要剥离个人声音的受控 ASD-STE100 技术英语改写时；带立场的英文评论/长文转 `direct-prose` |
 
 这十九项提供专项方法，不改变通用判断准则。例如写一篇已有明确事实依据的 README，可以直接使用文档写作能力，不必先启动访谈、探路或复杂推理。
 
@@ -111,7 +111,7 @@ flowchart TB
 
 这套组织方式希望产生三个效果：减少不必要的 Skill 触发和流程负担；让用户提出错误前提时，Agent 能保持独立判断；让复杂分析优先关注真正影响选择的因素，同时保持交付物对读者友好。
 
-**这些是设计目标，不是已经验证的性能结论。** 目前维护 **1 份常驻 Soul**（[`core/soul.md`](core/soul.md)）+ **21 个独立精选 Skill**：其中 11 个来自固定版本上游来源（6 个固定 Git Submodule），另有 10 个自维护 Skill（2 个自研判断核心、1 个自维护需求访谈 Skill `interview-me`、1 个自研轻探路 Skill `scout`、1 个自维护调研 Skill `research`、2 个自研写作 Skill `crux-first-writing` 与 `direct-chinese`、1 个自研轻量内联图 Skill `inline-visual`、1 个开源工具适配 Skill `codegraph` 和 1 个自研显式调用上下文审计 Skill `context-audit`）。原有 **80 个本机目录尚未停用或删除**；Skill 的版本管理也不意味着它已在各客户端自动安装或每次被调用。后续应通过同任务的 A/B 行为测试，检验触发准确性、结果质量及额外开销。
+**这些是设计目标，不是已经验证的性能结论。** 目前维护 **1 份常驻 Soul**（[`core/soul.md`](core/soul.md)）+ **21 个独立精选 Skill**：其中 11 个来自固定版本上游来源（6 个固定 Git Submodule），另有 10 个自维护 Skill（2 个自研判断核心、1 个自维护需求访谈 Skill `interview-me`、1 个自研轻探路 Skill `scout`、1 个自维护调研 Skill `research`、2 个自研写作 Skill `crux-first-writing` 与 `direct-prose`、1 个自研轻量内联图 Skill `inline-visual`、1 个开源工具适配 Skill `codegraph` 和 1 个自研显式调用上下文审计 Skill `context-audit`）。原有 **80 个本机目录尚未停用或删除**；Skill 的版本管理也不意味着它已在各客户端自动安装或每次被调用。后续应通过同任务的 A/B 行为测试，检验触发准确性、结果质量及额外开销。
 
 ## 仓库中的文件分别做什么
 
@@ -119,7 +119,7 @@ flowchart TB
 | --- | --- |
 | [`core/`](core/) | 单源常驻 Soul（[`core/soul.md`](core/soul.md)）及 Plugin 可选 fail-open `SessionStart` Hook（[`core/hooks.json`](core/hooks.json)） |
 | [`docs/soul/`](docs/soul/README.md) | Soul 三大思想源流（《矛盾论》《实践论》《道德经》、霍兰德《涌现》与语义边界）按需深度参考 |
-| [`skills/`](skills/) | 维护两个自研判断核心、`interview-me`、`scout`、`research`、`crux-first-writing`、`direct-chinese`、`inline-visual`、CodeGraph 工具适配与 `context-audit` 共 10 个 Skill 的正文与测试 |
+| [`skills/`](skills/) | 维护两个自研判断核心、`interview-me`、`scout`、`research`、`crux-first-writing`、`direct-prose`、`inline-visual`、CodeGraph 工具适配与 `context-audit` 共 10 个 Skill 的正文与测试 |
 | [`upstream/`](upstream/) | 通过 Git submodule 固定第三方来源；**来源库不等于全量启用** |
 | [`registry/skills.yaml`](registry/skills.yaml) | 当前 21 个精选 Skill 的唯一注册表及来源路径 |
 | [`.agents/`](.agents/) | **Codex / Pi / DSH 原生扫描的优先入口**（含 `skills/`、`SOUL.md`、`licenses/`），由构建脚本生成 |

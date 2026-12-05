@@ -1,6 +1,6 @@
 ---
 name: crux-first-writing
-description: "Write or revise prose that says what something is: a definition, a glossary or ontology entry, a README front page, a documentation section, a decision record body, a code comment. Start from the object's essence, state it positively, and derive the text from it. Apply on every revision too, including a one-sentence fix after review feedback. Use crux-first-reasoning first when what is true or central is still open; use technical-documentation, technical-writing, direct-chinese, or technical-language afterwards for form and wording. Skip chat replies, status reports, translations, and change records such as changelogs, release notes and migration guides."
+description: "Write or revise prose that says what something is: a definition, a glossary or ontology entry, a README front page, a documentation section, a decision record body, a code comment. Start from the object's essence, state it positively, and derive the text from it. Apply on every revision too, including a one-sentence fix after review feedback. Use crux-first-reasoning first when what is true or central is still open; use technical-documentation, technical-writing, direct-prose, or technical-english afterwards for form and wording. Skip chat replies, status reports, translations, and change records such as changelogs, release notes and migration guides."
 ---
 
 # Crux-First Writing
@@ -18,7 +18,7 @@ description: "Write or revise prose that says what something is: a definition, a
 
 - `crux-first-reasoning` and `independent-judgment` decide what is true and what is central. This Skill writes from their settled result.
 - **Boundary with `core/soul.md` and `crux-first-reasoning`:** this Skill governs durable prose that states what something is (definitions, READMEs, doc sections, ADR bodies, code comments); everyday chat replies, pilot reviews, and status syntheses stay under `core/soul.md` and `crux-first-reasoning`. All three share the same anti-flat-listing standard: lead with essence and hierarchy instead of flat enumeration.
-- `technical-documentation` (document type and facts), `technical-writing` (calm internal Chinese engineering docs/reviews), `direct-chinese` (sharp Chinese essays, critiques, methodology writeups, and public posts), `technical-language` (English wording), and `writing-for-agents` (agent-facing instructions) shape how the text reads. They keep the essence and the order set here. When `technical-documentation` asks for contractions, apply them to the negations that remain after step 3.
+- `technical-documentation` (document type and facts), `technical-writing` (calm internal Chinese engineering docs/reviews), `direct-prose` (sharp English or Chinese essays, critiques, methodology writeups, and public posts), `technical-english` (controlled English wording with voice stripped), and `writing-for-agents` (agent-facing instructions) shape how the text reads. They keep the essence and the order set here. When `technical-documentation` asks for contractions, apply them to the negations that remain after step 3.
 - A host repository's own prose standard governs where it is stricter or more specific.
 
 ## Boundaries

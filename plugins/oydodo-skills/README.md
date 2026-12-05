@@ -93,7 +93,7 @@ Docs: [Use plugins in Claude](https://support.claude.com/en/articles/13837440-us
 
 The [publishing workflow](../../.github/workflows/publish-plugins.yml)
 regenerates both platform distributions from the curated registry,
-the always-on Soul (`core/soul.md`), the ten self-maintained Skills (two reasoning cores, `interview-me`, `scout`, `research`, `crux-first-writing`, `direct-chinese`, `inline-visual`, the CodeGraph adapter, and explicit-only `context-audit`), and eleven third-party Skills sourced from six pinned Git submodules (source-only editing rules live in [`AGENTS.md`](../../AGENTS.md)).
+the always-on Soul (`core/soul.md`), the ten self-maintained Skills (two reasoning cores, `interview-me`, `scout`, `research`, `crux-first-writing`, `direct-prose`, `inline-visual`, the CodeGraph adapter, and explicit-only `context-audit`), and eleven third-party Skills sourced from six pinned Git submodules (source-only editing rules live in [`AGENTS.md`](../../AGENTS.md)).
 
 On a selected source change, the workflow:
 

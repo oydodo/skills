@@ -106,7 +106,10 @@ class MattQualitySkillsTest(unittest.TestCase):
         self.assertFalse((BUNDLE / "licenses/interview-me-LICENSE").exists())
         self.assertFalse((BUNDLE / "licenses/context-audit-LICENSE").exists())
         self.assertFalse((BUNDLE / "licenses/inline-visual-LICENSE").exists())
+        self.assertFalse((BUNDLE / "licenses/direct-prose-LICENSE").exists())
         self.assertFalse((BUNDLE / "licenses/direct-chinese-LICENSE").exists())
+        self.assertFalse((BUNDLE / "licenses/technical-language-LICENSE").exists())
+        self.assertTrue((BUNDLE / "licenses/technical-english-LICENSE").is_file())
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         all_names = {entry["name"] for entry in registry["skills"]}
         model_invocable = all_names - explicit_only
@@ -127,7 +130,7 @@ class MattQualitySkillsTest(unittest.TestCase):
         self.assertIn("## [0.1.12] - 2026-10-30", changelog)
         self.assertIn("## [0.1.26] - 2026-12-05", changelog)
         core = (ROOT / "core/soul.md").read_text(encoding="utf-8")
-        for name in (*NEW_SKILLS, "context-audit", "inline-visual", "direct-chinese"):
+        for name in (*NEW_SKILLS, "context-audit", "inline-visual", "direct-prose", "direct-chinese"):
             self.assertNotIn(name, core)
 
 

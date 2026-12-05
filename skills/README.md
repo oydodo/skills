@@ -1,12 +1,12 @@
 # 自维护 Skill
 
-本目录是本仓库自己维护的 10 个 Skill 的源码：两个判断核心 `independent-judgment`、`crux-first-reasoning`，需求访谈 Skill `interview-me`，轻探路 Skill `scout`，调研 Skill `research`，写作 Skill `crux-first-writing` 与 `direct-chinese`，面向人的轻量内联图 Skill `inline-visual`，CodeGraph 工具适配 `codegraph`，以及显式调用的跨仓上下文审计与消融 Skill `context-audit`。
+本目录是本仓库自己维护的 10 个 Skill 的源码：两个判断核心 `independent-judgment`、`crux-first-reasoning`，需求访谈 Skill `interview-me`，轻探路 Skill `scout`，调研 Skill `research`，写作 Skill `crux-first-writing` 与 `direct-prose`，面向人的轻量内联图 Skill `inline-visual`，CodeGraph 工具适配 `codegraph`，以及显式调用的跨仓上下文审计与消融 Skill `context-audit`。
 
 原 `philosophical-foundation` 已从按需 Skill 退役，升格为单源常驻 Soul（[`core/soul.md`](../core/soul.md)，深度思想源流见 [`docs/soul/README.md`](../docs/soul/README.md)）。
 
 `crux-first-writing` 是 `crux-first-reasoning` 在写作上的对应：后者围绕主要矛盾组织判断，前者围绕对象的本质组织讲“它是什么”的文字，每次修改都从本质重写受影响的整段。它先于其他写作 Skill，那些 Skill 管文体和措辞。
 
-`direct-chinese` 面向需要鲜明立场与平实直白中文表达的观点文、方法论长文、问题剖析、公开分享稿、演讲稿与决策备忘录：看对象开口、围绕核心矛盾破立分明敢下判断、用实在动词与事实取代套话/官话/AI 四字黑话/翻译腔，并严禁历史角色扮演或喊口号；平稳克制的内部工程方案与评审稿仍归 `technical-writing`，对象定义与 README 先用 `crux-first-writing`，英文技术文稿归 `technical-language`。
+`direct-prose` 面向需要鲜明立场与平实直白中英文表达的观点文、方法论长文、问题剖析、公开分享稿、演讲稿与决策备忘录：看对象开口、围绕核心矛盾破立分明敢下判断、严格保留原文证据与确信度、用实在动词与事实取代中英文套话/官话/商业黑话/AI 新词/翻译腔，并严禁历史角色扮演或喊口号；剥离个人声音的受控技术英语归 `technical-english`，平稳克制的内部中文工程方案与评审稿归 `technical-writing`，对象定义与 README 先用 `crux-first-writing`，完整开发者文档结构归 `technical-documentation`。
 
 `scout` 负责在模糊、多轮问题中轻探路：先锚定 `Destination` 与 `Out of scope`，每轮只推进 1–2 个尖锐的 `Frontier` 探针、把未明朗分支停放为 `[fog]`，按需路由给原生 Skill，并在跨轮复杂探索中以扁平 `docs/notes/YYYY-MM-DD-<slug>.md` 原地翻态定案（不搬家、不依赖外部 Issue Tracker）。
 

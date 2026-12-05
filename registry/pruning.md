@@ -7,7 +7,7 @@
 | 常驻 Soul | 1 | `core/soul.md`（非按需 Skill；三源融合：毛泽东《矛盾论》《实践论》、老子《道德经》、霍兰德《涌现》） |
 | 精选 Skill | 21 | 判断 1 / 认知 4 / 探路调研原型 3 / 编码与故障 3 / Agent 质量 3 / 可视化 2 / 技术表达 5 |
 | 第三方精选 | 11 | 来自 6 个受控 Git Submodule，其中 Matt 的 6 项 Skill 来自同一个 Submodule |
-| 自维护精选 | 10 | 两个判断核心 + `interview-me` + `scout` + `research` + `crux-first-writing` + `direct-chinese` + `inline-visual` + `codegraph` 工具适配 + `context-audit` |
+| 自维护精选 | 10 | 两个判断核心 + `interview-me` + `scout` + `research` + `crux-first-writing` + `direct-prose` + `inline-visual` + `codegraph` 工具适配 + `context-audit` |
 | Matt 未选中 | 24 | 如 wayfinder、code-review、tdd、implement-spec；避免无需求地引入完整工程编排或前置式盘问 |
 | DSH 项目专用 | 19 | 不进入通用精选 |
 | 其他未选中 | 10 | 按真实任务与效果再考虑 |
@@ -16,7 +16,7 @@
 
 ## 本轮取舍与保留边界
 
-- 新增自维护中文表达 Skill **`direct-chinese`**（20 → 21，归入 `writing` 能力层，模型可主动触发），并收紧 `technical-writing` 触发边界（仅改 `registry/skills.yaml` 的 `description_override`，不改 `upstream/technical-writing/` 正文）：`direct-chinese` 承接需要鲜明立场与平实直白中文论证的观点文、方法论长文、问题剖析、公开分享稿、演讲稿与决策备忘录，看对象开口、围绕核心矛盾破立分明、砍掉套话/官话/AI 四字黑话/翻译腔，并严禁历史角色扮演或喊口号；`technical-writing` 专注平稳、克制的内部中文工程设计文档、RFC、评审稿与架构说明。同步扩展 `crux-first-reasoning` 触发与第 2 步以覆盖“第一性原理 / 由表及里”拆解，并将其锚定在当前阶段主次约束与翻转条件上，防止沦为盲目推倒重写。
+- 新增自维护跨语种直白写作 Skill **`direct-prose`**（20 → 21，归入 `writing` 能力层，模型可主动触发），并将上游受控技术英语 Skill 从原名重命名为 **`technical-english`**（继续固定 `upstream/technical-language-skill` 正文不改，仅在 `registry/skills.yaml` 声明 `source_name` 与收紧 `description_override`），同步收紧 `technical-writing` 触发边界：`direct-prose` 承接需要鲜明立场与平实直白论证的中英文观点文、方法论长文、问题剖析、公开分享稿、演讲稿与决策备忘录，严格保留原文证据与确信度并严禁历史角色扮演或喊口号；`technical-english` 聚焦刻意剥离个人声音的 ASD-STE100 受控技术英语（含待翻译英文源稿）；`technical-writing` 聚焦平稳、克制的内部中文工程设计文档、RFC、评审稿与架构说明。同步扩展 `crux-first-reasoning` 触发与第 2 步以覆盖“第一性原理 / 由表及里”拆解，并将其锚定在当前阶段主次约束与翻转条件上，防止沦为盲目推倒重写。
 - 新增自维护可视化 Skill **`inline-visual`**（19 → 20，归入 `presentation` 能力层，模型可主动触发）：面向人解释多维关系、架构/边界、时序交互、状态流转、阶段路线/闸门或多方案取舍时，优先用零工具开销的原生 Mermaid（L0），在 Mermaid 布局受限时退至 ≤150 行零 SVG 非卡片静态 HTML（L1，含围绕核心矛盾的统一机制对比）；严格跳过单点简答、命令回执与所有 Agent 间通信，独立整页报告或演示文稿转交 `visual-explainer`（L2）。
 - 新增自维护显式调用 Skill **`context-audit`**（18 → 19，归入 `agent-quality` 能力层，设 `disable-model-invocation: true` 与 `allow_implicit_invocation: false`）：面向跨仓 Agent 可读散文审计、机械规则转代码检查（linter/类型/CI/单测）与预注册盲评 A/B/C 消融验证；定时/无人值守运行强制只读、删改必须经人工把关，并在消融中保护低频或超纲专项 Skill 不被误删，与 `writing-for-agents`（单篇写作工艺）和 `retro`（单会话日志复盘）正交。
 - 新增自维护轻探路 Skill **`scout`**（17 → 18）：将多轮模糊问题探路与 Coordinator 调度解耦，1 页零 Tracker 设计；先锚定 `Destination` + `Out of scope`，每轮仅推 1–2 个 `Frontier` 探针并停放 `[fog]`，按需路由原生 Skill，复杂跨轮探索以扁平 `docs/notes/YYYY-MM-DD-<slug>.md` 原地翻态定案（不搬家、不污染父级 README）。

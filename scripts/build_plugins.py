@@ -110,13 +110,19 @@ def files_under(source: Path, *, include_license: bool = False):
             yield path, rel
 
 
-def normalized_skill(original: bytes, name: str, description_override: str | None) -> bytes:
+def normalized_skill(
+    original: bytes,
+    name: str,
+    description_override: str | None,
+    source_name: str | None = None,
+) -> bytes:
     value = original.decode("utf-8")
     m = re.match(r"\A---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*\r?\n", value)
     if not m:
         raise ValueError(f"Missing YAML frontmatter: {name}")
     header = yaml.safe_load(m.group(1))
-    if not isinstance(header, dict) or header.get("name") != name:
+    expected_source_name = source_name or name
+    if not isinstance(header, dict) or header.get("name") != expected_source_name:
         raise ValueError(f"Source SKILL.md name mismatch: {name}")
     description = description_override or header.get("description")
     if not isinstance(description, str) or not description.strip():
@@ -188,8 +194,12 @@ def make_tree(stage: Path) -> list[str]:
             dest.parent.mkdir(parents=True, exist_ok=True)
             content = item.read_bytes()
             if relfile.as_posix() == "SKILL.md":
-                content = normalized_skill(content, name,
-                                           entry.get("description_override"))
+                content = normalized_skill(
+                    content,
+                    name,
+                    entry.get("description_override"),
+                    source_name=entry.get("source_name"),
+                )
             dest.write_bytes(content)
             count += 1
         if not (destination / "SKILL.md").is_file():
@@ -235,8 +245,13 @@ def make_tree(stage: Path) -> list[str]:
             out = stage / "licenses" / f"{name}-LICENSE"
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(license_file.read_bytes())
-        note = "Curated trigger description; body unmodified" if entry.get(
-            "description_override") else "Body unmodified"
+        parts = []
+        if entry.get("source_name") and entry["source_name"] != name:
+            parts.append(f"Renamed from upstream {entry['source_name']}")
+        if entry.get("description_override"):
+            parts.append("curated trigger description" if parts else "Curated trigger description")
+        parts.append("body unmodified" if parts else "Body unmodified")
+        note = "; ".join(parts)
         origin.append(f"| {name} | [{entry['source']}]({url}) | {pin} | {note} |")
     provenance = (
         "# Source provenance (generated)\n\n"

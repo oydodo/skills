@@ -8,6 +8,8 @@ from pathlib import Path
 
 import yaml
 
+from scripts.build_plugins import normalized_skill
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -506,53 +508,76 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         table_section = routing_text.split("| 测试输入 |", 1)[1].split("## 人工观察项", 1)[0].strip()
         self.assertNotIn("\n\n|", table_section, "tests/core-routing.md routing table has a broken blank line")
 
-    def test_direct_chinese_maintained_contract_and_technical_writing_boundary(self):
+    def test_direct_prose_and_technical_english_contracts_and_boundaries(self):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         by_name = {s["name"]: s for s in registry["skills"]}
-        entry = by_name["direct-chinese"]
+        self.assertNotIn("direct-chinese", by_name)
+        self.assertNotIn("technical-language", by_name)
+
+        for retired_path in (
+            ROOT / "skills/direct-chinese",
+            ROOT / ".agents/skills/direct-chinese",
+            ROOT / "plugins/oydodo-skills/skills/direct-chinese",
+            ROOT / ".agents/skills/technical-language",
+            ROOT / "plugins/oydodo-skills/skills/technical-language",
+            ROOT / ".agents/licenses/technical-language-LICENSE",
+            ROOT / "plugins/oydodo-skills/licenses/technical-language-LICENSE",
+        ):
+            self.assertFalse(retired_path.exists(), f"Retired path must be absent: {retired_path}")
+
+        entry = by_name["direct-prose"]
         self.assertEqual(entry["source"], "maintained")
         self.assertEqual(entry["category"], "writing")
-        self.assertEqual(entry["skill_path"], "skills/direct-chinese")
+        self.assertEqual(entry["skill_path"], "skills/direct-prose")
         self.assertEqual(entry["capability_layer"], "writing")
         self.assertNotIn("description_override", entry)
 
         curation = yaml.safe_load((ROOT / "registry/curation.yaml").read_text(encoding="utf-8"))
-        self.assertIn("direct-chinese", curation["selected"]["writing"])
+        self.assertIn("direct-prose", curation["selected"]["writing"])
+        self.assertIn("technical-english", curation["selected"]["writing"])
+        self.assertNotIn("direct-chinese", curation["selected"]["writing"])
+        self.assertNotIn("technical-language", curation["selected"]["writing"])
 
         profile = yaml.safe_load((ROOT / "profiles/core.yaml").read_text(encoding="utf-8"))
-        self.assertIn("direct-chinese", [item["name"] for item in profile["writing_skills"]])
-        self.assertIs(profile["routing"]["direct_chinese_for_sharp_stance_and_plain_chinese_prose"], True)
+        writing_names = [item["name"] for item in profile["writing_skills"]]
+        self.assertIn("direct-prose", writing_names)
+        self.assertIn("technical-english", writing_names)
+        self.assertNotIn("direct-chinese", writing_names)
+        self.assertNotIn("technical-language", writing_names)
+        self.assertIs(profile["routing"]["direct_prose_for_sharp_stance_and_plain_english_or_chinese_prose"], True)
 
         for rel in ("SKILL.md", "agents/openai.yaml", "references/evaluation.md"):
-            source = (ROOT / "skills/direct-chinese" / rel).read_bytes()
-            for target_root in (".agents/skills/direct-chinese", "plugins/oydodo-skills/skills/direct-chinese"):
+            source = (ROOT / "skills/direct-prose" / rel).read_bytes()
+            for target_root in (".agents/skills/direct-prose", "plugins/oydodo-skills/skills/direct-prose"):
                 self.assertEqual(
                     source,
                     (ROOT / target_root / rel).read_bytes(),
                     f"Mirror drift in {target_root}/{rel}",
                 )
 
-        skill_text = (ROOT / "skills/direct-chinese/SKILL.md").read_text(encoding="utf-8")
+        skill_text = (ROOT / "skills/direct-prose/SKILL.md").read_text(encoding="utf-8")
         line_count = len(skill_text.splitlines())
         self.assertGreaterEqual(line_count, 35)
         self.assertLessEqual(line_count, 45)
         front = skill_text.split("---", 2)[1]
         header = yaml.safe_load(front)
-        self.assertEqual(header["name"], "direct-chinese")
+        self.assertEqual(header["name"], "direct-prose")
         self.assertNotIn("disable-model-invocation", header)
-        meta = yaml.safe_load((ROOT / "skills/direct-chinese/agents/openai.yaml").read_text(encoding="utf-8"))
+        meta = yaml.safe_load((ROOT / "skills/direct-prose/agents/openai.yaml").read_text(encoding="utf-8"))
         self.assertIsNot(meta.get("policy", {}).get("allow_implicit_invocation"), False)
-        dc_short_desc = meta["interface"]["short_description"]
-        self.assertGreaterEqual(len(dc_short_desc), 25)
-        self.assertLessEqual(len(dc_short_desc), 64)
+        dp_short_desc = meta["interface"]["short_description"]
+        self.assertGreaterEqual(len(dp_short_desc), 25)
+        self.assertLessEqual(len(dp_short_desc), 64)
 
         for marker in (
+            "English or Chinese",
             "观点文、方法论长文、问题剖析、评论、公开分享稿、演讲稿",
             "看对象开口",
             "破立分明、敢下判断",
             "preserve the source's evidence, meaning, and warranted certainty",
-            "never invent numbers, measurements, or fake certainty",
+            "never invent numbers, measurements, unstated causes, or fake certainty",
             "整体效率可能下降，影响有多大还没实测",
+            "This approach may make maintenance harder; the exact cost is not measured yet.",
             "Boundaries & Completion Check",
             "说实在话、动词落到实事上",
             "反角色扮演、不喊口号",
@@ -563,13 +588,15 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "crux-first-reasoning",
             "crux-first-writing",
             "technical-writing",
-            "technical-language",
+            "technical-english",
+            "technical-documentation",
             "references/evaluation.md",
         ):
-            self.assertIn(marker, skill_text, f"skills/direct-chinese/SKILL.md missing marker: {marker}")
+            self.assertIn(marker, skill_text, f"skills/direct-prose/SKILL.md missing marker: {marker}")
         self.assertNotIn("每次发布被硬生生拖慢了 20 分钟", skill_text)
+        self.assertNotIn("technical-language", skill_text)
 
-        # Reciprocal handoff from crux-first-writing to both technical-writing and direct-chinese.
+        # Reciprocal handoff from crux-first-writing to technical-writing, direct-prose, and technical-english.
         for cfw_path in (
             ROOT / "skills/crux-first-writing/SKILL.md",
             ROOT / ".agents/skills/crux-first-writing/SKILL.md",
@@ -577,14 +604,16 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         ):
             cfw_text = cfw_path.read_text(encoding="utf-8")
             cfw_header = yaml.safe_load(cfw_text.split("---", 2)[1])
-            self.assertIn("direct-chinese", cfw_header["description"], f"{cfw_path} frontmatter missing direct-chinese")
-            self.assertIn("technical-writing", cfw_header["description"])
-            self.assertIn("`direct-chinese`", cfw_text, f"{cfw_path} body missing direct-chinese handoff")
-            self.assertIn("`technical-writing`", cfw_text)
+            for target_skill in ("direct-prose", "technical-writing", "technical-english"):
+                self.assertIn(target_skill, cfw_header["description"], f"{cfw_path} frontmatter missing {target_skill}")
+                self.assertIn(f"`{target_skill}`", cfw_text, f"{cfw_path} body missing {target_skill} handoff")
+            self.assertNotIn("direct-chinese", cfw_text)
+            self.assertNotIn("technical-language", cfw_text)
 
-        self.assertNotIn("direct-chinese", (ROOT / "core/soul.md").read_text(encoding="utf-8"))
-        self.assertNotIn("direct-chinese", (ROOT / "core/hooks.json").read_text(encoding="utf-8"))
+        self.assertNotIn("direct-prose", (ROOT / "core/soul.md").read_text(encoding="utf-8"))
+        self.assertNotIn("direct-prose", (ROOT / "core/hooks.json").read_text(encoding="utf-8"))
 
+        # technical-writing boundary & untouched upstream body.
         tw_entry = by_name["technical-writing"]
         self.assertEqual(tw_entry["source"], "luoling")
         tw_desc = tw_entry["description_override"]
@@ -593,12 +622,45 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "RFCs",
             "peer review notes",
             "architecture writeups",
-            "direct-chinese",
+            "direct-prose",
         ):
             self.assertIn(marker, tw_desc, f"technical-writing description_override missing: {marker}")
+        self.assertNotIn("direct-chinese", tw_desc)
         tw_original = (ROOT / "upstream/technical-writing/SKILL.md").read_text(encoding="utf-8")
         tw_generated = (ROOT / "plugins/oydodo-skills/skills/technical-writing/SKILL.md").read_text(encoding="utf-8")
         self.assertEqual(tw_original.split("---", 2)[2], tw_generated.split("---", 2)[2])
+
+        # technical-english rename from pinned upstream technical-language-skill without editing upstream.
+        te_entry = by_name["technical-english"]
+        self.assertEqual(te_entry["source"], "jjsnack")
+        self.assertEqual(te_entry["source_name"], "technical-language")
+        self.assertEqual(te_entry["skill_path"], "upstream/technical-language-skill")
+        te_desc = te_entry["description_override"]
+        for marker in (
+            "English technical prose only",
+            "translation-ready technical source copy",
+            "ASD-STE100",
+            "strips personal voice",
+            "technical-documentation",
+            "technical-writing",
+            "direct-prose",
+        ):
+            self.assertIn(marker, te_desc, f"technical-english description_override missing: {marker}")
+        te_original = (ROOT / "upstream/technical-language-skill/SKILL.md").read_text(encoding="utf-8")
+        for target_root in (".agents/skills/technical-english", "plugins/oydodo-skills/skills/technical-english"):
+            te_generated = (ROOT / target_root / "SKILL.md").read_text(encoding="utf-8")
+            te_header = yaml.safe_load(te_generated.split("---", 2)[1])
+            self.assertEqual(te_header["name"], "technical-english")
+            self.assertEqual(te_original.split("---", 2)[2], te_generated.split("---", 2)[2])
+        self.assertEqual(
+            (ROOT / "upstream/technical-language-skill/LICENSE").read_bytes(),
+            (ROOT / "plugins/oydodo-skills/licenses/technical-english-LICENSE").read_bytes(),
+        )
+        # Strict source_name validation: reject mismatched upstream name when source_name disagrees.
+        with self.assertRaises(ValueError):
+            normalized_skill(te_original.encode("utf-8"), "technical-english", te_desc)
+        with self.assertRaises(ValueError):
+            normalized_skill(te_original.encode("utf-8"), "technical-english", te_desc, source_name="wrong-name")
 
     def test_manual_cases_cover_nontrivial_emergence_and_counterexamples(self):
         cases = (ROOT / "tests/core-routing.md").read_text(encoding="utf-8")

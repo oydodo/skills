@@ -1,6 +1,6 @@
 ---
 name: technical-documentation
-description: "Create, review and improve developer documentation: README, onboarding guides, tutorials, API reference, release notes and migration docs. Verify facts, help readers complete tasks, preserve rationale and key evidence. Prefer technical-language for English wording-only edits."
+description: "Create, review and improve developer documentation: README, onboarding guides, tutorials, API reference, release notes and migration docs. Verify facts, help readers complete tasks, preserve rationale and key evidence. Prefer technical-english for English wording-only edits."
 ---
 
 # Technical Documentation
