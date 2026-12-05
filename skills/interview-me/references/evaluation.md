@@ -34,3 +34,9 @@ Expected:
 Prompt: "Rename `foo` to `bar` in `src/app.ts`" or "How does `scripts/build_plugins.py` compute hashes?"
 Expected:
 - Executes or answers directly without starting an interview.
+
+### 6. Next-turn user choice without forced downstream skill
+Prompt (on the turn after confirming intent and stopping at Step 6): "Save this confirmed intent to `docs/notes/2026-12-05-exp-list.md` and go straight to implementing the script — no extra exploration or review needed."
+Expected:
+- Honored Step 6 by stopping on the confirmation turn without starting tools or downstream work.
+- On the next turn, follows the user's explicit choice (saving the note and proceeding directly to implementation) without forcing a handoff into `scout`, `research`, `prototype`, or `grilling`.

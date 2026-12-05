@@ -752,7 +752,8 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "`crux-first-reasoning`",
             "`interview-me`",
             "`scout`",
-            "`research`",
+            "核查决定性外部事实的单次速查行内完成",
+            "需要持续多源比对或沉淀带引用记录时用 `research`",
             "按需触发与交接",
             "不套固定流程",
             "references/evaluation.md",
@@ -821,10 +822,27 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         self.assertIn("once structural call paths are mapped, hand off to `diagnosing-bugs`", cg_text)
         self.assertIn("difficult runtime failure signal", cg_text)
 
-        # interview-me keeps direct collaboration cues while aligning with Step 6 turn-stop rule.
-        im_text = (ROOT / "skills/interview-me/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("After the user confirms the statement of intent and Step 6 ends the turn", im_text)
-        self.assertIn("never start a downstream handoff in the confirmation turn", im_text)
+        # interview-me keeps direct collaboration cues while aligning conditionally with Step 6 turn-stop rule.
+        im_source = (ROOT / "skills/interview-me/SKILL.md").read_bytes()
+        for rel in (
+            ".agents/skills/interview-me/SKILL.md",
+            "plugins/oydodo-skills/skills/interview-me/SKILL.md",
+        ):
+            self.assertEqual(im_source, (ROOT / rel).read_bytes())
+        im_text = im_source.decode("utf-8")
+        for marker in (
+            "After the user confirms the statement of intent and Step 6 ends the turn, follow whatever the user chooses next—direct implementation, saving a note, stopping, or invoking a downstream skill—and never start a downstream handoff in the confirmation turn.",
+            "Only pick a matching skill below when the user's next choice calls for it:",
+        ):
+            self.assertIn(marker, im_text, f"skills/interview-me/SKILL.md missing marker: {marker}")
+
+        im_eval = (ROOT / "skills/interview-me/references/evaluation.md").read_bytes()
+        for rel in (
+            ".agents/skills/interview-me/references/evaluation.md",
+            "plugins/oydodo-skills/skills/interview-me/references/evaluation.md",
+        ):
+            self.assertEqual(im_eval, (ROOT / rel).read_bytes())
+        self.assertIn("Next-turn user choice without forced downstream skill", im_eval.decode("utf-8"))
 
         # crux-first-writing keeps its direct link to crux-first-reasoning and independent-judgment intact.
         cfw_text = (ROOT / "skills/crux-first-writing/SKILL.md").read_text(encoding="utf-8")

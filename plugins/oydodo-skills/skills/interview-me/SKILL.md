@@ -188,7 +188,7 @@ Two questions in, the agent has discovered the actual ask isn't "a dashboard." I
 
 ## Interaction with Other Skills
 
-After the user confirms the statement of intent and Step 6 ends the turn, pick the matching skill below on the next turn (never start a downstream handoff in the confirmation turn):
+After the user confirms the statement of intent and Step 6 ends the turn, follow whatever the user chooses next—direct implementation, saving a note, stopping, or invoking a downstream skill—and never start a downstream handoff in the confirmation turn. Only pick a matching skill below when the user's next choice calls for it:
 
 - **`scout`**: downstream or companion. When the confirmed intent still sits inside a foggy problem space that needs multi-turn exploration and scope narrowing, hand off to `scout` with the confirmed intent as its `Destination` and `Out of scope`.
 - **`research`**: orthogonal or downstream. `interview-me` clarifies what the user wants; `research` verifies primary-source facts, APIs, or external tools and persists cited findings. They don't compete.
