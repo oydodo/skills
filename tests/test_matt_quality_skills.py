@@ -125,10 +125,10 @@ class MattQualitySkillsTest(unittest.TestCase):
         manifests = ["plugin.json", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json"]
         for manifest in manifests:
             meta = json.loads((BUNDLE / manifest).read_text(encoding="utf-8"))
-            self.assertEqual(meta["version"], "0.1.26")
+            self.assertEqual(meta["version"], "0.1.27")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn("## [0.1.12] - 2026-10-30", changelog)
-        self.assertIn("## [0.1.26] - 2026-12-05", changelog)
+        self.assertIn("## [0.1.27] - 2026-12-05", changelog)
         core = (ROOT / "core/soul.md").read_text(encoding="utf-8")
         for name in (*NEW_SKILLS, "context-audit", "inline-visual", "direct-prose", "direct-chinese"):
             self.assertNotIn(name, core)

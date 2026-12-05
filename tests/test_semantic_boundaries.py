@@ -711,6 +711,143 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             self.assertIn(critical, cases)
         self.assertIn("不是已通过的实际 Agent 行为测试", cases)
 
+    def test_v0127_premise_audit_contradiction_boundaries_and_synergies(self):
+        # Curated skill count stays 21 (10 maintained + 11 external).
+        registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
+        entries = registry["skills"]
+        self.assertEqual(len(entries), 21)
+        self.assertEqual(sum(1 for e in entries if e["source"] == "maintained"), 10)
+        self.assertEqual(sum(1 for e in entries if e["source"] != "maintained"), 11)
+
+        # PRODUCT.md clarifies independent triggering + on-demand synergy without forced pipelines.
+        product = (ROOT / "PRODUCT.md").read_text(encoding="utf-8")
+        for marker in (
+            "独立触发、按需联动，不做强制流水线",
+            "职责单一、按任务单独触发",
+            "自然互相呼应与交接",
+        ):
+            self.assertIn(marker, product, f"PRODUCT.md missing marker: {marker}")
+
+        # independent-judgment: bidirectional self-premise audit, contradiction-based boundaries, synergy note & evals.
+        ij_source = (ROOT / "skills/independent-judgment/SKILL.md").read_bytes()
+        for rel in (
+            ".agents/skills/independent-judgment/SKILL.md",
+            "plugins/oydodo-skills/skills/independent-judgment/SKILL.md",
+        ):
+            self.assertEqual(ij_source, (ROOT / rel).read_bytes())
+        ij_text = ij_source.decode("utf-8")
+        for marker in (
+            "双向审视前提与出发点",
+            "Agent 自己上一轮给过的方案",
+            "第一性原理和矛盾分析",
+            "直接推翻重立，不替自己事后找补",
+            "不因对方一句追问就机械退让",
+            "按内在矛盾划清边界",
+            "不凭表面相似或同时出现",
+            "同一对内在矛盾、状态和变化节奏",
+            "底层方法论与具体操作规程",
+            "跨语种直白写法与单语种语法规范",
+            "长期协调与临时探路",
+            "**分工**：",
+            "`crux-first-reasoning`",
+            "`interview-me`",
+            "`scout`",
+            "核查决定性外部事实的单次速查行内完成",
+            "需要持续多源比对或沉淀带引用记录时用 `research`",
+            "按需触发与交接",
+            "不套固定流程",
+            "references/evaluation.md",
+        ):
+            self.assertIn(marker, ij_text, f"skills/independent-judgment/SKILL.md missing marker: {marker}")
+
+        ij_eval = (ROOT / "skills/independent-judgment/references/evaluation.md").read_bytes()
+        for rel in (
+            ".agents/skills/independent-judgment/references/evaluation.md",
+            "plugins/oydodo-skills/skills/independent-judgment/references/evaluation.md",
+        ):
+            self.assertEqual(ij_eval, (ROOT / rel).read_bytes())
+        ij_eval_text = ij_eval.decode("utf-8")
+        for marker in (
+            "Flawed agent-proposed starting point",
+            "Evidence-backed starting point",
+            "Boundary violation rejected via internal contradiction and rate of change",
+            "Negative control",
+        ):
+            self.assertIn(marker, ij_eval_text, f"independent-judgment evaluation.md missing: {marker}")
+
+        # crux-first-reasoning: Step 1 self-premise + interview-me, Step 2 boundaries, Step 3 research, Boundaries scout.
+        cfr_source = (ROOT / "skills/crux-first-reasoning/SKILL.md").read_bytes()
+        for rel in (
+            ".agents/skills/crux-first-reasoning/SKILL.md",
+            "plugins/oydodo-skills/skills/crux-first-reasoning/SKILL.md",
+        ):
+            self.assertEqual(cfr_source, (ROOT / rel).read_bytes())
+        cfr_text = cfr_source.decode("utf-8")
+        for marker in (
+            "Apply this starting-point check to **both** the user's framing **and** your own prior proposed direction or premise",
+            "first principles and contradiction analysis",
+            "switch to `interview-me`",
+            "Separate distinct objects, layers, and states by their governing internal contradictions and rates of change",
+            "never conflate things that merely look similar or happen to co-occur",
+            "verify the decisive claim at its primary source",
+            "invoke `research`",
+            "move to `scout`",
+            "next discriminating probe",
+        ):
+            self.assertIn(marker, cfr_text, f"skills/crux-first-reasoning/SKILL.md missing marker: {marker}")
+
+        cfr_eval = (ROOT / "skills/crux-first-reasoning/references/evaluation.md").read_text(encoding="utf-8")
+        self.assertIn("Self-premise re-check: overturning a prior agent direction", cfr_eval)
+        self.assertIn("Contradiction-based boundary separation", cfr_eval)
+
+        # research -> inline-visual synergy cue in Step 3.
+        res_source = (ROOT / "skills/research/SKILL.md").read_bytes()
+        for rel in (
+            ".agents/skills/research/SKILL.md",
+            "plugins/oydodo-skills/skills/research/SKILL.md",
+        ):
+            self.assertEqual(res_source, (ROOT / rel).read_bytes())
+        res_text = res_source.decode("utf-8")
+        self.assertIn("pair the written verdict with `inline-visual`", res_text)
+        self.assertIn("keeping the cited Markdown report complete on its own", res_text)
+
+        # codegraph -> diagnosing-bugs synergy cue in Step 4.
+        cg_source = (ROOT / "skills/codegraph/SKILL.md").read_bytes()
+        for rel in (
+            ".agents/skills/codegraph/SKILL.md",
+            "plugins/oydodo-skills/skills/codegraph/SKILL.md",
+        ):
+            self.assertEqual(cg_source, (ROOT / rel).read_bytes())
+        cg_text = cg_source.decode("utf-8")
+        self.assertIn("once structural call paths are mapped, hand off to `diagnosing-bugs`", cg_text)
+        self.assertIn("difficult runtime failure signal", cg_text)
+
+        # interview-me keeps direct collaboration cues while aligning conditionally with Step 6 turn-stop rule.
+        im_source = (ROOT / "skills/interview-me/SKILL.md").read_bytes()
+        for rel in (
+            ".agents/skills/interview-me/SKILL.md",
+            "plugins/oydodo-skills/skills/interview-me/SKILL.md",
+        ):
+            self.assertEqual(im_source, (ROOT / rel).read_bytes())
+        im_text = im_source.decode("utf-8")
+        for marker in (
+            "After the user confirms the statement of intent and Step 6 ends the turn, follow whatever the user chooses next—direct implementation, saving a note, stopping, or invoking a downstream skill—and never start a downstream handoff in the confirmation turn.",
+            "Only pick a matching skill below when the user's next choice calls for it:",
+        ):
+            self.assertIn(marker, im_text, f"skills/interview-me/SKILL.md missing marker: {marker}")
+
+        im_eval = (ROOT / "skills/interview-me/references/evaluation.md").read_bytes()
+        for rel in (
+            ".agents/skills/interview-me/references/evaluation.md",
+            "plugins/oydodo-skills/skills/interview-me/references/evaluation.md",
+        ):
+            self.assertEqual(im_eval, (ROOT / rel).read_bytes())
+        self.assertIn("Next-turn user choice without forced downstream skill", im_eval.decode("utf-8"))
+
+        # crux-first-writing keeps its direct link to crux-first-reasoning and independent-judgment intact.
+        cfw_text = (ROOT / "skills/crux-first-writing/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("`crux-first-reasoning` and `independent-judgment` decide what is true and what is central. This Skill writes from their settled result.", cfw_text)
+
 
 if __name__ == "__main__":
     unittest.main()

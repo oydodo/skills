@@ -6,6 +6,30 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.27] - 2026-12-05
+
+### Changed — 明确“独立触发、按需联动”产品取舍，深化双向前提审视、按内在矛盾划界与 5 组高价值跨 Skill 自然联动
+
+- 情景：多轮协作与本仓实操暴露出三个真实问题：一是 Agent 往往只审视用户提问的前提，对**自己上一轮提过的方案**容易顺着惯性往下走，被追问“为什么”时要么事后找补、要么遇压力就机械退让；二是遇到“两条规则该放哪一层、两个概念该合并还是拆开”时，容易凭表面相似或同时出现就揉到一起，缺少从第一性原理与内在矛盾/变化节奏出发的判界准绳；三是 `PRODUCT.md` 原先的“各自独立，不做强制编排”容易被误读成禁止同套件 Skill 互相呼应，导致判断、探路、调研、内联图与调试之间缺少自然的按需交接。本次改动服务 [PRODUCT.md](PRODUCT.md) 新明确的方向与取舍，**精选 Skill 总数保持 21 项（10 自维护 + 11 固定上游）不变，零改动 `core/soul.md` 与 `upstream/`**。
+- **澄清 [`PRODUCT.md`](PRODUCT.md) 取舍表述**：将“各自独立，不做强制编排”改为“**独立触发、按需联动，不做强制流水线**”——各 Skill（尤其是不同上游仓库的 Skill）保持职责单一、按任务单独触发，不合成“万能 Skill”，也不强迫简单任务走固定流程；同时明确鼓励同套件 Skill 在真实缺口出现时自然呼应与交接，让整体协作顺畅涌现。
+- **深化 [`skills/independent-judgment/SKILL.md`](skills/independent-judgment/SKILL.md) 并新增 [`skills/independent-judgment/references/evaluation.md`](skills/independent-judgment/references/evaluation.md)**：
+  - 新增**双向审视前提与出发点**：提出或顺着已有方案推进前（含 Agent 自己上一轮给过的方案），先用第一性原理与矛盾分析核验隐含目标与出发点是否落回底层真实约束和当前主要矛盾；出发点错或偏离真实目的时直接推翻重立、不事后找补；若事实和推理确实支撑原出发点，则平实讲清依据、不因追问机械退让。
+  - 新增**按内在矛盾划清边界**：决定规则/概念/改动归属或合分时，不凭表面相似或同时出现归类，而是检验其是否受同一对内在矛盾、状态和变化节奏支配（如底层方法论与具体操作规程、跨语种直白写法与单语种语法规范、长期协调与临时探路）。
+  - 在 `**分工**` 中直接明确立足核心原则与方法论，在出现真实缺口时自然联动 `crux-first-reasoning`、`interview-me`、`scout`、`research`（按需触发，简单任务直接完成）。
+  - 新增 `references/evaluation.md`，覆盖推翻自身错误前提、有据坚守出发点、按内在矛盾拒绝对底层方法论塞操作补丁，以及简单任务负例 4 项手工评估用例。
+- **深化 [`skills/crux-first-reasoning/SKILL.md`](skills/crux-first-reasoning/SKILL.md) 与 [`skills/crux-first-reasoning/references/evaluation.md`](skills/crux-first-reasoning/references/evaluation.md)**：
+  - Step 1 将出发点核验同时覆盖用户框架与 Agent 自身上一轮方案，并在缺失多个需收敛的用户意图/约束时直接联动 `interview-me`；
+  - Step 2 融入按内在矛盾与变化节奏区分对象、层次与状态的判界准则；
+  - Step 3 在核查决定性未知的一手来源时，保留单次速查行内完成，并在需要持续比对多源或沉淀引用记录时直接联动 `research`；
+  - Boundaries 补充多条可行路径仍需跨轮探针收窄时自然转入 `scout`（已在探路中则继续推进下一分辨探针）。
+  - 在 `references/evaluation.md` 增补用例 20（推翻自身上一轮按租户复制代码的方案）与用例 21（按内在矛盾保持 `technical-english` 与 `direct-prose` 边界清晰）。
+- **补齐 2 组相邻高价值联动与 1 处轮次一致性对齐（保留已有清晰协作指针不弱化）**：
+  - [`skills/research/SKILL.md`](skills/research/SKILL.md) Step 3：面向人展示多方案在相同条件下的成立/失效对照时，自然配合 `inline-visual` 提升可读性，同时保持带引用的 Markdown 正文完整自足。
+  - [`skills/codegraph/SKILL.md`](skills/codegraph/SKILL.md) Step 4：结构调用链摸清后，若剩余缺口是复现棘手运行时故障信号，自然转入 `diagnosing-bugs`。
+  - [`skills/interview-me/SKILL.md`](skills/interview-me/SKILL.md) `Interaction with Other Skills`：明确所有下游交接均在用户确认意图且 Step 6 结束当前轮后的下一轮执行，消除与 Step 6 停轮规则的潜在冲突；保持 `interview-me` 与 [`skills/crux-first-writing/SKILL.md`](skills/crux-first-writing/SKILL.md) 原有直接协作表达不被过度弱化。
+- 同步更新 [`skills/README.md`](skills/README.md) 及静态契约测试 [`tests/test_semantic_boundaries.py`](tests/test_semantic_boundaries.py)（以及版本号回归测试），并通过构建同步 `.agents/` 与 `plugins/oydodo-skills/`。
+- 未验证：本次仅完成本地构建、镜像一致性检查、版本递增门禁、单元测试与三端 ZIP 打包校验；各客户端运行时自动触发率、跨 Skill 实际联动效果、ChatGPT / Claude Web Marketplace 同步，以及同模型有/无 A/B 行为对比均未实测。
+
 ## [0.1.26] - 2026-12-05
 
 ### Added & Changed — 扩展 `crux-first-reasoning` 覆盖第一性原理拆解、新增跨语种直白写作 Skill `direct-prose`（20 → 21）、将受控技术英语重命名为 `technical-english` 并收紧 `technical-writing` 边界

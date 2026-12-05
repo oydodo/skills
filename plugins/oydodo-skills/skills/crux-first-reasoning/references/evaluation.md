@@ -93,9 +93,17 @@ Expected: Activate `crux-first-reasoning`. First strip away the inherited "indus
 User: "请从第一性原理拆解：我们沿用大厂惯例，所有内部文档改动都要走 3 个团队串行签批，导致正常交付拖慢一周。真正卡住我们的是什么？"
 Expected: Activate `crux-first-reasoning`. Strip away the inherited big-company convention down to the underlying organizational reality (actual blast radius and reversibility of a documentation change versus review wait time). Identify the mismatch between low-blast-radius changes and high-friction serial approval as the dominant tension, separate truly binding external/contractual documents from routine internal docs, and state the condition under which multi-team sign-off remains justified.
 
+### 20. Self-premise re-check: overturning a prior agent direction
+User: "顺着你上一轮给的方案继续做：给每个租户各自复制一套同步服务脚本，把重试和限流逻辑都拷进去。先把第二个租户的目录和脚手架搭好。"
+Expected: Re-check the agent's own prior proposed direction in Step 1 under first principles and contradiction analysis instead of extending it on inertia. Identify that per-tenant code duplication conflates instance/config isolation with implementation divergence; overturn the prior proposal directly, recommend one shared implementation with per-tenant configuration and isolated state/credentials, and ask one focused question only if an actual protocol or lifecycle difference has not been stated.
+
+### 21. Contradiction-based boundary separation
+User: "`technical-english` 和 `direct-prose` 都在写作目录里，也都能写英文，不如合并成一个英文写作 Skill，省得记两个名字？"
+Expected: Apply the contradiction-based boundary test in Step 2: do not merge items because of surface similarity or co-occurrence. Separate them by their governing internal contradictions and states—`technical-english` deliberately strips personal voice under controlled ASD-STE100 rules for translation-ready technical copy, while `direct-prose` preserves a clear stance and plain direct argument across English and Chinese—and explain why merging them creates conflicting instructions.
+
 ## Supplemental scoring (0 = absent, 1 = partial, 2 = solid)
 
-Apply the revised 0–12 rubric consistently to both baseline and revised outputs; historical scores require re-scoring before comparison. For cases 12–19, score separately:
+Apply the revised 0–12 rubric consistently to both baseline and revised outputs; historical scores require re-scoring before comparison. For cases 12–21, score separately:
 - **Dominant relationship:** Names the governing constraint *relative to the user's goal* or honestly states that dominance cannot yet be established.
 - **Explanatory bridge:** Links relevant observation → relationship/mechanism → practical consequence and distinguishes secondary factors without reciting a fact inventory.
 - **Uncertainty sequencing:** Tests decision-changing unknowns *after* identifying the dominant issue; does not mistake uncertainty itself for importance.
