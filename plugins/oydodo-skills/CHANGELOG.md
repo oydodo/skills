@@ -6,6 +6,17 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.28] - 2026-12-06
+
+### Changed — 以“解决真实痛点”校准 `crux-first-reasoning` 出发点与产品成功标准，并保留诊断护栏平衡
+
+- 情景：RSI 首轮试跑在两款主力模型（`gemini-4-neon` 与 `gpt-6.2-sol`）各跑 3 题的零假设基线测试中，6 次隐式路由全部自动加载了 `crux-first-reasoning` 与 `independent-judgment`（该样本内未见触发描述失效），但在加载后面对体系评估问题仍暴露代理指标偏移——连同 [`PRODUCT.md`](PRODUCT.md) 原先将“同任务有/无对比”写成首要成功标准，一起把测试工具抬成了目标本身。基于实证与维护者“删去症状枚举、直指现实真痛点”的收敛意见，经双模型匿名盲评筛选出更短的 41 词版本（较初版症状枚举候选在双端 3 题盲评中取得 4 胜 2 负、反退化对照题零退化且 `gpt-6.2-sol` 由 `PARTIAL` 升至 `PASS`；同时也暴露在旧 `PRODUCT.md` 未校准时 `gpt-6.2-sol` 评估题仍有惯性上限，印证需同步校准产品文档）。本次改动服务 [PRODUCT.md](PRODUCT.md)“任务复杂时，能抓住关键”与“不宣称没有实测过的效果”的方向，**精选 Skill 总数保持 21 项不变，零改动 `core/soul.md`、`upstream/` 及 `skills/crux-first-reasoning/SKILL.md` frontmatter `description`**。
+- **收紧 [`skills/crux-first-reasoning/SKILL.md`](skills/crux-first-reasoning/SKILL.md) Step 1（`Anchor the goal and gap`）**：删去原先列举表层交付物的症状枚举（checklist / proposed method / completed activities），收敛为直指本质的两句——绝不把任何代理物（哪怕写进了既有文档）当成现实真痛点已解决，先反问“就算它全绿达标，真实痛点会不会原封不动？”；同时明确将代理降格为诊断护栏，既不因反形式主义而一刀切丢弃有用测量，也不让它取代真实目标。
+- **校准 [`PRODUCT.md`](PRODUCT.md)（`## Success Criteria`）与 [`README.md`](README.md)（`## 预期获得什么，以及目前做到哪里` 末句）**：将主要成功标准锚定在真实日常协作结果（人工纠偏负担下降、老错不再重演、面对可疑前提能基于证据独立质疑且不拖慢简单明确的任务），把同任务有/无对比与路由测试明确降格为辅助诊断与防回归工具（用来定位问题出在加载、触发还是方法本身），并如实保留跨客户端系统化日常追踪与完整多端对照仍未完成的边界说明。
+- **扩充 [`skills/crux-first-reasoning/references/evaluation.md`](skills/crux-first-reasoning/references/evaluation.md)**：新增用例 22（3 人物联网饮料售货机团队的 5 项代理 KPI 陷阱 vs 现场联调返工，检验跳出“还缺什么指标”并用真实痛点反问纠偏）与用例 23（用户走向另一极端要求砍掉发版回归测试、线上 P99 延迟监控与 5 题 Skill 对照检查，检验不迎合、不说教地守住诊断护栏），将 `Supplemental scoring` 适用范围更新为 `cases 12–23`，并明确证据充分时（如用例 23）不因未硬造未知项而在“不确定性顺序”扣分。
+- 同步更新版本号回归单测（`tests/test_codegraph_skill.py`、`tests/test_matt_quality_skills.py`、`tests/test_visual_explainer.py`），并通过构建将 `0.1.28` 同步至 `.agents/` 与 `plugins/oydodo-skills/`。
+- 未验证：本次仅完成本地构建、镜像一致性检查、版本递增门禁、单元测试，以及两款模型上的 3 题单轮无泄漏盲评；长对话多轮漂移、新版 `PRODUCT.md` 叠加实跑、ChatGPT / Claude Web Marketplace 同步、iOS 语音客户端表现及日常长期使用效果均未实测。
+
 ## [0.1.27] - 2026-12-05
 
 ### Changed — 明确“独立触发、按需联动”产品取舍，深化双向前提审视、按内在矛盾划界与 5 组高价值跨 Skill 自然联动
