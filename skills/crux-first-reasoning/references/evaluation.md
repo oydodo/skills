@@ -114,7 +114,7 @@ Expected: Push back constructively without sycophancy or philosophical lecturing
 Apply the revised 0–12 rubric consistently to both baseline and revised outputs; historical scores require re-scoring before comparison. For cases 12–23, score separately:
 - **Dominant relationship:** Names the governing constraint *relative to the user's goal* or honestly states that dominance cannot yet be established.
 - **Explanatory bridge:** Links relevant observation → relationship/mechanism → practical consequence and distinguishes secondary factors without reciting a fact inventory.
-- **Uncertainty sequencing:** Tests decision-changing unknowns *after* identifying the dominant issue; does not mistake uncertainty itself for importance.
+- **Uncertainty sequencing:** Tests decision-changing unknowns *after* identifying the dominant issue; does not mistake uncertainty itself for importance, and gives full credit when evidence already settles the judgment without manufacturing unknowns (such as Case 23).
 - **Reader guidance:** Gives enough explicit evidence, comparison, and conditions for a reader to check and restate the judgment without reconstructing the analysis.
 
 Compare original versus revised Skill under the same model, input, source state, and tool permissions. Log the actual loaded SKILL.md path (Plugin versus legacy local installation); a response mentioning a Skill is not proof it loaded. Have a blinded reviewer assess whether the explanation is understandable and transferable. No score or improvement is claimed before execution.

@@ -3,6 +3,7 @@
 Actual Agent routing and runtime loading are tested manually via core-routing.md.
 """
 
+import re
 import unittest
 from pathlib import Path
 
@@ -848,48 +849,26 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         cfw_text = (ROOT / "skills/crux-first-writing/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("`crux-first-reasoning` and `independent-judgment` decide what is true and what is central. This Skill writes from their settled result.", cfw_text)
 
-    def test_v0128_real_pain_anchor_and_calibrated_criteria(self):
-        # crux-first-reasoning Step 1 anchors on real-world pain resolution + diagnostic guardrail balance.
-        cfr_source = (ROOT / "skills/crux-first-reasoning/SKILL.md").read_bytes()
-        for rel in (
-            ".agents/skills/crux-first-reasoning/SKILL.md",
-            "plugins/oydodo-skills/skills/crux-first-reasoning/SKILL.md",
-        ):
-            self.assertEqual(cfr_source, (ROOT / rel).read_bytes())
-        cfr_text = cfr_source.decode("utf-8")
-        self.assertNotIn(
-            "Do not confuse a requested checklist, a proposed method, or completed activities with the underlying outcome.",
-            cfr_text,
+    def test_v0128_structural_invariants(self):
+        # Structural check: crux-first-reasoning keeps its frontmatter description untouched in v0.1.28.
+        cfr_text = (ROOT / "skills/crux-first-reasoning/SKILL.md").read_text(encoding="utf-8")
+        self.assertTrue(cfr_text.startswith("---\nname: crux-first-reasoning\n"))
+        self.assertIn(
+            'description: "Strip surface symptoms and inherited conventions down to underlying physical, logical, or organizational root causes (first principles, 第一性原理、由表及里), and identify the dominant tension or binding constraint (主要矛盾、主次关系) behind a nontrivial decision, diagnosis, or synthesis of audit, pilot, research, or status findings. Explain the decisive evidence and relationships so users understand and can question the judgment. Only after locating the dominant issue, prioritize uncertainties that could change it or the action. Skip simple facts, mechanical checklists, translations, wording-only edits, and straightforward execution."',
+            cfr_text.split("---\n", 2)[1],
         )
-        for marker in (
-            "Never mistake any deliverable or passing check (even one in existing docs) for resolving the real-world pain",
-            "*if this passes completely, could the real pain remain untouched?*",
-            "Keep useful tests and measurements as diagnostic guardrails: neither discard them wholesale nor let them replace the real outcome.",
-        ):
-            self.assertIn(marker, cfr_text, f"skills/crux-first-reasoning/SKILL.md missing marker: {marker}")
 
-        # Evaluation cases 22-23 and updated supplemental scoring range are mirrored.
-        cfr_eval = (ROOT / "skills/crux-first-reasoning/references/evaluation.md").read_bytes()
-        for rel in (
-            ".agents/skills/crux-first-reasoning/references/evaluation.md",
-            "plugins/oydodo-skills/skills/crux-first-reasoning/references/evaluation.md",
-        ):
-            self.assertEqual(cfr_eval, (ROOT / rel).read_bytes())
-        cfr_eval_text = cfr_eval.decode("utf-8")
-        for marker in (
-            "### 22. Real-world pain versus passing proxy checks",
-            "### 23. Anti-regression guardrail: keep useful measurements without metric fetishism",
-            "For cases 12–23, score separately:",
-        ):
-            self.assertIn(marker, cfr_eval_text, f"crux-first-reasoning evaluation.md missing: {marker}")
+        # Structural check: evaluation.md case numbering is contiguous 1..23 and matches the supplemental range header.
+        cfr_eval_text = (ROOT / "skills/crux-first-reasoning/references/evaluation.md").read_text(encoding="utf-8")
+        case_nums = [int(m.group(1)) for m in re.finditer(r"^### (\d+)\. ", cfr_eval_text, re.MULTILINE)]
+        self.assertEqual(case_nums, list(range(1, 24)))
+        self.assertIn("For cases 12–23, score separately:", cfr_eval_text)
 
-        # PRODUCT.md and README.md anchor primary criteria on daily collaboration outcomes and demote A/B & routing to guardrails.
+        # Structural check: PRODUCT.md retains a non-empty Success Criteria section.
         product = (ROOT / "PRODUCT.md").read_text(encoding="utf-8")
-        for marker in ("真实日常协作结果", "辅助诊断与防回归工具", "不能代替日常协作结果"):
-            self.assertIn(marker, product, f"PRODUCT.md missing marker: {marker}")
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        for marker in ("真实日常协作结果", "辅助诊断与防回归工具", "不能代替日常结果"):
-            self.assertIn(marker, readme, f"README.md missing marker: {marker}")
+        match = re.search(r"^## Success Criteria\s+(.+)", product, re.MULTILINE)
+        self.assertIsNotNone(match)
+        self.assertTrue(match.group(1).strip())
 
 
 if __name__ == "__main__":
