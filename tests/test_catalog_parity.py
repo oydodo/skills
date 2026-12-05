@@ -147,11 +147,14 @@ class CatalogParityAndCIGuardTest(unittest.TestCase):
         def git(repo: Path, *args: str) -> str:
             return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
 
-        def write_manifests(repo: Path, version: str) -> None:
+        def write_manifests(repo: Path, version: str, description: str = "Base desc") -> None:
             for rel in MANIFESTS:
                 path = repo / "plugins" / "oydodo-skills" / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(json.dumps({"name": "oydodo-skills", "version": version}) + "\n", encoding="utf-8")
+                path.write_text(
+                    json.dumps({"name": "oydodo-skills", "version": version, "description": description}) + "\n",
+                    encoding="utf-8",
+                )
 
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
@@ -160,6 +163,7 @@ class CatalogParityAndCIGuardTest(unittest.TestCase):
             git(repo, "config", "user.email", "test@example.com")
 
             write_manifests(repo, "0.1.24")
+            (repo / "plugins/oydodo-skills/README.md").write_text("# Plugin README v1\n", encoding="utf-8")
             for rel in (
                 "plugins/oydodo-skills/skills/demo/SKILL.md",
                 ".agents/skills/demo/SKILL.md",
@@ -177,6 +181,20 @@ class CatalogParityAndCIGuardTest(unittest.TestCase):
             (repo / "README.md").write_text("Updated docs\n", encoding="utf-8")
             check_release_bump(base_sha, root=repo)
 
+            # (e1) Editing packaged README without bumping version -> FAIL
+            (repo / "plugins/oydodo-skills/README.md").write_text("# Plugin README v2\n", encoding="utf-8")
+            with self.assertRaises(SystemExit) as ctx:
+                check_release_bump(base_sha, root=repo)
+            self.assertIn("RELEASE VERSION MUST BE NEXT PATCH", str(ctx.exception))
+            (repo / "plugins/oydodo-skills/README.md").write_text("# Plugin README v1\n", encoding="utf-8")
+
+            # (e2) Editing manifest description without bumping version -> FAIL
+            write_manifests(repo, "0.1.24", description="Updated desc")
+            with self.assertRaises(SystemExit) as ctx:
+                check_release_bump(base_sha, root=repo)
+            self.assertIn("RELEASE VERSION MUST BE NEXT PATCH", str(ctx.exception))
+            write_manifests(repo, "0.1.24", description="Base desc")
+
             # (b) Packaged content edited (both mirrors in sync) WITHOUT version bump -> FAIL
             for rel in (
                 "plugins/oydodo-skills/skills/demo/SKILL.md",
@@ -185,10 +203,21 @@ class CatalogParityAndCIGuardTest(unittest.TestCase):
                 (repo / rel).write_text("---\nname: demo\ndescription: v2\n---\nBody v2\n", encoding="utf-8")
             with self.assertRaises(SystemExit) as ctx:
                 check_release_bump(base_sha, root=repo)
-            self.assertIn("RELEASE VERSION NOT BUMPED", str(ctx.exception))
+            self.assertIn("RELEASE VERSION MUST BE NEXT PATCH", str(ctx.exception))
+
+            # (b1) Skipped version (0.1.24 -> 0.1.26) -> FAIL
+            write_manifests(repo, "0.1.26")
+            (repo / "CHANGELOG.md").write_text(
+                "# Changelog\n\n## [0.1.26] - 2026-12-05\n\n- Skipped patch\n\n## [0.1.24] - 2026-12-04\n\n- Initial\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(SystemExit) as ctx:
+                check_release_bump(base_sha, root=repo)
+            self.assertIn("expected v0.1.25", str(ctx.exception))
 
             # (b2) Version bumped to 0.1.25 WITHOUT matching CHANGELOG entry -> FAIL
             write_manifests(repo, "0.1.25")
+            (repo / "CHANGELOG.md").write_text("# Changelog\n\n## [0.1.24] - 2026-12-04\n\n- Initial\n", encoding="utf-8")
             with self.assertRaises(ValueError) as vctx:
                 check_release_bump(base_sha, root=repo)
             self.assertIn("No CHANGELOG.md notes for release v0.1.25", str(vctx.exception))

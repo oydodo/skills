@@ -32,12 +32,16 @@ PORTABLE_SOURCES = {
     "SOURCES.md": "SOURCES.md",
     "CHANGELOG.md": "CHANGELOG.md",
 }
-PACKAGED_CONTENT_PATHS = (
+PACKAGED_RELEASE_PATHS = (
     "plugins/oydodo-skills/skills",
     "plugins/oydodo-skills/licenses",
     "plugins/oydodo-skills/core",
     "plugins/oydodo-skills/hooks",
     "plugins/oydodo-skills/SOURCES.md",
+    "plugins/oydodo-skills/README.md",
+    "plugins/oydodo-skills/plugin.json",
+    "plugins/oydodo-skills/.codex-plugin/plugin.json",
+    "plugins/oydodo-skills/.claude-plugin/plugin.json",
     ".agents/skills",
     ".agents/licenses",
     ".agents/SOUL.md",
@@ -282,6 +286,11 @@ def parse_semver(version: str) -> tuple[int, int, int]:
     return major, minor, patch
 
 
+def next_patch(version: str) -> str:
+    major, minor, patch = parse_semver(version)
+    return f"{major}.{minor}.{patch + 1}"
+
+
 def versions(root: Path = ROOT) -> tuple[str, list[tuple[Path, dict]]]:
     bundle = root / "plugins" / "oydodo-skills"
     manifests = []
@@ -317,9 +326,9 @@ def release_notes_for(version: str, *, root: Path = ROOT) -> str:
 
 
 def packaged_content_changed(base_ref: str, *, root: Path = ROOT) -> bool:
-    """Return True if any packaged content path differs from base_ref or has untracked files."""
+    """Return True if any packaged release path differs from base_ref or has untracked files."""
     diff = subprocess.run(
-        ["git", "-C", str(root), "diff", "--quiet", base_ref, "--", *PACKAGED_CONTENT_PATHS],
+        ["git", "-C", str(root), "diff", "--quiet", base_ref, "--", *PACKAGED_RELEASE_PATHS],
         capture_output=True,
         text=True,
     )
@@ -328,24 +337,25 @@ def packaged_content_changed(base_ref: str, *, root: Path = ROOT) -> bool:
     if diff.returncode != 0:
         raise ValueError(f"git diff against {base_ref} failed: {diff.stderr.strip()}")
     untracked = run_git(
-        "ls-files", "--others", "--exclude-standard", "--", *PACKAGED_CONTENT_PATHS,
+        "ls-files", "--others", "--exclude-standard", "--", *PACKAGED_RELEASE_PATHS,
         at=root,
     )
     return bool(untracked)
 
 
 def check_release_bump(base_ref: str, *, root: Path = ROOT) -> None:
-    """Fail if packaged content changed vs base_ref without a strictly greater version and CHANGELOG entry."""
+    """Fail if packaged content changed vs base_ref without bumping to next_patch(base_version) and CHANGELOG."""
     head_version, _ = versions(root)
     if not packaged_content_changed(base_ref, root=root):
         print(f"OK: no packaged content changes vs {base_ref}; version v{head_version} unchanged")
         return
     base_manifest = json.loads(run_git("show", f"{base_ref}:plugins/oydodo-skills/plugin.json", at=root))
     base_version = base_manifest["version"]
-    if parse_semver(head_version) <= parse_semver(base_version):
+    expected_version = next_patch(base_version)
+    if head_version != expected_version:
         raise SystemExit(
-            f"RELEASE VERSION NOT BUMPED: packaged content changed vs {base_ref}, "
-            f"but plugin version did not advance ({base_version} -> {head_version})"
+            f"RELEASE VERSION MUST BE NEXT PATCH: packaged content changed vs {base_ref}, "
+            f"expected v{expected_version} (from v{base_version}), got v{head_version}"
         )
     release_notes_for(head_version, root=root)
     print(f"OK: packaged content changed vs {base_ref}; version bumped v{base_version} -> v{head_version} with CHANGELOG")
@@ -380,8 +390,7 @@ def sync(check: bool) -> None:
             print(f"OK: plugin and .agents mirror match; {len(names)} skills; v{old_version}")
             return
         if changed:
-            major, minor, patch = map(int, old_version.split("."))
-            next_version = f"{major}.{minor}.{patch + 1}"
+            next_version = next_patch(old_version)
             history = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
             latest = re.search(r"(?m)^## \[([0-9]+\.[0-9]+\.[0-9]+)\] - [0-9]{4}-[0-9]{2}-[0-9]{2}\s*$", history)
             if latest is None or latest.group(1) != next_version:
