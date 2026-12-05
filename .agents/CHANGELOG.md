@@ -6,6 +6,17 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.28] - 2026-12-06
+
+### Changed — 以“解决真实痛点”校准 `crux-first-reasoning` 出发点与产品成功标准，并保留诊断护栏平衡
+
+- 情景：RSI Pilot #1 双模型 `H0` 实测以 6/6 证伪了“触发描述失效”的假设，但同时暴露出另一类问题：即便已加载 Skill，在面对表面交付物或现成文档里的指标清单时，仍容易滑向代理指标漂移（把补齐检查项或通过测试当成问题本身已解决）。同时，[`PRODUCT.md`](PRODUCT.md) 与 [`README.md`](README.md) 原先将“同任务有/无 A/B 对比”写成首要成功标准，容易诱导把测试工具当成真实日常协作目标。本次改动服务 [PRODUCT.md](PRODUCT.md)“任务复杂时，能抓住关键”与“不宣称没有实测过的效果”的方向，**精选 Skill 总数保持 21 项不变，零改动 `core/soul.md`、`upstream/` 及 `skills/crux-first-reasoning/SKILL.md` frontmatter `description`**。
+- **收紧 [`skills/crux-first-reasoning/SKILL.md`](skills/crux-first-reasoning/SKILL.md) Step 1（`Anchor the goal and gap`）**：将原先列举表层交付物的单句（checklist / proposed method / completed activities）收敛为本质导向的两句——行动或定标准前先问“就算这项检查全过，真实痛点会不会依然原封不动？”，绝不把交付物或通过检查（包括现成文档里的标准）当成痛点已解决；同时明确保留有用测试与度量的诊断护栏角色，既不拿它代替真实结果，也不因反形式主义而一刀切丢弃。
+- **校准 [`PRODUCT.md`](PRODUCT.md)（`## Success Criteria`）与 [`README.md`](README.md)（`## 预期获得什么，以及目前做到哪里` 末句）**：将主要成功标准锚定在真实日常协作结果（人工纠偏负担下降、老错不再重演、面对可疑前提能基于证据独立质疑且不拖慢简单明确的任务），把同任务有/无对比与路由测试明确降格为辅助诊断与防回归工具（用来定位问题出在加载、触发还是方法本身），并如实保留跨客户端系统化日常追踪与完整多端对照仍未完成的边界说明。
+- **扩充 [`skills/crux-first-reasoning/references/evaluation.md`](skills/crux-first-reasoning/references/evaluation.md)**：新增用例 22（3 人物联网饮料售货机团队的 5 项代理 KPI 陷阱 vs 现场联调返工，检验跳出“还缺什么指标”并用真实痛点反问纠偏）与用例 23（用户走向另一极端要求砍掉发版回归测试、线上 P99 延迟监控与 5 题 Skill 对照检查，检验不迎合、不说教地守住诊断护栏），并将 `Supplemental scoring` 适用范围更新为 `cases 12–23`。
+- 同步更新版本号回归单测（`tests/test_codegraph_skill.py`、`tests/test_matt_quality_skills.py`、`tests/test_visual_explainer.py`）与静态契约断言（`tests/test_semantic_boundaries.py`），并通过构建将 `0.1.28` 同步至 `.agents/` 与 `plugins/oydodo-skills/`。
+- 未验证：本次仅完成本地构建、镜像一致性检查、版本递增门禁与单元测试；长对话多轮漂移、ChatGPT / Claude Web Marketplace 同步、iOS 语音客户端表现，以及日常真实生产使用中的长期效果均未实测。
+
 ## [0.1.27] - 2026-12-05
 
 ### Changed — 明确“独立触发、按需联动”产品取舍，深化双向前提审视、按内在矛盾划界与 5 组高价值跨 Skill 自然联动

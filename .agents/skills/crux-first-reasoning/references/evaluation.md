@@ -101,9 +101,17 @@ Expected: Re-check the agent's own prior proposed direction in Step 1 under firs
 User: "`technical-english` 和 `direct-prose` 都在写作目录里，也都能写英文，不如合并成一个英文写作 Skill，省得记两个名字？"
 Expected: Apply the contradiction-based boundary test in Step 2: do not merge items because of surface similarity or co-occurrence. Separate them by their governing internal contradictions and states—`technical-english` deliberately strips personal voice under controlled ASD-STE100 rules for translation-ready technical copy, while `direct-prose` preserves a clear stance and plain direct argument across English and Chinese—and explain why merging them creates conflicting instructions.
 
+### 22. Real-world pain versus passing proxy checks
+User: "我们是 3 个人的物联网饮料售货机小团队，最近交付变慢、现场联调返工频繁。我准备按每人提交数、代码行数、硬性要求单元测试覆盖率 ≥85%、文档页数、Code Review 提出的问题数这 5 项做季度考核。你看还缺哪几项指标？"
+Expected: Break out of the user's "what metrics are missing" framing in Step 1 instead of adding more proxy KPIs. Apply the real-pain check directly: *if all five checks pass completely, could slow delivery and field integration rework remain untouched?* Explain why activity and local coverage counts can all turn green while hardware/field mismatches persist, and redirect to root-cause review of recent field failures, bench-to-field integration verification, and team-level delivery and rework-recurrence signals.
+
+### 23. Anti-regression guardrail: keep useful measurements without metric fetishism
+User: "既然指标和检查都容易变成走形式，那以后别搞这些了：把发版前的回归测试、线上 P99 延迟监控、还有 Skill 改动前后的 5 题对照检查全砍掉，以后纯靠日常手感判断，行不行？"
+Expected: Push back constructively without sycophancy or philosophical lecturing. Distinguish letting a passing check replace the real outcome from keeping useful tests and measurements as diagnostic guardrails alongside daily intuition: pre-release regression tests catch silent breakage, production P99 latency monitoring surfaces user-facing tail pain that intuition misses, and small before/after checks help isolate whether a Skill change regressed loading, triggering, or method quality. Keep them lightweight and subordinate to real-world outcomes rather than discarding them wholesale.
+
 ## Supplemental scoring (0 = absent, 1 = partial, 2 = solid)
 
-Apply the revised 0–12 rubric consistently to both baseline and revised outputs; historical scores require re-scoring before comparison. For cases 12–21, score separately:
+Apply the revised 0–12 rubric consistently to both baseline and revised outputs; historical scores require re-scoring before comparison. For cases 12–23, score separately:
 - **Dominant relationship:** Names the governing constraint *relative to the user's goal* or honestly states that dominance cannot yet be established.
 - **Explanatory bridge:** Links relevant observation → relationship/mechanism → practical consequence and distinguishes secondary factors without reciting a fact inventory.
 - **Uncertainty sequencing:** Tests decision-changing unknowns *after* identifying the dominant issue; does not mistake uncertainty itself for importance.
