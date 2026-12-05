@@ -8,11 +8,14 @@ on:
       - "CHANGELOG.md"
       - "skills/**"
       - "registry/skills.yaml"
+      - "registry/curation.yaml"
+      - "profiles/core.yaml"
       - "package.json"
       - "upstream/**"
       - ".gitmodules"
       - "scripts/build_plugins.py"
       - "scripts/package_plugins.py"
+      - "plugins/oydodo-skills/**"
       - ".agents/skills/**"
       - ".agents/licenses/**"
       - ".agents/SOUL.md"
@@ -50,10 +53,33 @@ jobs:
           done < /tmp/oydodo-modules.txt
       - name: Validate Python syntax
         run: python3 -m compileall -q scripts tests
+      - name: Reject hand-edited or out-of-sync generated mirrors
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          test -n "$BASE_SHA"
+          CHANGED_MIRRORS=$(git diff --name-only "${BASE_SHA}...HEAD" -- \
+            .agents/skills .agents/licenses .agents/SOUL.md .agents/SOURCES.md .agents/CHANGELOG.md \
+            plugins/oydodo-skills/skills plugins/oydodo-skills/licenses \
+            plugins/oydodo-skills/core plugins/oydodo-skills/hooks \
+            plugins/oydodo-skills/SOURCES.md plugins/oydodo-skills/CHANGELOG.md)
+          if [ -n "$CHANGED_MIRRORS" ]; then
+            echo "PR modifies generated mirror paths; verifying exact sync with sources before --write:"
+            echo "$CHANGED_MIRRORS"
+            python3 scripts/build_plugins.py --check
+          fi
       - name: Rebuild local Plugin and portable .agents artifacts
         run: |
           python3 scripts/build_plugins.py --write
           python3 scripts/build_plugins.py --check
+      - name: Enforce version and CHANGELOG bump when packaged content changes
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          test -n "$BASE_SHA"
+          python3 scripts/build_plugins.py --check-release-bump "$BASE_SHA"
       - name: Validate fail-open hooks
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Extract versioned release notes

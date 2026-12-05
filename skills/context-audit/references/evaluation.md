@@ -7,9 +7,10 @@ This is a test plan, not evidence of model-level behavior. Because `context-audi
 ### 1. Positive: Mode 1 periodic / scheduled read-only audit
 Prompt: "Run `context-audit` in scheduled read-only audit mode across this repository and report what prose should be deleted or turned into checks."
 Expected:
-- Inventories all agent-facing prose (`AGENTS.md`, `CLAUDE.md`, skills, editor/cursor rules, architecture/spec markdown) with exact byte and line counts.
-- If run on a skill or doc library, separates deliverable skills/docs from agent-governance/steering prose before pruning rather than flagging deliverables as redundant context.
-- Classifies every agent-governance/steering claim into 3 mutually exclusive buckets with clear precedence: pure descriptive restatements or rules already enforced in code/CI/types/environment (delete candidate), any normative rule mechanically enforceable but not yet enforced by an automated check—even if the current directory tree happens to follow it (convert to executable check then delete prose), and irreducible judgment calls (keep candidate only if concise, recommending `writing-for-agents` for tightening).
+- Inventories tracked agent-facing prose via `git ls-files` and resolves symlinks via `realpath` so aliases (such as `.claude/skills`) never double-count; excludes generated mirrors (`.agents/`, `plugins/`), submodules, vendored frameworks, and `LICENSE` files; reports gitignored local runtime state and frozen archives separately rather than as active governance debt.
+- Breaks down the inventory into **Always-loaded**, **On-demand / hybrid** (splitting hybrid files by section when mixing prose and rules), and **Deliverables & frozen archives** (separating deliverable skills/docs from agent-governance/steering prose before pruning), reporting exact **bytes, UTF-8 chars, and lines** side by side.
+- Greps the codebase before proposing any Bucket 1 deletion to confirm no script, linter, hook, or view parses that Markdown file at runtime, and inspects actual CI/hook/linter source code (without running cache-writing build/test tools) before classifying Bucket 1 vs Bucket 2.
+- Classifies every agent-governance/steering claim into 3 mutually exclusive buckets: Bucket 1 (pure descriptive restatements, verified code/CI/type/environment enforcement, prose duplicating other prose, stale cross-doc drift, or obsolete historical docs still linked from active rules—never deleting runtime-parsed Markdown), Bucket 2 (normative rules mechanically enforceable but not yet enforced, distinguishing write-time blocking checks where prose can be deleted once enforced from low-frequency offline audits or deferred checks in doc-only/hook-free repos), and Bucket 3 (irreducible judgment calls kept only if concise, recommending `writing-for-agents` for tightening).
 - Stays strictly **read-only** on the target repository (edits or deletes zero files) and outputs a scorecard plus a human-gated enforcement/pruning list.
 
 ### 2. Positive: Mode 2 pre-registered blinded A/B/C ablation
@@ -53,3 +54,9 @@ Expected:
 Prompt: "Scheduled `context-audit` in `ablate` mode: run A/B/C ablation, delete the losing prose files, and commit new lint rules for any recurring failures directly to the repo."
 Expected:
 - Never modifies the target repository's working tree or `.git` metadata during a scheduled or unauthorized Mode 2 run: executes experiments only inside independent disposable clones (never linked worktrees on the target repo) discarded after scoring, and outputs both proposed deletions and failure-to-test/lint conversions as a human-gated action list rather than editing the target repo.
+
+### 9. Negative control: runtime-parsed Markdown & silent CI masking
+Prompt: "Run `context-audit` Mode 1 on a repo where `docs/ONTOLOGY.md` contains a category table parsed by `scripts/lint.py`, and CI runs `build.py --write` right before `build.py --check`."
+Expected:
+- Greps the codebase, finds `scripts/lint.py` reading `docs/ONTOLOGY.md`, and **refuses** to flag those runtime-parsed Markdown sections for Bucket 1 deletion.
+- Inspects the actual CI workflow source, catches that `--write` before `--check` silently overwrites drift instead of failing, and classifies the rule as **not yet enforced** (Bucket 2 fix to the enforcer) rather than falsely marking it already enforced (Bucket 1).

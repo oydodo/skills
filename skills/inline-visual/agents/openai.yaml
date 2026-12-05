@@ -1,0 +1,3 @@
+interface:
+  display_name: Inline Visual
+  short_description: Use native Mermaid or compact non-card HTML for human explanations; skip Agent-to-Agent traffic.

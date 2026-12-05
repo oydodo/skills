@@ -1,5 +1,5 @@
 # Desired workset only, not automatic runtime activation.
-version: 16
+version: 17
 soul:
   path: core/soul.md
   portable_mirror: .agents/SOUL.md
@@ -67,6 +67,10 @@ quality_skills:
     path: skills/context-audit
     trigger: explicit_or_scheduled_repo_context_audit_only
 visualization_skills:
+  - name: inline-visual
+    role: lightweight_inline_visuals_for_humans
+    path: skills/inline-visual
+    trigger: multi_dimensional_human_explanation_excluding_agent_to_agent
   - name: visual-explainer
     role: visual_reporting_and_explanation
     path: upstream/visual-explainer/plugins/visual-explainer
@@ -104,6 +108,7 @@ routing:
   visual_explainer_only_on_explicit_visual_or_material_value: true
   visual_explainer_requires_real_output_capability: true
   visual_explainer_not_global_hook: true
+  inline_visual_human_only_skip_agent_to_agent: true
   diagnosing_bugs_only_for_hard_failures: true
   writing_for_agents_only_for_agent_consumed_docs: true
   retro_user_invoked_only: true

@@ -1,12 +1,12 @@
 {
   "name": "oydodo-skills",
-  "version": "0.1.24",
-  "description": "Nineteen curated skills plus an always-on Soul for sound judgment, crux-first reasoning, domain modeling, fog-clearing exploration, CodeGraph repository navigation, primary-source research, prototyping, lean coding, hard-bug diagnosis, agent-instruction quality, manual session retros, explicit repo context audits, visual reporting, and technical writing.",
+  "version": "0.1.25",
+  "description": "Twenty curated skills plus an always-on Soul for sound judgment, crux-first reasoning, domain modeling, fog-clearing exploration, CodeGraph repository navigation, primary-source research, prototyping, lean coding, hard-bug diagnosis, agent-instruction quality, manual session retros, explicit repo context audits, lightweight inline visuals, standalone visual reporting, and technical writing.",
   "skills": "./skills/",
   "interface": {
     "displayName": "oydodo Skills",
     "shortDescription": "Reasoning, coding and writing",
-    "longDescription": "Always-on Soul (core/soul.md); independent judgment; crux-first reasoning; grilling; domain modeling; lightweight fog-clearing exploration (scout); optional local CodeGraph exploration; primary-source research with both-sides evidence; lightweight prototyping; figure-first visual reports and architecture diagrams; requirements interviews; coding simplicity; hard-bug diagnosis; writing-for-agents; user-invoked retro; explicit-only repo context audit & blinded ablation (context-audit); crux-first writing; and three technical writing skills.",
+    "longDescription": "Always-on Soul (core/soul.md); independent judgment; crux-first reasoning; grilling; domain modeling; lightweight fog-clearing exploration (scout); optional local CodeGraph exploration; primary-source research with both-sides evidence; lightweight prototyping; lightweight inline visuals for humans (inline-visual); figure-first visual reports and architecture diagrams (visual-explainer); requirements interviews; coding simplicity; hard-bug diagnosis; writing-for-agents; user-invoked retro; explicit-only repo context audit & blinded ablation (context-audit); crux-first writing; and three technical writing skills.",
     "developerName": "oydodo",
     "category": "Productivity",
     "defaultPrompt": [

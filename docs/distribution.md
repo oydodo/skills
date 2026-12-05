@@ -1,14 +1,14 @@
 # Unified portable Agents / ChatGPT / Claude distribution
 
-`registry/skills.yaml` is the source of truth for the selected 19-Skill set and curated trigger descriptions. The eight maintained Skill bodies (two reasoning cores, `interview-me`, `scout`, `research`, `crux-first-writing`, the CodeGraph adapter, and explicit-only `context-audit`) live in `skills/`; the canonical always-on Soul and optional Plugin hook definition live in `core/soul.md` and `core/hooks.json` (with deep philosophical references in `docs/soul/`); eleven third-party bodies and their resources come from six pinned Git submodules under `upstream/`. Do not directly edit either generated distribution: `plugins/oydodo-skills/skills/` or `.agents/skills/`. Both come from one staging build; the latter is the preferred native Codex, Pi, and DSH path.
+`registry/skills.yaml` is the source of truth for the selected 20-Skill set and curated trigger descriptions. The nine maintained Skill bodies (two reasoning cores, `interview-me`, `scout`, `research`, `crux-first-writing`, `inline-visual`, the CodeGraph adapter, and explicit-only `context-audit`) live in `skills/`; the canonical always-on Soul and optional Plugin hook definition live in `core/soul.md` and `core/hooks.json` (with deep philosophical references in `docs/soul/`); eleven third-party bodies and their resources come from six pinned Git submodules under `upstream/`. Both generated distributions (`plugins/oydodo-skills/skills/` and `.agents/skills/`) come from one staging build (source-only editing rules live in [`AGENTS.md`](../AGENTS.md)); `.agents/skills/` is the preferred native Codex, Pi, and DSH path.
 
 ## Updating
 
 - **Maintained Skill**: edit `skills/<name>/`, commit and push to `main`.
 - **Third-party Skill**: review upstream changes and advance that submodule's *pinned gitlink*, then push. No unattended upstream auto-upgrades.
 - **Selection or trigger**: edit `registry/skills.yaml` and its `description_override` entries, then push.
-- **Always-on Soul or Hook**: edit `core/soul.md` or `core/hooks.json`. The build copies them into the generated Plugin `core/` and `hooks/` directories and mirrors `core/soul.md` to `.agents/SOUL.md` (never `.agents/AGENTS.md`). Do not edit those generated copies.
-- **Formal release history / handoff**: edit root [`CHANGELOG.md`](../CHANGELOG.md) with the **next** patch version heading before publishing any changed Plugin content. The build gates version changes on this entry and copies the canonical file into each Plugin ZIP. Do not edit the generated Plugin copy.
+- **Always-on Soul or Hook**: edit `core/soul.md` or `core/hooks.json`. The build copies them into the generated Plugin `core/` and `hooks/` directories and mirrors `core/soul.md` to `.agents/SOUL.md` (never `.agents/AGENTS.md`).
+- **Formal release history / handoff**: edit root [`CHANGELOG.md`](../CHANGELOG.md) with the **next** patch version heading before publishing any changed Plugin content. The build gates version changes on this entry and copies the canonical file into each Plugin ZIP.
 
 The [publish workflow](../.github/workflows/publish-plugins.yml) fetches only selected submodules; rebuilds the identical curated `skills/` content into the Plugin and root `.agents/skills/`, with third-party licenses, sources and history; increments patch versions of ChatGPT and Claude manifests when generated content changes; commits generated files to `main`; creates three ZIPs (portable Agents, ChatGPT, Claude); and publishes a [GitHub Release](https://github.com/oydodo/skills/releases/latest). `.agents/plugins/marketplace.json` is preserved without modification.
 
@@ -43,7 +43,7 @@ The native release intentionally **omits** Plugin Hooks and `.agents/plugins/mar
 
 ## Pi Package — one Git install and batch update
 
-Pi supports packages containing only Skills. This repository now declares a root `package.json` with `pi.skills: ["./.agents/skills"]`, so Pi can consume all 19 Skills from the **same generated native tree**. No Pi-specific Skill fork or executable extension is included. The Pi package does not run custom scripts or install CodeGraph/MCP services.
+Pi supports packages containing only Skills. This repository now declares a root `package.json` with `pi.skills: ["./.agents/skills"]`, so Pi can consume all 20 Skills from the **same generated native tree**. No Pi-specific Skill fork or executable extension is included. The Pi package does not run custom scripts or install CodeGraph/MCP services.
 
 Install one Git package globally:
 
@@ -74,9 +74,9 @@ For Claude, the build preserves `disable-model-invocation: true` in `SKILL.md` f
 
 The [`codegraph` Skill](../skills/codegraph/SKILL.md) guides an Agent through the separately installed [colbymchenry/codegraph](https://github.com/colbymchenry/codegraph) CLI/MCP. The Plugin includes neither its executable nor an MCP server. Installing the Plugin alone cannot index a repository or enable CodeGraph in a Web-only chat. No global `codegraph install` or per-project `codegraph init` is executed automatically; follow the version-pinned guide if explicitly requested.
 
-## Visual report skill (optional)
+## Visual skills (`inline-visual` + `visual-explainer`)
 
-The upstream [visual-explainer](https://github.com/nicobailon/visual-explainer) skill is pinned at v0.14.0 and bundled **with its renderer and reference files** through `upstream/visual-explainer/plugins/visual-explainer`. Use the curated trigger metadata only for genuinely visual explanations, audit/status reports, architecture diagrams, comparisons or slide requests. It is not a global SessionStart rule: a regular chat or short status answer does not require HTML. Rendering uses local files, Node and often a browser; Web-only sessions may not support the same artifact workflow. Use the platform's supported native diagrams/charts where appropriate, and never claim an uncreated local HTML page. The visual-explainer body remains unmodified; the registry overrides **discovery metadata**, not the runtime content.
+The maintained [`inline-visual`](../skills/inline-visual/SKILL.md) skill handles everyday human-facing structural visuals (L0 native Mermaid by default; L1 ≤150-line zero-SVG non-card static HTML when Mermaid fights layout, falling back cleanly in plain-text terminals) while skipping single-point Q&A and all Agent-to-Agent traffic. Standalone full-page visual reports and slide decks (L2) hand off to the upstream [visual-explainer](https://github.com/nicobailon/visual-explainer) skill, pinned at v0.14.0 and bundled **with its renderer and reference files** through `upstream/visual-explainer/plugins/visual-explainer`. Use its curated trigger metadata only for genuinely visual explanations, audit/status reports, architecture diagrams, comparisons or slide requests. Neither skill is a global SessionStart rule: a regular chat or short status answer does not require HTML. Rendering standalone pages uses local files, Node and often a browser; Web-only sessions may not support the same artifact workflow. Use the platform's supported native diagrams/charts where appropriate, and never claim an uncreated local HTML page. The visual-explainer body remains unmodified; the registry overrides **discovery metadata**, not the runtime content.
 
 ## Advisory Soul Hook (local runtimes only)
 
@@ -101,6 +101,6 @@ Do not equate successful ZIP building with actual auto-invocation accuracy. Main
 
 1. In Claude Web, open **Customize → Plugins → Add → Add marketplace → Add from a repository** (labels can vary by rollout).
 2. Enter `oydodo/skills` or `https://github.com/oydodo/skills`, add the marketplace, then add the **single** `oydodo-skills` plugin.
-3. Start a fresh chat and verify the nineteen independent skills with the `/` menu or chat `+` menu. Avoid keeping duplicate standalone skill names active.
+3. Start a fresh chat and verify the twenty independent skills with the `/` menu or chat `+` menu. Avoid keeping duplicate standalone skill names active.
 
 Anthropic [documents personal Git marketplace installation](https://support.claude.com/en/articles/13837440-use-plugins-in-claude). This is preferable to repeatedly uploading ZIP files, but **do not claim every push automatically reaches an installed personal plugin** until the sync cadence has been observed on the actual account. If the marketplace UI is unavailable, upload `oydodo-skills-claude.zip` from the [latest release](https://github.com/oydodo/skills/releases/latest) and manually replace it for updates.

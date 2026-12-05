@@ -1,6 +1,6 @@
 # 自维护 Skill
 
-本目录是本仓库自己维护的 8 个 Skill 的源码：两个判断核心 `independent-judgment`、`crux-first-reasoning`，需求访谈 Skill `interview-me`，轻探路 Skill `scout`，调研 Skill `research`，写作 Skill `crux-first-writing`，CodeGraph 工具适配 `codegraph`，以及显式调用的跨仓上下文审计与消融 Skill `context-audit`。
+本目录是本仓库自己维护的 9 个 Skill 的源码：两个判断核心 `independent-judgment`、`crux-first-reasoning`，需求访谈 Skill `interview-me`，轻探路 Skill `scout`，调研 Skill `research`，写作 Skill `crux-first-writing`，面向人的轻量内联图 Skill `inline-visual`，CodeGraph 工具适配 `codegraph`，以及显式调用的跨仓上下文审计与消融 Skill `context-audit`。
 
 原 `philosophical-foundation` 已从按需 Skill 退役，升格为单源常驻 Soul（[`core/soul.md`](../core/soul.md)，深度思想源流见 [`docs/soul/README.md`](../docs/soul/README.md)）。
 
@@ -10,11 +10,13 @@
 
 `interview-me` 负责在关键需求缺失或用户显式请求时以单题附猜测访谈澄清真实意图，直至 ~95% 把握并以显式确认收口（由 `addyosmani/agent-skills@aeac41d` `interview-me`（MIT）演进而来，已移除未安装的外部下游 Skill 指针并对齐本仓原生协作与扁平笔记约定）。
 
-`research` 负责基于一手资料开展外部调研与方案评估，等重记录正反两面证据（含否决理由、红线与盲区）并默认沉淀为带引用的仓库 Markdown 文档，不依赖外部 Issue Tracker（由 `mattpocock/skills@59db609` `research`（MIT）演进而来）。
+`research` 负责基于一手资料开展外部调研与方案评估，围绕核心矛盾展开，用一手证据说明各方案在什么条件下成立、在实践中何处失效、取什么舍什么、所选路径的代价以及何种条件变化会推翻结论，等重记录正反两面证据并默认沉淀为带引用的仓库 Markdown 文档，背景巡礼与原始统计移至文末来源索引（由 `mattpocock/skills@59db609` `research`（MIT）演进而来）。
 
-`context-audit` 为**仅限显式手动或定时调用**的跨仓 Agent 散文审计 Skill（`disable-model-invocation: true` / `allow_implicit_invocation: false`）：模式 1（默认）盘点仓库内全部 Agent 可读散文并三分类（删重复、转机械检查、留极简判断），定时/无人值守运行严格只读、删改需人工授权；模式 2 提供预注册剪枝阈值、3 次隔离复现、工具轨迹防泄漏审查与独立模型盲评的 A/B/C 消融协议（并显式保护低频/超纲专项 Skill 不被误删），无隔离多跑能力时诚实标明未执行。与 `writing-for-agents`（单篇写作工艺）和 `retro`（单会话日志复盘）正交。
+`inline-visual` 负责面向人解释多维关系、架构边界、时序/状态流转、阶段闸门或多方案取舍时主动提供轻量内联图：默认使用零工具开销的原生 Mermaid（L0），布局受限时退至 ≤150 行零 SVG 非卡片静态 HTML（L1，含围绕核心矛盾的统一机制对比）；严格跳过单点简答、命令回执和所有 Agent 间通信，独立整页报告或演示文稿转交 `visual-explainer`（L2）。
 
-不在这里的：第三方 Skill 在 `upstream/` 以固定提交引入；`.agents/skills/` 和 `plugins/oydodo-skills/skills/` 里是构建生成的副本，不在那里改。
+`context-audit` 为**仅限显式手动或定时调用**的跨仓 Agent 散文审计 Skill（`disable-model-invocation: true` / `allow_implicit_invocation: false`）：模式 1（默认）基于 `git ls-files` 与 `realpath` 去重盘点全部 Agent 可读散文，按常驻/按需混合/交付与归档分层并列报 `bytes`/`chars`/`lines`，在删除前 grep 保护运行时解析的 Markdown 并核查实际 CI/hook/linter 源码，再按三互斥桶分类（删重复/已强制/过时漂移、转机械检查并区分写时阻断与离线/延后检查、留极简判断），定时/无人值守运行严格只读、删改需人工授权；模式 2 提供预注册剪枝阈值、3 次隔离复现、工具轨迹防泄漏审查与独立模型盲评的 A/B/C 消融协议（并显式保护低频/超纲专项 Skill 不被误删），无隔离多跑能力时诚实标明未执行。与 `writing-for-agents`（单篇写作工艺）和 `retro`（单会话日志复盘）正交。
+
+第三方 Skill 在 `upstream/` 以固定提交引入；`.agents/skills/` 和 `plugins/oydodo-skills/skills/` 为构建生成产物（源头与生成目录规矩见 [AGENTS.md](../AGENTS.md)）。
 
 ## 常驻 Soul 与两个判断核心各管各的
 

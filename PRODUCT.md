@@ -15,7 +15,7 @@ oydodo/skills 是给 Codex、Claude Code、Pi 等编码 Agent 用的精选 Skill
 ## 不做什么
 
 - 不追求 Skill 数量。
-- 不做跨平台的 Hook 抽象或适配层（[HANDOFF](HANDOFF.md) 第 1 节的纠偏）。
+- 不做跨平台的 Hook 抽象或适配层（保留已有 Plugin Hook 即可，不再投入跨端 Hook 适配、桥接器或专属 Extension，避免偏离精选 Skill 与 `.agents` 跨端复用的主线）。
 - 不宣称没有实测过的效果：构建成功、打包成功都不等于 Agent 会用。
 
 ## Success Criteria
