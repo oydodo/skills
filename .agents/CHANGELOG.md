@@ -6,6 +6,24 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.26] - 2026-12-05
+
+### Added & Changed — 扩展 `crux-first-reasoning` 覆盖第一性原理拆解、新增跨语种直白写作 Skill `direct-prose`（20 → 21）、将受控技术英语重命名为 `technical-english` 并收紧 `technical-writing` 边界
+
+- 情景：在复杂问题诊断中，用户常直接提出“从第一性原理拆解”或质疑沿袭已久的行业惯例，而旧版 `crux-first-reasoning` 触发描述仅聚焦“主要矛盾、主次关系”，未必稳定覆盖第一性原理类请求，且缺少将第一性原理锚定在当前阶段约束与翻转条件上的护栏（易滑向盲目推倒重写）；同时在表达写作层，上游 `technical-writing` 主打平稳克制的内部中文工程方案，上游 `technical-language` 实际范围是刻意剥离个人声音的受控 ASD-STE100 技术英语（含待翻译英文技术源稿），两者之间缺少承接鲜明立场与平实直白论证的跨语种（中/英文）观点文、方法论长文、问题剖析、公开分享稿、演讲稿与决策备忘录的专用 Skill，且容易滑向官话套话、商业/AI 黑话、编造数字或模仿历史人物口吻。本次改动服务 [PRODUCT.md](PRODUCT.md)“任务复杂时，能抓住关键”、“少而精”与“各自独立，不做强制编排”的方向，**零改动 `core/soul.md` 与 `upstream/`**。
+- **扩展 [`skills/crux-first-reasoning/`](skills/crux-first-reasoning/SKILL.md) 激活范围与第 2 步**：
+  - 在 `SKILL.md` frontmatter `description` 及 `agents/openai.yaml`（`default_prompt` 与精简 `short_description`）中显式纳入 `first principles` / `第一性原理、由表及里` 触发词，与既有 `dominant tension / binding constraint`（`主要矛盾、主次关系`）及全部负例跳过护栏（简单事实、机械清单、翻译、纯润色、直接执行）并存。
+  - 在第 2 步 `Identify the dominant tension` 中内置第一性原理剥离动作：先剥掉沿袭惯例、类比和表面噪音，直抵底层物理、逻辑或组织现实，再将其放回当前阶段定位真正起主导作用的张力与翻转条件，明确避免把第一性原理做成盲目推倒重写的条件反射。
+  - 在 [`skills/crux-first-reasoning/references/evaluation.md`](skills/crux-first-reasoning/references/evaluation.md)（新增用例 18–19）与 [`tests/core-routing.md`](tests/core-routing.md) 补充第一性原理正例与反例验收场景。
+- **新增自维护跨语种写作 Skill [`skills/direct-prose/`](skills/direct-prose/SKILL.md)（20 → 21；自维护 9 → 10，归入 `writing` 能力层，模型可主动触发）**：
+  - 覆盖需要鲜明立场与平实直白论证的**中/英文**观点文、方法论长文、问题剖析、评论、公开分享稿、演讲稿与锐利决策备忘录；给出 4 项核心工艺（看对象开口、围绕核心矛盾破立分明并严格保留原文证据/语义/确信度、用实在动词与事实取代中英文套话/官话/商业黑话/AI 新词/翻译腔、反角色扮演不喊口号及去标签检验）与中英双语对照改写表，附 `agents/openai.yaml` 与 `references/evaluation.md`。
+  - 明确与相邻写作 Skill 的双向交接（同步更新 [`skills/crux-first-writing/SKILL.md`](skills/crux-first-writing/SKILL.md)）：判断未定时先走 `crux-first-reasoning`；写对象定义/术语表/README 首页/ADR 正文先走 `crux-first-writing`；剥离个人声音的受控技术英语归 `technical-english`；平稳内部中文工程方案与评审稿归 `technical-writing`；完整开发者文档结构归 `technical-documentation`。
+- **将 `technical-language` 重命名为 `technical-english` 并收紧 `technical-writing` 边界（不改 `upstream/` 任何正文）**：
+  - 在 [`scripts/build_plugins.py`](scripts/build_plugins.py) 中增加显式可选的 `source_name` 映射（默认仍严格校验与 `name` 一致），在 [`registry/skills.yaml`](registry/skills.yaml) 将原 `technical-language` 条目更名为 `technical-english`（`source_name: technical-language`，仍指向固定 `upstream/technical-language-skill` 不改正文），将其触发描述精准界定为刻意剥离个人声音的受控 ASD-STE100 英文技术文案（README 措辞、PR 说明、报错文案、发布说明与待翻译英文源稿），并将带个人立场的英文/中文评论与分享长文导向 `direct-prose`。
+  - 仅通过 `registry/skills.yaml` 的 `description_override` 将 `technical-writing` 聚焦于平稳、克制的内部中文工程设计文档、RFC、评审稿与架构说明，移除对公开分享稿/观点文的宽泛重叠，并显式将需要鲜明立场与直白锐利表达的中英文文章导向 `direct-prose`。
+- 精选数量变化：独立精选 Skill **20 → 21**；自维护 Skill **9 → 10**（新增 `direct-prose`）；固定上游第三方 Skill 保持 **11**（仍来自 6 个受监控 Git Submodule，`technical-language` 更名为 `technical-english`）；模型可触发 Skill **18 → 19**（显式调用保持 `retro` 与 `context-audit` 2 项）。同步更新 `registry/skills.yaml`（v25）、`registry/curation.yaml`（v19）、`profiles/core.yaml`（v18）、README、分发文档、Plugin 清单描述、`tests/core-routing.md` 及全部静态契约/回归测试。
+- 未验证：本次仅完成本地构建、一致性检查、单元测试与三端 ZIP 打包校验；各客户端对 `crux-first-reasoning` 扩展后的“第一性原理 / first principles”触发率、`direct-prose` 与 `technical-english` / `technical-writing` 实际路由分界、ChatGPT / Claude Web Marketplace 同步，以及同模型有/无 A/B 行为效果均未实测。
+
 ## [0.1.25] - 2026-12-05
 
 ### Added & Changed — 折叠 6 仓 `context-audit` 实测补丁、封堵 CI 手改镜像漏洞、强化矛盾聚焦写作并吸纳自维护 Skill `inline-visual`（19 → 20）

@@ -1,5 +1,5 @@
 # Desired workset only, not automatic runtime activation.
-version: 17
+version: 18
 soul:
   path: core/soul.md
   portable_mirror: .agents/SOUL.md
@@ -16,9 +16,9 @@ cognition_skills:
     path: skills/interview-me
     trigger: critical_requirement_missing
   - name: crux-first-reasoning
-    role: dominant_tension_reasoning
+    role: first_principles_and_dominant_tension_reasoning
     path: skills/crux-first-reasoning
-    trigger: nontrivial_diagnosis_or_findings_synthesis
+    trigger: first_principles_or_nontrivial_diagnosis_or_findings_synthesis
   - name: grilling
     role: stress_test
     path: upstream/mattpocock-skills/skills/productivity/grilling
@@ -80,18 +80,22 @@ writing_skills:
     role: essence_first_definition_and_revision
     path: skills/crux-first-writing
     trigger: prose_that_says_what_something_is
+  - name: direct-prose
+    role: sharp_plain_english_or_chinese_prose
+    path: skills/direct-prose
+    trigger: english_or_chinese_essay_critique_methodology_talk_or_incisive_memo
   - name: technical-writing
-    role: chinese_technical_prose
+    role: calm_internal_chinese_engineering_doc
     path: upstream/technical-writing
-    trigger: chinese_technical_doc
+    trigger: calm_internal_chinese_engineering_doc
   - name: technical-documentation
     role: developer_docs
     path: upstream/wondelai-skills/technical-documentation
     trigger: developer_documentation
-  - name: technical-language
-    role: technical_english
+  - name: technical-english
+    role: controlled_technical_english_voice_stripped
     path: upstream/technical-language-skill
-    trigger: english_technical_rewrite
+    trigger: controlled_english_technical_prose_rewrite
 routing:
   philosophy_only_for_substantive_system_judgments: true
   philosophy_does_not_override_evidence_or_safety: true
@@ -113,3 +117,4 @@ routing:
   writing_for_agents_only_for_agent_consumed_docs: true
   retro_user_invoked_only: true
   context_audit_explicit_only_and_read_only_when_scheduled: true
+  direct_prose_for_sharp_stance_and_plain_english_or_chinese_prose: true

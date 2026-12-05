@@ -1,7 +1,7 @@
-# Non-destructive curation: historical 80-skill snapshot; 11 selected external, 9 maintained Skills in repository (+ always-on Soul in core/soul.md).
-version: 18
+# Non-destructive curation: historical 80-skill snapshot; 11 selected external, 10 maintained Skills in repository (+ always-on Soul in core/soul.md).
+version: 19
 installed_snapshot: 80
-selected_count: 20
+selected_count: 21
 selected_local_count: 11
 selected:
   foundation:
@@ -28,9 +28,10 @@ selected:
     - visual-explainer
   writing:
     - crux-first-writing
+    - direct-prose
     - technical-writing
     - technical-documentation
-    - technical-language
+    - technical-english
 not_selected:
   matt:
     - wayfinder
@@ -111,6 +112,7 @@ notes:
   - interview_me_promoted_to_maintained_skill_and_addyosmani_submodule_removed_in_v0_1_23
   - context_audit_added_as_maintained_explicit_only_skill_in_v0_1_24
   - inline_visual_added_as_maintained_skill_in_v0_1_25
+  - direct_prose_added_and_technical_language_renamed_to_technical_english_in_v0_1_26
   - remaining_six_matt_skills_fetched_unmodified_from_pinned_matt_submodule
   - github_selection_only
   - local_installs_unchanged

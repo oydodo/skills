@@ -1,6 +1,6 @@
 ---
-name: technical-language
-description: "Polish or rewrite English technical language only (README wording, PR descriptions, error messages and release notes) using clear, controlled terms. Apply to prose not code; for a new README, full developer documentation or structural rewrite use technical-documentation; for Chinese technical reports use technical-writing."
+name: technical-english
+description: "Polish or rewrite English technical prose only (README wording, PR descriptions, error messages, release notes, and translation-ready technical source copy) using controlled ASD-STE100 English that intentionally strips personal voice. Apply to prose not code; for a new README, full developer documentation or structural rewrite use technical-documentation; for calm internal Chinese engineering design docs use technical-writing; for sharp English or Chinese essays, critiques, methodology writeups, or public sharing posts with voice use direct-prose."
 ---
 
 # technical-language

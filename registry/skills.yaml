@@ -1,6 +1,6 @@
 # Selected Skills only; submodules are sources, not automatic installations.
 # Always-on Soul lives in core/soul.md (not an on-demand Skill).
-version: 24
+version: 25
 upstreams:
   ponytail:
     url: https://github.com/DietrichGebert/ponytail
@@ -130,24 +130,30 @@ skills:
     capability_layer: presentation
     description_override: >-
       Create a polished, figure-first visual report or explainer when the user explicitly asks to visualize, diagram, show visually, or present an architecture, project status, research results, plan, review, comparison, data story, or presentation. Prefer a self-contained browser-viewable HTML page when the environment permits file output and viewing. Use only when a visual artifact would materially improve comprehension; do not turn routine Q&A, brief status messages, or ordinary small tables into HTML. In clients without filesystem/browser access, use supported inline diagram or chart formats and state limitations; do not claim files were created.
+  - name: direct-prose
+    source: maintained
+    category: writing
+    skill_path: skills/direct-prose
+    capability_layer: writing
   - name: technical-writing
     source: luoling
     category: writing
     skill_path: upstream/technical-writing
     capability_layer: writing
     description_override: >-
-      Use when drafting or revising internal technical design docs, review notes, architecture writeups, or sharing posts in Chinese, especially when the tone should stay evidence-backed, calm, and suitable for peers or leaders rather than marketing or literary writing.
+      Use when drafting or revising calm, low-ego internal Chinese engineering design docs, RFCs, peer review notes, and architecture writeups where the tone should stay evidence-backed and measured for peers or leaders rather than marketing or literary writing. For sharp English or Chinese essays, problem critiques, methodology articles, talks, or public sharing posts that call for a clear stance and punchy direct prose, use direct-prose instead.
   - name: technical-documentation
     source: wondelai
     category: writing
     skill_path: upstream/wondelai-skills/technical-documentation
     capability_layer: writing
     description_override: >-
-      Create, review and improve developer documentation: README, onboarding guides, tutorials, API reference, release notes and migration docs. Verify facts, help readers complete tasks, preserve rationale and key evidence. Prefer technical-language for English wording-only edits.
-  - name: technical-language
+      Create, review and improve developer documentation: README, onboarding guides, tutorials, API reference, release notes and migration docs. Verify facts, help readers complete tasks, preserve rationale and key evidence. Prefer technical-english for English wording-only edits.
+  - name: technical-english
     source: jjsnack
+    source_name: technical-language
     category: writing
     skill_path: upstream/technical-language-skill
     capability_layer: writing
     description_override: >-
-      Polish or rewrite English technical language only (README wording, PR descriptions, error messages and release notes) using clear, controlled terms. Apply to prose not code; for a new README, full developer documentation or structural rewrite use technical-documentation; for Chinese technical reports use technical-writing.
+      Polish or rewrite English technical prose only (README wording, PR descriptions, error messages, release notes, and translation-ready technical source copy) using controlled ASD-STE100 English that intentionally strips personal voice. Apply to prose not code; for a new README, full developer documentation or structural rewrite use technical-documentation; for calm internal Chinese engineering design docs use technical-writing; for sharp English or Chinese essays, critiques, methodology writeups, or public sharing posts with voice use direct-prose.

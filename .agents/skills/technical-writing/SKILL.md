@@ -1,6 +1,6 @@
 ---
 name: technical-writing
-description: "Use when drafting or revising internal technical design docs, review notes, architecture writeups, or sharing posts in Chinese, especially when the tone should stay evidence-backed, calm, and suitable for peers or leaders rather than marketing or literary writing."
+description: "Use when drafting or revising calm, low-ego internal Chinese engineering design docs, RFCs, peer review notes, and architecture writeups where the tone should stay evidence-backed and measured for peers or leaders rather than marketing or literary writing. For sharp English or Chinese essays, problem critiques, methodology articles, talks, or public sharing posts that call for a clear stance and punchy direct prose, use direct-prose instead."
 ---
 
 # Internal Technical Writing

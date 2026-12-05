@@ -1,6 +1,6 @@
 # oydodo Skills Plugin
 
-**One Plugin, twenty distinct Skills, plus one always-on Soul (`core/soul.md`).** Individual `skills/<name>/SKILL.md` entrypoints remain intact. This is not a merged umbrella Skill or a mandatory twenty-step workflow.
+**One Plugin, twenty-one distinct Skills, plus one always-on Soul (`core/soul.md`).** Individual `skills/<name>/SKILL.md` entrypoints remain intact. This is not a merged umbrella Skill or a mandatory twenty-one-step workflow.
 
 **Formal release history & Claude handoff:** see the bundled [CHANGELOG.md](CHANGELOG.md). It preserves design decisions, Soul vs on-demand Skill boundaries, and actual deployment/test limits. Read it when onboarding or reviewing changes; it is **not** injected on every session.
 
@@ -10,7 +10,7 @@ This is a **skills-only** Agent Plugin using root `plugin.json` and a backward-c
 
 ## Preferred local Codex / Pi / DSH use: native `.agents`
 
-For **local Codex**, Pi, and DeepSeek Harness, prefer the root [`.agents/skills/`](../../.agents/skills/) generated from the same curated registry (with `.agents/SOUL.md` mirrored from `core/soul.md`). The [portable Agents ZIP](https://github.com/oydodo/skills/releases/latest) can be extracted into a target project or home directory; submodule initialization is not required by consumers. The Plugin remains necessary or useful for ChatGPT Web / Claude Plugin installation and optional Plugin hooks. **Do not install the same 20 Skill names as both native `.agents` and Plugin Skills in one local scope.** DSH may shadow an `.agents` entry with its project `.dsh/skills` copy.
+For **local Codex**, Pi, and DeepSeek Harness, prefer the root [`.agents/skills/`](../../.agents/skills/) generated from the same curated registry (with `.agents/SOUL.md` mirrored from `core/soul.md`). The [portable Agents ZIP](https://github.com/oydodo/skills/releases/latest) can be extracted into a target project or home directory; submodule initialization is not required by consumers. The Plugin remains necessary or useful for ChatGPT Web / Claude Plugin installation and optional Plugin hooks. **Do not install the same 21 Skill names as both native `.agents` and Plugin Skills in one local scope.** DSH may shadow an `.agents` entry with its project `.dsh/skills` copy.
 
 ## Alternative Plugin installation on ChatGPT desktop (macOS)
 
@@ -36,7 +36,7 @@ For account-level deployment across ChatGPT surfaces (not just local desktop), a
 1. Open **Admin → Plugins → Add → Import marketplace**.
 2. Set **Source** to `https://github.com/oydodo/skills`; leave **Path** blank because `.agents/plugins/marketplace.json` is at the repository root. Use branch `main` for updates.
 3. Import and review the **single** `oydodo-skills` plugin. Set its **Installation policy** to **Installed** for the intended eligible roles, or let users install this single plugin from the workspace directory.
-4. Open a new ChatGPT conversation and confirm that the twenty Skills are available. Workspace policy and product eligibility still apply.
+4. Open a new ChatGPT conversation and confirm that the twenty-one Skills are available. Workspace policy and product eligibility still apply.
 
 The plugin bundles no MCP servers, so it does not opt into the MCP-related **Desktop only** restriction. GitHub workspace marketplaces can sync updates automatically (typically daily). The user subsequently confirmed ChatGPT Web import, and a Web conversation demonstrated `grilling` activation. Future sync cadence and iOS support still depend on workspace policy and product availability.
 
@@ -44,17 +44,17 @@ Official docs: [Plugin management — GitHub import](https://learn.chatgpt.com/d
 
 ## Claude Web and Claude Code — one-plugin distribution
 
-The **same twenty independent `skills/<name>/SKILL.md` files** are compatible with
+The **same twenty-one independent `skills/<name>/SKILL.md` files** are compatible with
 Claude. Claude uses `.claude-plugin/plugin.json` while ChatGPT uses the existing
 `plugin.json` / `.codex-plugin/plugin.json`; no forked Skill content is needed.
 
 ### Claude Web (Pro / Max / Team / Enterprise)
 
-**Recommended: import the repository marketplace once, not twenty individual Skills or repeated ZIPs.**
+**Recommended: import the repository marketplace once, not twenty-one individual Skills or repeated ZIPs.**
 
 1. In Claude Web, open **Customize → Plugins → Add → Add marketplace → Add from a repository** (UI labels may differ by rollout).
 2. Enter `oydodo/skills` or `https://github.com/oydodo/skills`; add the marketplace, then add the single `oydodo-skills` plugin.
-3. Open a new Claude chat. Use `/` or the chat `+` menu to inspect the twenty Skills. Avoid having duplicate old standalone skills enabled.
+3. Open a new Claude chat. Use `/` or the chat `+` menu to inspect the twenty-one Skills. Avoid having duplicate old standalone skills enabled.
 
 The [Claude personal marketplace guide](https://support.claude.com/en/articles/13837440-use-plugins-in-claude) explicitly supports Git repositories on github.com. The repository-backed path simplifies updates, but **the cadence and automatic refresh of personal-marketplace installs have not been verified on this account**. Do not describe every push as an automatic install/update.
 
@@ -93,7 +93,7 @@ Docs: [Use plugins in Claude](https://support.claude.com/en/articles/13837440-us
 
 The [publishing workflow](../../.github/workflows/publish-plugins.yml)
 regenerates both platform distributions from the curated registry,
-the always-on Soul (`core/soul.md`), the nine self-maintained Skills (two reasoning cores, `interview-me`, `scout`, `research`, `crux-first-writing`, `inline-visual`, the CodeGraph adapter, and explicit-only `context-audit`), and eleven third-party Skills sourced from six pinned Git submodules (source-only editing rules live in [`AGENTS.md`](../../AGENTS.md)).
+the always-on Soul (`core/soul.md`), the ten self-maintained Skills (two reasoning cores, `interview-me`, `scout`, `research`, `crux-first-writing`, `direct-prose`, `inline-visual`, the CodeGraph adapter, and explicit-only `context-audit`), and eleven third-party Skills sourced from six pinned Git submodules (source-only editing rules live in [`AGENTS.md`](../../AGENTS.md)).
 
 On a selected source change, the workflow:
 
