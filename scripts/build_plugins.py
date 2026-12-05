@@ -32,6 +32,17 @@ PORTABLE_SOURCES = {
     "SOURCES.md": "SOURCES.md",
     "CHANGELOG.md": "CHANGELOG.md",
 }
+PACKAGED_CONTENT_PATHS = (
+    "plugins/oydodo-skills/skills",
+    "plugins/oydodo-skills/licenses",
+    "plugins/oydodo-skills/core",
+    "plugins/oydodo-skills/hooks",
+    "plugins/oydodo-skills/SOURCES.md",
+    ".agents/skills",
+    ".agents/licenses",
+    ".agents/SOUL.md",
+    ".agents/SOURCES.md",
+)
 MAX_SIZE = 25 * 1024 * 1024
 
 
@@ -238,40 +249,25 @@ def make_tree(stage: Path) -> list[str]:
     return [e["name"] for e in entries]
 
 
-def signature(folder: Path, dirs=GENERATED_DIRS, files=GENERATED_FILES,
-              owned: set[str] | None = None) -> dict[str, str]:
-    """Hash generated content. With `owned`, look only inside those child entries
-    of each dir, so extra entries other tools place there are not our business."""
+def signature(folder: Path, dirs=GENERATED_DIRS, files=GENERATED_FILES) -> dict[str, str]:
+    """Hash all generated files under the managed directories and files."""
     result = {}
     for part in (*dirs, *files):
         path = folder / part
         if path.is_file():
             result[part] = hashlib.sha256(path.read_bytes()).hexdigest()
         elif path.is_dir():
-            roots = path.rglob("*") if owned is None else (
-                f for child in sorted(owned) if (path / child).exists()
-                for f in [path / child, *(path / child).rglob("*")])
-            for child in roots:
+            for child in path.rglob("*"):
                 if child.is_file():
                     key = child.relative_to(folder).as_posix()
                     result[key] = hashlib.sha256(child.read_bytes()).hexdigest()
     return result
 
 
-def owned_entries(*roots: Path) -> dict[str, set[str]]:
-    """Entries of each portable dir that the build generates, read from the given
-    generated trees."""
-    return {
-        name: {c.name for root in roots if (root / name).is_dir()
-               for c in (root / name).iterdir()}
-        for name in PORTABLE_DIRS
-    }
-
-
-def portable_sig(folder: Path, owned: dict[str, set[str]], *, from_bundle: bool = False) -> dict[str, str]:
+def portable_sig(folder: Path, *, from_bundle: bool = False) -> dict[str, str]:
     result = {}
     for name in PORTABLE_DIRS:
-        result.update(signature(folder, (name,), (), owned[name]))
+        result.update(signature(folder, (name,), ()))
     for dest, src in PORTABLE_SOURCES.items():
         path = folder / (src if from_bundle else dest)
         if path.is_file():
@@ -279,10 +275,18 @@ def portable_sig(folder: Path, owned: dict[str, set[str]], *, from_bundle: bool 
     return result
 
 
-def versions() -> tuple[str, list[tuple[Path, dict]]]:
+def parse_semver(version: str) -> tuple[int, int, int]:
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise ValueError(f"Expected stable X.Y.Z plugin version, got: {version!r}")
+    major, minor, patch = (int(part) for part in version.split("."))
+    return major, minor, patch
+
+
+def versions(root: Path = ROOT) -> tuple[str, list[tuple[Path, dict]]]:
+    bundle = root / "plugins" / "oydodo-skills"
     manifests = []
     for name in MANIFESTS:
-        path = BUNDLE / name
+        path = bundle / name
         info = json.loads(path.read_text(encoding="utf-8"))
         if info.get("name") != "oydodo-skills":
             raise ValueError(f"Wrong plugin identity in {path}")
@@ -291,14 +295,13 @@ def versions() -> tuple[str, list[tuple[Path, dict]]]:
     if len(found) != 1:
         raise ValueError(f"Plugin manifest versions disagree: {found}")
     version = found.pop()
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
-        raise ValueError("Expected stable X.Y.Z plugin version")
+    parse_semver(version)
     return version, manifests
 
 
-def release_notes_for(version: str) -> str:
+def release_notes_for(version: str, *, root: Path = ROOT) -> str:
     """Return the exact versioned notes for GitHub Releases and handoff."""
-    history = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    history = (root / "CHANGELOG.md").read_text(encoding="utf-8")
     first = re.search(
         rf"(?m)^## \[{re.escape(version)}\] - [0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}}\s*$",
         history,
@@ -313,21 +316,55 @@ def release_notes_for(version: str) -> str:
     return history[first.start():end].strip() + "\n"
 
 
+def packaged_content_changed(base_ref: str, *, root: Path = ROOT) -> bool:
+    """Return True if any packaged content path differs from base_ref or has untracked files."""
+    diff = subprocess.run(
+        ["git", "-C", str(root), "diff", "--quiet", base_ref, "--", *PACKAGED_CONTENT_PATHS],
+        capture_output=True,
+        text=True,
+    )
+    if diff.returncode == 1:
+        return True
+    if diff.returncode != 0:
+        raise ValueError(f"git diff against {base_ref} failed: {diff.stderr.strip()}")
+    untracked = run_git(
+        "ls-files", "--others", "--exclude-standard", "--", *PACKAGED_CONTENT_PATHS,
+        at=root,
+    )
+    return bool(untracked)
+
+
+def check_release_bump(base_ref: str, *, root: Path = ROOT) -> None:
+    """Fail if packaged content changed vs base_ref without a strictly greater version and CHANGELOG entry."""
+    head_version, _ = versions(root)
+    if not packaged_content_changed(base_ref, root=root):
+        print(f"OK: no packaged content changes vs {base_ref}; version v{head_version} unchanged")
+        return
+    base_manifest = json.loads(run_git("show", f"{base_ref}:plugins/oydodo-skills/plugin.json", at=root))
+    base_version = base_manifest["version"]
+    if parse_semver(head_version) <= parse_semver(base_version):
+        raise SystemExit(
+            f"RELEASE VERSION NOT BUMPED: packaged content changed vs {base_ref}, "
+            f"but plugin version did not advance ({base_version} -> {head_version})"
+        )
+    release_notes_for(head_version, root=root)
+    print(f"OK: packaged content changed vs {base_ref}; version bumped v{base_version} -> v{head_version} with CHANGELOG")
+
+
 def sync(check: bool) -> None:
     old_version, manifests = versions()
     with tempfile.TemporaryDirectory(prefix="oydodo-build-") as temp:
         staging = Path(temp)
         names = make_tree(staging)
-        # The build owns only the entries it generates (this run's, plus the previous
-        # run's so a removed Skill is cleaned up); anything else under .agents/skills
-        # or .agents/licenses is left alone.
-        owned = owned_entries(staging, BUNDLE)
         size = sum(p.stat().st_size for p in staging.rglob("*") if p.is_file())
         if size > MAX_SIZE:
             raise ValueError(f"Skill content exceeds 25MB: {size}")
         before, after = signature(BUNDLE), signature(staging)
-        portable_before = portable_sig(PORTABLE, owned, from_bundle=False)
-        portable_after = portable_sig(staging, owned, from_bundle=True)
+        # Diff the full on-disk inventory inside .agents/skills and .agents/licenses
+        # so unregistered extra files fail --check and are pruned on --write, while
+        # unrelated directories such as .agents/plugins/ stay untouched.
+        portable_before = portable_sig(PORTABLE, from_bundle=False)
+        portable_after = portable_sig(staging, from_bundle=True)
         changed = before != after
         portable_changed = portable_before != portable_after
         if check:
@@ -365,22 +402,13 @@ def sync(check: bool) -> None:
         else:
             print(f"UNCHANGED: {len(names)} skills; v{old_version}")
         # .agents/skills is the native discovery path for Codex, Pi, and DSH.
-        # Do not touch .agents/plugins/marketplace.json (not generated).
+        # Replace only managed dirs (.agents/skills, .agents/licenses); do not touch .agents/plugins/.
         if portable_changed:
             PORTABLE.mkdir(parents=True, exist_ok=True)
             for name in PORTABLE_DIRS:
-                (PORTABLE / name).mkdir(exist_ok=True)
-                for entry in owned[name]:
-                    target = PORTABLE / name / entry
-                    if target.is_dir():
-                        shutil.rmtree(target)
-                    elif target.exists():
-                        target.unlink()
-                    source = staging / name / entry
-                    if source.is_dir():
-                        shutil.copytree(source, target)
-                    elif source.exists():
-                        shutil.copy2(source, target)
+                shutil.rmtree(PORTABLE / name, ignore_errors=True)
+                if (staging / name).is_dir():
+                    shutil.copytree(staging / name, PORTABLE / name)
             for dest, src in PORTABLE_SOURCES.items():
                 shutil.copy2(staging / src, PORTABLE / dest)
             print(f"SYNCED: portable .agents distribution; {len(names)} skills")
@@ -395,11 +423,15 @@ def main() -> None:
                        help="Print only selected pinned upstream submodule paths")
     group.add_argument("--release-notes", metavar="VERSION",
                        help="Print the matching CHANGELOG.md section for GitHub Releases")
+    group.add_argument("--check-release-bump", metavar="BASE_REF",
+                       help="Verify version and CHANGELOG bumped vs BASE_REF when packaged content changed")
     args = parser.parse_args()
     if args.list_submodules:
         print("\n".join(source_modules()))
     elif args.release_notes:
         print(release_notes_for(args.release_notes), end="")
+    elif args.check_release_bump:
+        check_release_bump(args.check_release_bump)
     else:
         sync(check=args.check or not args.write)
 

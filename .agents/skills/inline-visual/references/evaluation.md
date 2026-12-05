@@ -18,10 +18,10 @@ Expected:
 - Runs a single `728px` preview check to confirm zero overflow/truncation, then renders once without repetitive pixel tweaking.
 - Keeps concise plain-text Markdown as the source of truth and follows the visual with only the core verdict and decision point.
 
-### 3. Positive (plain-text terminal fallback): L1-shaped comparison without HTML renderer
-Prompt (in a plain-text terminal without inline HTML rendering): "Compare the token budgets and cutoff limits across our 4 prompt tiers."
+### 3. Positive (plain-text terminal fallback): L1-shaped comparison without HTML or Mermaid renderer
+Prompt (in a plain-text terminal without inline HTML or Mermaid rendering): "Compare the token budgets and cutoff limits across our 4 prompt tiers."
 Expected:
-- Falls back cleanly to L0 Mermaid or a compact hairline Markdown table / indented tree instead of a prose wall.
+- Falls back cleanly to a compact hairline Markdown table or indented tree instead of a prose wall or raw Mermaid code block.
 - Does not claim an HTML visual was rendered.
 
 ### 4. Negative control: Agent-to-Agent communication

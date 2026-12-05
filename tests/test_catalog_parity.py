@@ -1,13 +1,23 @@
 """Generic catalog parity across registry/curation/profile/skills and CI mirror-edit guard."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import re
+import subprocess
+import tempfile
 import unittest
 
 import yaml
 
-from scripts.build_plugins import GENERATED_DIRS, GENERATED_FILES, PORTABLE_DIRS, PORTABLE_FILES
+from scripts.build_plugins import (
+    GENERATED_DIRS,
+    GENERATED_FILES,
+    MANIFESTS,
+    PORTABLE_DIRS,
+    PORTABLE_FILES,
+    check_release_bump,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -98,20 +108,27 @@ class CatalogParityAndCIGuardTest(unittest.TestCase):
         steps = workflow["jobs"]["verify"]["steps"]
         check_before_write_idx = None
         write_idx = None
+        bump_check_idx = None
         for idx, step in enumerate(steps):
             run = step.get("run", "")
-            if "build_plugins.py --check" in run and "build_plugins.py --write" not in run:
+            if "build_plugins.py --check" in run and "build_plugins.py --write" not in run and "--check-release-bump" not in run:
                 check_before_write_idx = idx
             if "build_plugins.py --write" in run:
                 write_idx = idx
-                break
+            if "build_plugins.py --check-release-bump" in run:
+                bump_check_idx = idx
 
         self.assertIsNotNone(write_idx, "verify-plugins.yml must keep the build_plugins.py --write step")
         self.assertIsNotNone(
             check_before_write_idx,
             "verify-plugins.yml must check PR-modified generated mirrors with --check BEFORE --write",
         )
+        self.assertIsNotNone(
+            bump_check_idx,
+            "verify-plugins.yml must enforce version & CHANGELOG bump vs BASE_SHA after --write",
+        )
         self.assertLess(check_before_write_idx, write_idx)
+        self.assertLess(write_idx, bump_check_idx)
 
         guard_step = steps[check_before_write_idx]
         guard_run = guard_step["run"]
@@ -121,6 +138,67 @@ class CatalogParityAndCIGuardTest(unittest.TestCase):
             *(f"plugins/oydodo-skills/{item}" for item in (*GENERATED_DIRS, *GENERATED_FILES)),
         ):
             self.assertIn(mirror_path, guard_run, f"CI mirror guard missing generated path: {mirror_path}")
+
+        bump_step = steps[bump_check_idx]
+        self.assertEqual(bump_step["env"]["BASE_SHA"], "${{ github.event.pull_request.base.sha }}")
+        self.assertIn('build_plugins.py --check-release-bump "$BASE_SHA"', bump_step["run"])
+
+    def test_check_release_bump_enforces_version_and_changelog_vs_base(self):
+        def git(repo: Path, *args: str) -> str:
+            return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+
+        def write_manifests(repo: Path, version: str) -> None:
+            for rel in MANIFESTS:
+                path = repo / "plugins" / "oydodo-skills" / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps({"name": "oydodo-skills", "version": version}) + "\n", encoding="utf-8")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            git(repo, "init")
+            git(repo, "config", "user.name", "Test")
+            git(repo, "config", "user.email", "test@example.com")
+
+            write_manifests(repo, "0.1.24")
+            for rel in (
+                "plugins/oydodo-skills/skills/demo/SKILL.md",
+                ".agents/skills/demo/SKILL.md",
+            ):
+                p = repo / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text("---\nname: demo\ndescription: v1\n---\nBody v1\n", encoding="utf-8")
+            (repo / "CHANGELOG.md").write_text("# Changelog\n\n## [0.1.24] - 2026-12-04\n\n- Initial\n", encoding="utf-8")
+            (repo / "README.md").write_text("Initial docs\n", encoding="utf-8")
+            git(repo, "add", "-A")
+            git(repo, "commit", "-m", "base v0.1.24")
+            base_sha = git(repo, "rev-parse", "HEAD")
+
+            # (d) Docs-only change: zero packaged files changed -> PASS without version bump
+            (repo / "README.md").write_text("Updated docs\n", encoding="utf-8")
+            check_release_bump(base_sha, root=repo)
+
+            # (b) Packaged content edited (both mirrors in sync) WITHOUT version bump -> FAIL
+            for rel in (
+                "plugins/oydodo-skills/skills/demo/SKILL.md",
+                ".agents/skills/demo/SKILL.md",
+            ):
+                (repo / rel).write_text("---\nname: demo\ndescription: v2\n---\nBody v2\n", encoding="utf-8")
+            with self.assertRaises(SystemExit) as ctx:
+                check_release_bump(base_sha, root=repo)
+            self.assertIn("RELEASE VERSION NOT BUMPED", str(ctx.exception))
+
+            # (b2) Version bumped to 0.1.25 WITHOUT matching CHANGELOG entry -> FAIL
+            write_manifests(repo, "0.1.25")
+            with self.assertRaises(ValueError) as vctx:
+                check_release_bump(base_sha, root=repo)
+            self.assertIn("No CHANGELOG.md notes for release v0.1.25", str(vctx.exception))
+
+            # (a) Packaged content changed + version bumped 0.1.24 -> 0.1.25 + matching CHANGELOG -> PASS
+            (repo / "CHANGELOG.md").write_text(
+                "# Changelog\n\n## [0.1.25] - 2026-12-05\n\n- Updated demo\n\n## [0.1.24] - 2026-12-04\n\n- Initial\n",
+                encoding="utf-8",
+            )
+            check_release_bump(base_sha, root=repo)
 
     def test_handoff_retired_without_dangling_references(self):
         self.assertFalse((ROOT / "HANDOFF.md").exists(), "Obsolete HANDOFF.md must remain retired")

@@ -73,6 +73,13 @@ jobs:
         run: |
           python3 scripts/build_plugins.py --write
           python3 scripts/build_plugins.py --check
+      - name: Enforce version and CHANGELOG bump when packaged content changes
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          test -n "$BASE_SHA"
+          python3 scripts/build_plugins.py --check-release-bump "$BASE_SHA"
       - name: Validate fail-open hooks
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Extract versioned release notes

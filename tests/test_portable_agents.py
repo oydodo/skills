@@ -2,14 +2,17 @@
 from __future__ import annotations
 
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 
 import yaml
 
+import scripts.build_plugins as build_plugins
 from scripts.build_plugins import (
-    ROOT, BUNDLE, PORTABLE, PORTABLE_DIRS, PORTABLE_FILES, catalog, owned_entries, portable_sig, versions,
+    ROOT, BUNDLE, PORTABLE, catalog, portable_sig, versions,
 )
 from scripts.package_plugins import package_agents
 
@@ -22,13 +25,11 @@ class PortableAgentsTest(unittest.TestCase):
         self.assertNotIn("wayfinder", expected)
         self.assertFalse((PORTABLE / "skills" / "wayfinder").exists())
         self.assertFalse((BUNDLE / "skills" / "wayfinder").exists())
-        owned = owned_entries(BUNDLE)
-        native = {p.parent.name for p in (PORTABLE / "skills").glob("*/SKILL.md")
-                  if p.parent.name in owned["skills"]}
+        native = {p.parent.name for p in (PORTABLE / "skills").glob("*/SKILL.md")}
         self.assertEqual(native, expected)
         self.assertEqual(
-            portable_sig(PORTABLE, owned, from_bundle=False),
-            portable_sig(BUNDLE, owned, from_bundle=True),
+            portable_sig(PORTABLE, from_bundle=False),
+            portable_sig(BUNDLE, from_bundle=True),
         )
         self.assertEqual((PORTABLE / "SOUL.md").read_bytes(), (ROOT / "core" / "soul.md").read_bytes())
         self.assertFalse((PORTABLE / "AGENTS.md").exists(),
@@ -99,6 +100,33 @@ class PortableAgentsTest(unittest.TestCase):
                     z.read(".agents/skills/interview-me/LICENSE"),
                     (ROOT / "skills/interview-me/LICENSE").read_bytes(),
                 )
+
+    def test_unregistered_portable_entries_fail_check_and_preserve_plugins(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            temp_portable = Path(tmp) / ".agents"
+            shutil.copytree(PORTABLE, temp_portable)
+            rogue_skill = temp_portable / "skills" / "unregistered" / "SKILL.md"
+            rogue_skill.parent.mkdir(parents=True)
+            rogue_skill.write_text("---\nname: unregistered\ndescription: rogue\n---\n", encoding="utf-8")
+            rogue_license = temp_portable / "licenses" / "unregistered-LICENSE"
+            rogue_license.write_text("rogue license", encoding="utf-8")
+            marketplace_before = (temp_portable / "plugins" / "marketplace.json").read_bytes()
+
+            with mock.patch.object(build_plugins, "PORTABLE", temp_portable):
+                with self.assertRaises(SystemExit) as ctx:
+                    build_plugins.sync(check=True)
+                self.assertIn("PORTABLE .agents OUT OF SYNC", str(ctx.exception))
+                self.assertIn("skills/unregistered/SKILL.md", str(ctx.exception))
+                self.assertIn("licenses/unregistered-LICENSE", str(ctx.exception))
+
+                build_plugins.sync(check=False)
+                self.assertFalse((temp_portable / "skills" / "unregistered").exists())
+                self.assertFalse(rogue_license.exists())
+                self.assertEqual(
+                    (temp_portable / "plugins" / "marketplace.json").read_bytes(),
+                    marketplace_before,
+                )
+                build_plugins.sync(check=True)
 
 
 if __name__ == "__main__":
