@@ -16,7 +16,7 @@ description: "Use the open-source colbymchenry/CodeGraph CLI or MCP to investiga
    - `codegraph impact <symbol>` — potential change radius.
    - `codegraph query "<symbol-or-query>"` — symbol discovery.
    - `git diff --name-only | codegraph affected --stdin` — candidate affected tests (only when meaningful for the diff).
-4. **Verify, don't reify the index.** Confirm decisive file paths, line ranges, contracts, dynamic behavior and test coverage in real source and/or executable checks. A static graph can miss runtime dispatch, generated code or unsupported files, and an index can be stale; report such limits. Avoid treating graph edges as authoritative architecture or a proven root cause.
+4. **Verify, don't reify the index.** Confirm decisive file paths, line ranges, contracts, dynamic behavior and test coverage in real source and/or executable checks. A static graph can miss runtime dispatch, generated code or unsupported files, and an index can be stale; report such limits. Avoid treating graph edges as authoritative architecture or a proven root cause; once structural call paths are mapped, hand off to `diagnosing-bugs` when the remaining gap is reproducing a difficult runtime failure signal.
 5. **Deliver actionable context.** Explain the observed route/call chain, the likely binding point or impact surface, supporting source locations, what is still uncertain, and the smallest sensible verification. Prefer concise evidence over a full repository dump.
 
 ## Setup is a separate, consented operation
