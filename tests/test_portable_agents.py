@@ -17,7 +17,7 @@ from scripts.package_plugins import package_agents
 class PortableAgentsTest(unittest.TestCase):
     def test_one_level_skills_are_identical_to_curated_plugin(self):
         expected = {entry["name"] for entry in catalog()[1]}
-        self.assertEqual(len(expected), 19)
+        self.assertEqual(len(expected), 20)
         self.assertNotIn("philosophical-foundation", expected)
         self.assertNotIn("wayfinder", expected)
         self.assertFalse((PORTABLE / "skills" / "wayfinder").exists())
@@ -53,7 +53,7 @@ class PortableAgentsTest(unittest.TestCase):
                 self.assertIs(meta["policy"]["allow_implicit_invocation"], False)
                 self.assertIn("disable-model-invocation: true", front.split("---", 2)[1])
         model_invocable = expected - manual_only
-        self.assertEqual(len(model_invocable), 17)
+        self.assertEqual(len(model_invocable), 18)
         for name in sorted(model_invocable):
             with self.subTest(model_invocable=name):
                 meta = yaml.safe_load(

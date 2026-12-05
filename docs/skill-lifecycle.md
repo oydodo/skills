@@ -19,7 +19,7 @@
 3. **登记**：在 `registry/skills.yaml` 添加一个精选条目（名称、来源、路径、分类、能力层）；必要时设置 `description_override`。更新 `registry/curation.yaml` 和 `profiles/core.yaml` 的相关条目，避免触发范围冲突。
 4. **说明与许可**：更新 README、分发文档及受影响的 Plugin/Marketplace 描述和数量；上游 Skill 保留许可证、版本与 pinned commit；外部工具适配说明它**不会**自动安装二进制、MCP 服务或索引。
 5. **测试**：至少验证 `SKILL.md`、元数据、资源、许可、正负触发用例与三端打包（原生 `.agents`、ChatGPT、Claude）。需要 Node、浏览器、CLI 或 MCP 的能力，应另外记录真实运行验收，不能用构建成功代替。
-6. **版本记录**：先在根目录 `CHANGELOG.md` 创建**下一补丁版本**的说明（为什么引入、来源和固定版本、能力边界、未验证内容）。**不要手动修改 Plugin 版本或生成目录**。
+6. **版本记录**：先在根目录 `CHANGELOG.md` 创建**下一补丁版本**的说明（为什么引入、来源和固定版本、能力边界、未验证内容）；Plugin 版本与生成目录由构建脚本同步（规则见 [AGENTS.md](../AGENTS.md)）。
 7. **发布**：提交 PR → 通过 `Verify Plugin Build` → 合并 `main` → `Build and Publish Skill Plugins` 自动重建、递增版本、提交生成文件、发布三份 ZIP（包括通用 `.agents`）和 Release。再分别验证 ChatGPT / Claude 的 Marketplace 同步及实际触发。
 
 ## 3. 升级与移除：仍走同一条发布链
@@ -38,7 +38,7 @@
 - 此更新模式以 `.gitmodules` 的分支为候选来源，**追踪新提交，不等于只追踪稳定 Release tag**。例如 Visual Explainer 原来是 v0.14.0 的固定提交，检测到 main 新提交后仍需人工核对其正式发布版本、许可证和兼容性；不应仅因 SHA 更新就宣称升级到新版本号。
 - 当前发布流程的 **CHANGELOG 是硬门禁**：若新 gitlink 导致 Plugin 生成内容变化，Dependabot 的原始 PR 将因缺少下一版本的 Changelog 条目而无法通过 CI。审查者应补写版本说明、更新旧版本硬编码的测试断言（例如 Visual Explainer 的固定 SHA）并在 PR 中验证通过；这是刻意保留的审查环节，不是自动检测失效。
 - 通过 PR 并合并 `main` 后，现有 `publish-plugins.yml` 才执行生成、版本递增、三份 ZIP 和 Release。最后仍需独立确认两个 Web Marketplace 的同步与实际触发。建议在 GitHub Rulesets 中要求 PR 审查和 `Verify Plugin Build` 检查通过，避免跳过 Changelog 门禁。
-- **不监控的来源**：`skills/` 中自维护的八个 Skill——两个判断核心（`independent-judgment`、`crux-first-reasoning`）、需求访谈 Skill `interview-me`、轻探路 Skill `scout`、调研 Skill `research`、写作 Skill `crux-first-writing`、`codegraph` 工具适配 Skill 及显式调用上下文审计 Skill `context-audit`（以及 `core/soul.md` 常驻 Soul），均由本仓库直接维护；CodeGraph CLI 的新版本属于另一个工具升级决策，不等于 Submodule 更新。
+- **不监控的来源**：`skills/` 中自维护的九个 Skill——两个判断核心（`independent-judgment`、`crux-first-reasoning`）、需求访谈 Skill `interview-me`、轻探路 Skill `scout`、调研 Skill `research`、写作 Skill `crux-first-writing`、面向人的轻量内联图 Skill `inline-visual`、`codegraph` 工具适配 Skill 及显式调用上下文审计 Skill `context-audit`（以及 `core/soul.md` 常驻 Soul），均由本仓库直接维护；CodeGraph CLI 的新版本属于另一个工具升级决策，不等于 Submodule 更新。
 
 **首次启用**：上述 Dependabot 配置需合并到默认分支 `main` 才会运行；配置生效后由 GitHub 管理定时检查，不依赖已打开的 ChatGPT/Claude 对话。请在仓库 **Insights → Dependency graph → Dependabot** 或 **Settings → Code security and analysis** 核实更新功能与任务日志（界面名称可能调整）。
 
@@ -54,7 +54,7 @@ upstream repository (可随时发布新提交)
 ```
 
 - `git submodule update --init` **只检出父仓库固定的 commit**，不会自动升级到上游最新版。
-- 上游更新 **不会**自行变成 `skills/` 或 Plugin 的内容；本仓库目前**未配置自动升级上游 gitlink 的机器人**。今后如要自动跟踪，优先采用“定期发现 → 提交 PR → CI → 审查合并”，而非无审查直推。
+- 上游更新 **不会**自行变成 `skills/` 或 Plugin 的内容；`.github/dependabot.yml` 每周检查 6 个精选 submodule 的新提交并提交待审查 PR（不自动合并），始终走“定期发现 → 提交 PR → CI（含 CHANGELOG 门禁）→ 人工审查合并”的受控路径。
 - `main` 中精选来源变化后，GitHub Actions **自动构建与发布**；构建机器人不能替代 Marketplace 同步或客户端触发验收。
 - 只有 `skills/` 的自维护内容随本仓库编辑而变化；第三方正文位于 `upstream/` 并通过编译复制进生成包。**Codex/Pi/DSH 使用仓库 `.agents/skills` 原生目录优先**，不要与同名 Plugin Skill 同时启用。
 

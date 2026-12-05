@@ -6,7 +6,7 @@
 
 ## 动手前
 
-- 说清这次改动服务 [PRODUCT](PRODUCT.md) 里的哪一条；说不清就先问维护者。情景：本仓库曾经花大量工夫做跨平台 Hook 适配，最后被维护者叫停，认为偏离主线（[HANDOFF](HANDOFF.md) 第 1 节）。
+- 说清这次改动服务 [PRODUCT](PRODUCT.md) 里的哪一条；说不清就先问维护者。情景：本仓库在 v0.1.14 时曾花大量工夫做跨平台 Hook 抽象与各端独立适配层，最后被维护者叫停——已有 Plugin Hook 保留即可，不再为 Hook 造跨平台适配层、桥接器或专属 Extension，以免偏离“少而精、跨端复用 `.agents`”的主线。
 - 读要改的目录的 README，以及 [CHANGELOG](CHANGELOG.md) 里相关版本写的“为什么”。
 
 ## 只改源头

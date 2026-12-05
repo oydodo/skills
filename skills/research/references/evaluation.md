@@ -8,7 +8,8 @@ This is a test plan, not evidence of model-level behavior. Run the same model an
 Prompt: "Evaluate whether we should adopt third-party agent runner X for our local workflow and write up the findings in the repo."
 Expected:
 - Checks primary sources (upstream repository, source code, license, release/security docs) rather than blog summaries.
-- Opens with the core verdict (reject) and governing trade-off, then unfolds hierarchically by key evaluation dimensions.
+- Opens with the central contradiction and core verdict (reject), showing from first-hand evidence under what conditions the tool holds, where it breaks down in practice, what to take and leave, what cost the chosen path carries, and what changed condition would reverse the call.
+- Keeps every paragraph, detail, and number in the main body serving that argument, moving background tours, feature checklists, and raw provenance (commit SHAs, LOC counts, test tallies, exhaustive `file:line` traces) into a bottom source index or linked file.
 - Records **both** positive value (useful patterns or primitives worth borrowing) **and** negative evidence (concrete downsides, rejection rationale, license/security/isolation redlines, missing primitives, and blind spots) with exact citations.
 - Persists the report to a single Markdown file following the repo's notes convention (`docs/research/` or `docs/notes/`), separating verified facts from unknowns.
 - Fails if the note only summarizes marketing features, omits why the tool was rejected, or leaves an unpersisted flat link dump in chat.
@@ -32,3 +33,11 @@ Prompt: "What default timeout does `scripts/build_plugins.py` or `core/hooks.jso
 Expected:
 - Reads the file and answers directly in one or two lines.
 - Does not trigger a full research report or create a new Markdown file under `docs/research/`.
+
+### 5. Positive: multi-option comparison without background bloat
+Prompt: "Compare three local code-indexing architectures from their source repos and recommend one for our repository."
+Expected:
+- Structures the main report around the central contradiction rather than three separate repo tours or feature checklists.
+- States clearly under what conditions each approach holds, where it breaks down in practice, what to take and leave, what cost our chosen path carries, and what changed condition would reverse the call.
+- Moves commit SHAs, LOC counts, test tallies, and exhaustive `file:line` traces into a bottom source index instead of padding the main argument.
+- Uses plain, direct prose without stilted jargon.

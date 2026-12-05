@@ -106,6 +106,8 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         writing_markers = (
             "unfold it hierarchically",
             "flat list",
+            "governing essence, boundary, or cost",
+            "raw implementation tallies",
             "Boundary with `core/soul.md` and `crux-first-reasoning`",
             "anti-flat-listing",
         )
@@ -126,7 +128,7 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
         by_name = {s["name"]: s for s in entries}
-        self.assertEqual(len(entries), 19)
+        self.assertEqual(len(entries), 20)
         self.assertNotIn("wayfinder", by_name)
         self.assertFalse((ROOT / ".agents/skills/wayfinder").exists())
         self.assertFalse((ROOT / "plugins/oydodo-skills/skills/wayfinder").exists())
@@ -150,15 +152,24 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "rejection rationale",
             "redlines",
             "blind spots",
+            "central contradiction",
+            "under what conditions each approach holds",
+            "where it breaks down in practice",
+            "what to take, what to leave",
+            "what cost the chosen path carries",
+            "what changed condition would reverse the call",
+            "bottom source index",
             "issue-tracker",
         ):
             self.assertIn(marker, text.lower(), f"skills/research/SKILL.md missing marker: {marker}")
+        for jargon in ("betting premises", "empirical breakpoints", "adopt/reject cuts", "transformation gates"):
+            self.assertNotIn(jargon, text.lower(), f"skills/research/SKILL.md must avoid stilted jargon: {jargon}")
 
     def test_scout_and_maintained_interview_me_contract(self):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
         by_name = {s["name"]: s for s in entries}
-        self.assertEqual(registry["version"], 23)
+        self.assertEqual(registry["version"], 24)
         self.assertNotIn("addyosmani", registry["upstreams"])
         self.assertFalse((ROOT / "upstream/addyosmani-agent-skills").exists())
 
@@ -263,8 +274,8 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
         by_name = {s["name"]: s for s in entries}
-        self.assertEqual(registry["version"], 23)
-        self.assertEqual(len(entries), 19)
+        self.assertEqual(registry["version"], 24)
+        self.assertEqual(len(entries), 20)
 
         entry = by_name["context-audit"]
         self.assertEqual(entry["source"], "maintained")
@@ -274,12 +285,12 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         self.assertNotIn("description_override", entry)
 
         curation = yaml.safe_load((ROOT / "registry/curation.yaml").read_text(encoding="utf-8"))
-        self.assertEqual(curation["version"], 17)
-        self.assertEqual(curation["selected_count"], 19)
+        self.assertEqual(curation["version"], 18)
+        self.assertEqual(curation["selected_count"], 20)
         self.assertIn("context-audit", curation["selected"]["agent_quality"])
 
         profile = yaml.safe_load((ROOT / "profiles/core.yaml").read_text(encoding="utf-8"))
-        self.assertEqual(profile["version"], 16)
+        self.assertEqual(profile["version"], 17)
         self.assertIn("context-audit", [item["name"] for item in profile["quality_skills"]])
         self.assertIs(profile["routing"]["context_audit_explicit_only_and_read_only_when_scheduled"], True)
 
@@ -312,12 +323,25 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "explicit human authorization",
             "Mode 1",
             "audit",
-            "byte and line counts",
+            "git ls-files",
+            "realpath",
+            "Always-loaded",
+            "On-demand / hybrid",
+            "Deliverables & frozen archives",
+            "bytes, UTF-8 chars, and lines",
             "deliverable skills/docs",
             "agent-governance/steering",
+            "Runtime-parsed Markdown hard guard",
+            "Never delete runtime-parsed Markdown sections",
+            "Verify the enforcer",
+            "silently masking drift",
             "3 mutually exclusive buckets",
-            "Pure descriptive restatement or already enforced in code/CI/types/environment",
+            "prose duplicating other prose",
+            "stale cross-document state drift",
+            "obsolete historical docs still linked from active rules",
             "Normative rule mechanically enforceable but not yet enforced by an automated check",
+            "write-time blocking checks",
+            "low-frequency offline read-only audits",
             "Irreducible judgment call",
             "Mode 2",
             "ablate",
@@ -346,6 +370,10 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "Mode 1",
             "Mode 2",
             "read-only",
+            "git ls-files",
+            "realpath",
+            "UTF-8 chars",
+            "runtime-parsed Markdown",
             "independent disposable clones",
             "normative rule",
             "inconclusive",
@@ -359,6 +387,73 @@ class SemanticBoundaryContractTest(unittest.TestCase):
 
         self.assertNotIn("context-audit", (ROOT / "core/soul.md").read_text(encoding="utf-8"))
         self.assertNotIn("context-audit", (ROOT / "core/hooks.json").read_text(encoding="utf-8"))
+
+    def test_inline_visual_maintained_contract(self):
+        registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
+        by_name = {s["name"]: s for s in registry["skills"]}
+        entry = by_name["inline-visual"]
+        self.assertEqual(entry["source"], "maintained")
+        self.assertEqual(entry["category"], "visualization")
+        self.assertEqual(entry["skill_path"], "skills/inline-visual")
+        self.assertEqual(entry["capability_layer"], "presentation")
+        self.assertNotIn("description_override", entry)
+
+        curation = yaml.safe_load((ROOT / "registry/curation.yaml").read_text(encoding="utf-8"))
+        self.assertIn("inline-visual", curation["selected"]["visualization"])
+
+        profile = yaml.safe_load((ROOT / "profiles/core.yaml").read_text(encoding="utf-8"))
+        self.assertIn("inline-visual", [item["name"] for item in profile["visualization_skills"]])
+        self.assertIs(profile["routing"]["inline_visual_human_only_skip_agent_to_agent"], True)
+
+        for rel in ("SKILL.md", "agents/openai.yaml", "references/evaluation.md"):
+            source = (ROOT / "skills/inline-visual" / rel).read_bytes()
+            for target_root in (".agents/skills/inline-visual", "plugins/oydodo-skills/skills/inline-visual"):
+                self.assertEqual(
+                    source,
+                    (ROOT / target_root / rel).read_bytes(),
+                    f"Mirror drift in {target_root}/{rel}",
+                )
+
+        skill_text = (ROOT / "skills/inline-visual/SKILL.md").read_text(encoding="utf-8")
+        front = skill_text.split("---", 2)[1]
+        header = yaml.safe_load(front)
+        self.assertEqual(header["name"], "inline-visual")
+        self.assertNotIn("disable-model-invocation", header)
+        meta = yaml.safe_load((ROOT / "skills/inline-visual/agents/openai.yaml").read_text(encoding="utf-8"))
+        self.assertIsNot(meta.get("policy", {}).get("allow_implicit_invocation"), False)
+
+        for marker in (
+            "4-Tier Visual Ladder",
+            "Plain-text guardrail",
+            "Agent-to-Agent",
+            "L0",
+            "Mermaid",
+            "L1",
+            "≤150 lines",
+            "zero SVG",
+            "L2",
+            "visual-explainer",
+            "flowchart TD",
+            "fill:transparent",
+            "Milestone rail + vertical gate bar",
+            "Tightly-stacked strata + boundary seam",
+            "Hairline comparison ledger",
+            "Proportional bars + ceiling mark",
+            "Row-aligned before → after split",
+            "Left-rail indented tree",
+            "Contradiction-centered unified mechanism comparison",
+            "under what conditions each approach holds, where it breaks down in practice, and what we take versus leave",
+            "Anti-card rule",
+            "Post-visual prose reduction",
+            "references/evaluation.md",
+        ):
+            self.assertIn(marker, skill_text, f"skills/inline-visual/SKILL.md missing marker: {marker}")
+
+        for jargon in ("betting premises", "empirical breakpoints", "adopt/reject cuts", "transformation gates"):
+            self.assertNotIn(jargon, skill_text.lower(), f"skills/inline-visual/SKILL.md must avoid stilted jargon: {jargon}")
+
+        self.assertNotIn("inline-visual", (ROOT / "core/soul.md").read_text(encoding="utf-8"))
+        self.assertNotIn("inline-visual", (ROOT / "core/hooks.json").read_text(encoding="utf-8"))
 
     def test_manual_cases_cover_nontrivial_emergence_and_counterexamples(self):
         cases = (ROOT / "tests/core-routing.md").read_text(encoding="utf-8")

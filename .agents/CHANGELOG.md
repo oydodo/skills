@@ -6,6 +6,27 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.25] - 2026-12-05
+
+### Added & Changed — 折叠 6 仓 `context-audit` 实测补丁、封堵 CI 手改镜像漏洞、强化矛盾聚焦写作并吸纳自维护 Skill `inline-visual`（19 → 20）
+
+- 情景：跨 6 个真实仓库试跑 `context-audit` 暴露出盘点重复计数、CJK 字节失真、误删脚本解析的 Markdown、未核查 CI 实际源码即误判规则已强制以及 Bucket 1 未覆盖散文互抄与过时漂移等 5 项共性问题；同时对本仓库自身审计抓出 3 个现实缺口（`verify-plugins.yml` 先 `--write` 后 `--check` 静默覆盖手改镜像、缺少全仓目录与配置一致性的通用单测、`docs/skill-lifecycle.md` 自相矛盾与已过时的 `v0.1.14` `HANDOFF.md`）；写作与面向人汇报实践表明，研究报告与定义说明须直接围绕核心矛盾展开、把背景巡礼与原始统计移至文末来源索引，且日常轻量内联图（`inline-visual`）已稳定复用于多端，应纳入仓库自维护。本次改动服务 [PRODUCT.md](PRODUCT.md) 的“少而精”、“各自独立，不做强制编排”与“一个来源，多端分发”，**零改动 `core/soul.md` 与 `upstream/`**。
+- **Track A — `skills/context-audit/` 折叠 5 项 6 仓共性补丁**（保留 `disable-model-invocation: true` 与 `allow_implicit_invocation: false`）：
+  1. 盘点去重：Git 仓默认 `git ls-files` 并通过 `realpath` 归并符号链接，显式排除 `.agents/`、`plugins/`、Git Submodule、vendored 上游与 `LICENSE`，单独列报 gitignored 本地运行态与冻结归档。
+  2. 分层与 UTF-8 计量：按 **Always-loaded** / **On-demand / hybrid（按节拆分）** / **Deliverables & frozen archives** 三层统计，并列报 `bytes`、`chars`、`lines` 消除 CJK 字节 2–3× 失真。
+  3. 运行时解析 Markdown 硬护栏：提出任何 Bucket 1 删除前必须 grep 代码库，禁止删除被脚本、linter、hook 或视图解析的 Markdown 章节。
+  4. 核实强制器与阻断/非阻断边界：归类 Bucket 1/2 前必须读实际 CI/hook/linter 源码（确认违规确实失败而非静默掩盖漂移，且只读 Mode 1 不运行写缓存构建/测试工具）；Bucket 2 明确区分写时阻断检查（落地后删散文）与低频离线审计或纯文档仓延后检查（保留简明写时指引或显式记为延后）。
+  5. 扩展 Bucket 1：纳入跨文档散文互抄、跨文档状态漂移及仍被现行规则链接的过时历史文档。同步扩充 `skills/context-audit/references/evaluation.md`。
+- **Track B — 修复本仓自身审计抓出的 3 个实缺口**：
+  1. 加固 [`.github/workflows/verify-plugins.yml`](.github/workflows/verify-plugins.yml)：将 `plugins/oydodo-skills/**`、`registry/curation.yaml`、`profiles/core.yaml` 纳入 PR 触发路径；在 `--write` 前检查本次 PR 是否改动任何构建生成的镜像路径，若改动则先执行 `scripts/build_plugins.py --check` 拦下所有手改或漂移镜像，同时不破坏仅改源头的合法 PR（如 Dependabot 升级 PR + CHANGELOG）。合并去重各文档重复的“禁止手改镜像”警告，保留 [AGENTS.md](AGENTS.md) 唯一明确规矩。
+  2. 新增通用全仓一致性与 CI 护栏单测 [`tests/test_catalog_parity.py`](tests/test_catalog_parity.py)：校验 `registry/skills.yaml`、`registry/curation.yaml`、`profiles/core.yaml` 与 `skills/*/` 全部目录的名称、路径与 `agents/openai.yaml` 一致性（捕获未注册孤儿目录或清单漂移），并校验 `verify-plugins.yml` 的镜像前检契约。
+  3. 清理文档矛盾与历史包袱：修正 `docs/skill-lifecycle.md` 第 57 行与第 34 行 Dependabot 矛盾的过时表述；将 `HANDOFF.md`（`v0.1.14`）中唯一仍有效的“不做跨平台 Hook 抽象”情景并入 `AGENTS.md` 与 `PRODUCT.md` 后删除 `HANDOFF.md`（全仓零残留引用）。
+- **Track C — 围绕核心矛盾写正文，并吸纳自维护 Skill `inline-visual`（19 → 20；自维护 8 → 9）**：
+  - 强化 [`skills/research/SKILL.md`](skills/research/SKILL.md)（Step 3 及完成检查）与 [`skills/crux-first-writing/SKILL.md`](skills/crux-first-writing/SKILL.md)（Step 2）及对应 `references/evaluation.md`：以平实直白的语言要求正文围绕核心矛盾或对象本质组织，用一手证据讲清各方案在什么条件下成立、在实践中何处失效、取什么舍什么、所选路径的代价以及何种条件变化会推翻结论；将背景巡礼、功能清单与原始统计（commit SHA、LOC、测试数、冗长 `file:line` 追踪）移至文末来源索引或链接文件。
+  - 新增自维护模型可触发 Skill [`skills/inline-visual/SKILL.md`](skills/inline-visual/SKILL.md)（附 `agents/openai.yaml` 与 `references/evaluation.md`，归入 `presentation` 能力层）：定义四档视觉阶梯（纯文本护栏 / L0 原生 Mermaid 默认零工具开销 / L1 ≤150 行零 SVG 非卡片静态 HTML / L2 独立整页转交 `visual-explainer`）、L0 排版与克制文字语义色规范、L1 七种非卡片 CSS 形态（含第 7 种围绕核心矛盾的统一机制对比）、反卡片汤、图后只留核心结论与 1–2 个拍板点、纯文本终端优雅降级，以及严格跳过所有 Agent 间通信与单点简答的护栏。
+- 精选数量变化：独立精选 Skill **19 → 20**；自维护 Skill **8 → 9**（新增 `inline-visual`）；固定上游第三方 Skill 保持 **11**（仍来自 6 个受监控 Git Submodule）；模型可触发 Skill **17 → 18**（显式调用保持 `retro` 与 `context-audit` 2 项）。同步更新 `registry/skills.yaml`（v24）、`registry/curation.yaml`（v18）、`profiles/core.yaml`（v17）、README、分发文档、Plugin 清单描述、`tests/core-routing.md` 及全部静态契约/回归测试。
+- 未验证：本次仅完成本地构建、一致性检查、单元测试与三端 ZIP 打包校验；GitHub Actions 上真实 PR 的 `verify-plugins.yml` 远端触发、各客户端对 `inline-visual` 的真实触发与渲染效果、ChatGPT / Claude Web Marketplace 同步，以及新版 `context-audit`/`research`/`crux-first-writing` 的同模型有/无 A/B 行为对比均未实测。
+
 ## [0.1.24] - 2026-12-04
 
 ### Added — 新增自维护显式调用 Skill `context-audit`（18 → 19）

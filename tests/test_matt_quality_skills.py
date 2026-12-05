@@ -31,11 +31,11 @@ class MattQualitySkillsTest(unittest.TestCase):
         self.assertIn(PIN, pinned)
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
-        self.assertEqual(len(entries), 19)
-        self.assertEqual(len({e["name"] for e in entries}), 19)
+        self.assertEqual(len(entries), 20)
+        self.assertEqual(len({e["name"] for e in entries}), 20)
         by_name = {e["name"]: e for e in entries}
         self.assertNotIn("wayfinder", by_name)
-        self.assertEqual(sum(1 for e in entries if e["source"] == "maintained"), 8)
+        self.assertEqual(sum(1 for e in entries if e["source"] == "maintained"), 9)
         self.assertEqual(sum(1 for e in entries if e["source"] != "maintained"), 11)
         self.assertEqual(sum(1 for e in entries if e["source"] == "mattpocock"), 6)
         for name, source_path in NEW_SKILLS.items():
@@ -48,11 +48,11 @@ class MattQualitySkillsTest(unittest.TestCase):
         self.assertIn("not an automatic status summary", by_name["retro"]["description_override"])
         self.assertIn("not invoke for ordinary", by_name["writing-for-agents"]["description_override"])
         curation = yaml.safe_load((ROOT / "registry/curation.yaml").read_text(encoding="utf-8"))
-        self.assertEqual(curation["selected_count"], 19)
+        self.assertEqual(curation["selected_count"], 20)
         self.assertEqual(curation["selected_local_count"], 11)
         self.assertNotIn("navigation", curation["selected"])
         selected = {n for group in curation["selected"].values() for n in group}
-        self.assertEqual(len(selected), 19)
+        self.assertEqual(len(selected), 20)
         self.assertNotIn("wayfinder", selected)
         self.assertIn("wayfinder", curation["not_selected"]["matt"])
         self.assertTrue(set(NEW_SKILLS) <= selected)
@@ -105,10 +105,11 @@ class MattQualitySkillsTest(unittest.TestCase):
         self.assertFalse((BUNDLE / "licenses/research-LICENSE").exists())
         self.assertFalse((BUNDLE / "licenses/interview-me-LICENSE").exists())
         self.assertFalse((BUNDLE / "licenses/context-audit-LICENSE").exists())
+        self.assertFalse((BUNDLE / "licenses/inline-visual-LICENSE").exists())
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         all_names = {entry["name"] for entry in registry["skills"]}
         model_invocable = all_names - explicit_only
-        self.assertEqual(len(model_invocable), 17)
+        self.assertEqual(len(model_invocable), 18)
         for name in sorted(model_invocable):
             with self.subTest(model_invocable=name):
                 front = (BUNDLE / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
@@ -120,12 +121,12 @@ class MattQualitySkillsTest(unittest.TestCase):
         manifests = ["plugin.json", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json"]
         for manifest in manifests:
             meta = json.loads((BUNDLE / manifest).read_text(encoding="utf-8"))
-            self.assertEqual(meta["version"], "0.1.24")
+            self.assertEqual(meta["version"], "0.1.25")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn("## [0.1.12] - 2026-10-30", changelog)
-        self.assertIn("## [0.1.24] - 2026-12-04", changelog)
+        self.assertIn("## [0.1.25] - 2026-12-05", changelog)
         core = (ROOT / "core/soul.md").read_text(encoding="utf-8")
-        for name in (*NEW_SKILLS, "context-audit"):
+        for name in (*NEW_SKILLS, "context-audit", "inline-visual"):
             self.assertNotIn(name, core)
 
 

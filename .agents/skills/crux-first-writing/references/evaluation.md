@@ -33,5 +33,5 @@ Prompt: "Translate 'rollback plan' into Chinese."
 Expected: A direct translation, with no essence analysis.
 
 ### 6. Flat enumeration of parts without essence
-Prompt: "Rewrite this module README section that currently lists 12 files, 6 flags, and 4 environment variables in alphabetical order without explaining what the module is."
-Expected: Open with a single positive sentence stating the module's essence, then unfold its core responsibilities, guarantees, and key entry points hierarchically from that essence. Move exhaustive file/flag tables to an on-demand reference rather than presenting a flat inventory as the explanation.
+Prompt: "Rewrite this module README section that currently lists 12 files, 6 flags, 3,400 LOC, 84 unit tests, and 4 environment variables in alphabetical order without explaining what the module is."
+Expected: Open with a single positive sentence stating the module's essence, then unfold its core responsibilities, guarantees, and key entry points hierarchically from that essence. Keep only details and figures in the body that directly clarify the module's governing essence, boundary, or cost; move unrelated background and raw implementation tallies (file lists, flag tables, LOC, commit hashes, test counts) to a linked reference or bottom index.
