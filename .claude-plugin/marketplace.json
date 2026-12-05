@@ -8,7 +8,7 @@
     {
       "name": "oydodo-skills",
       "source": "./plugins/oydodo-skills",
-      "description": "Twenty independent skills for reasoning, exploration, engineering, context auditing, inline and standalone visual explanations, and technical communication."
+      "description": "Twenty-one independent skills for reasoning, exploration, engineering, context auditing, inline and standalone visual explanations, direct Chinese writing, and technical communication."
     }
   ]
 }

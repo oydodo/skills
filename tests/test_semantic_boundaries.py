@@ -128,7 +128,7 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
         by_name = {s["name"]: s for s in entries}
-        self.assertEqual(len(entries), 20)
+        self.assertEqual(len(entries), 21)
         self.assertNotIn("wayfinder", by_name)
         self.assertFalse((ROOT / ".agents/skills/wayfinder").exists())
         self.assertFalse((ROOT / "plugins/oydodo-skills/skills/wayfinder").exists())
@@ -169,7 +169,7 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
         by_name = {s["name"]: s for s in entries}
-        self.assertEqual(registry["version"], 24)
+        self.assertEqual(registry["version"], 25)
         self.assertNotIn("addyosmani", registry["upstreams"])
         self.assertFalse((ROOT / "upstream/addyosmani-agent-skills").exists())
 
@@ -274,8 +274,8 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
         by_name = {s["name"]: s for s in entries}
-        self.assertEqual(registry["version"], 24)
-        self.assertEqual(len(entries), 20)
+        self.assertEqual(registry["version"], 25)
+        self.assertEqual(len(entries), 21)
 
         entry = by_name["context-audit"]
         self.assertEqual(entry["source"], "maintained")
@@ -285,12 +285,12 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         self.assertNotIn("description_override", entry)
 
         curation = yaml.safe_load((ROOT / "registry/curation.yaml").read_text(encoding="utf-8"))
-        self.assertEqual(curation["version"], 18)
-        self.assertEqual(curation["selected_count"], 20)
+        self.assertEqual(curation["version"], 19)
+        self.assertEqual(curation["selected_count"], 21)
         self.assertIn("context-audit", curation["selected"]["agent_quality"])
 
         profile = yaml.safe_load((ROOT / "profiles/core.yaml").read_text(encoding="utf-8"))
-        self.assertEqual(profile["version"], 17)
+        self.assertEqual(profile["version"], 18)
         self.assertIn("context-audit", [item["name"] for item in profile["quality_skills"]])
         self.assertIs(profile["routing"]["context_audit_explicit_only_and_read_only_when_scheduled"], True)
 
@@ -459,6 +459,119 @@ class SemanticBoundaryContractTest(unittest.TestCase):
 
         self.assertNotIn("inline-visual", (ROOT / "core/soul.md").read_text(encoding="utf-8"))
         self.assertNotIn("inline-visual", (ROOT / "core/hooks.json").read_text(encoding="utf-8"))
+
+    def test_crux_first_reasoning_first_principles_activation_and_step2(self):
+        for base in (
+            ROOT / "skills/crux-first-reasoning/SKILL.md",
+            ROOT / ".agents/skills/crux-first-reasoning/SKILL.md",
+            ROOT / "plugins/oydodo-skills/skills/crux-first-reasoning/SKILL.md",
+        ):
+            text = base.read_text(encoding="utf-8")
+            front = text.split("---", 2)[1]
+            header = yaml.safe_load(front)
+            desc = header["description"]
+            for trigger in (
+                "first principles",
+                "第一性原理",
+                "由表及里",
+                "dominant tension",
+                "binding constraint",
+                "主要矛盾、主次关系",
+                "Skip simple facts, mechanical checklists, translations, wording-only edits, and straightforward execution.",
+            ):
+                self.assertIn(trigger, desc, f"{base} description missing: {trigger}")
+            for step2_marker in (
+                "First strip away inherited conventions, analogies, and surface noise down to the underlying physical, logical, or organizational reality (first principles)",
+                "at this stage",
+                "what changed condition would flip",
+                "from-scratch rewrites",
+            ):
+                self.assertIn(step2_marker, text, f"{base} Step 2 missing: {step2_marker}")
+
+        meta = yaml.safe_load((ROOT / "skills/crux-first-reasoning/agents/openai.yaml").read_text(encoding="utf-8"))
+        short_desc = meta["interface"]["short_description"]
+        self.assertIn("first principles", short_desc)
+        self.assertIn("第一性原理", short_desc)
+
+        eval_text = (ROOT / "skills/crux-first-reasoning/references/evaluation.md").read_text(encoding="utf-8")
+        self.assertIn("First-principles stripping without blind from-scratch rewrite", eval_text)
+        self.assertIn("First-principles stripping of an inherited approval convention", eval_text)
+        routing_text = (ROOT / "tests/core-routing.md").read_text(encoding="utf-8")
+        self.assertIn("用第一性原理分析", routing_text)
+        self.assertIn("请从第一性原理拆解", routing_text)
+
+    def test_direct_chinese_maintained_contract_and_technical_writing_boundary(self):
+        registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
+        by_name = {s["name"]: s for s in registry["skills"]}
+        entry = by_name["direct-chinese"]
+        self.assertEqual(entry["source"], "maintained")
+        self.assertEqual(entry["category"], "writing")
+        self.assertEqual(entry["skill_path"], "skills/direct-chinese")
+        self.assertEqual(entry["capability_layer"], "writing")
+        self.assertNotIn("description_override", entry)
+
+        curation = yaml.safe_load((ROOT / "registry/curation.yaml").read_text(encoding="utf-8"))
+        self.assertIn("direct-chinese", curation["selected"]["writing"])
+
+        profile = yaml.safe_load((ROOT / "profiles/core.yaml").read_text(encoding="utf-8"))
+        self.assertIn("direct-chinese", [item["name"] for item in profile["writing_skills"]])
+        self.assertIs(profile["routing"]["direct_chinese_for_sharp_stance_and_plain_chinese_prose"], True)
+
+        for rel in ("SKILL.md", "agents/openai.yaml", "references/evaluation.md"):
+            source = (ROOT / "skills/direct-chinese" / rel).read_bytes()
+            for target_root in (".agents/skills/direct-chinese", "plugins/oydodo-skills/skills/direct-chinese"):
+                self.assertEqual(
+                    source,
+                    (ROOT / target_root / rel).read_bytes(),
+                    f"Mirror drift in {target_root}/{rel}",
+                )
+
+        skill_text = (ROOT / "skills/direct-chinese/SKILL.md").read_text(encoding="utf-8")
+        line_count = len(skill_text.splitlines())
+        self.assertGreaterEqual(line_count, 35)
+        self.assertLessEqual(line_count, 45)
+        front = skill_text.split("---", 2)[1]
+        header = yaml.safe_load(front)
+        self.assertEqual(header["name"], "direct-chinese")
+        self.assertNotIn("disable-model-invocation", header)
+        meta = yaml.safe_load((ROOT / "skills/direct-chinese/agents/openai.yaml").read_text(encoding="utf-8"))
+        self.assertIsNot(meta.get("policy", {}).get("allow_implicit_invocation"), False)
+
+        for marker in (
+            "观点文、方法论长文、问题剖析、评论、公开分享稿、演讲稿",
+            "看对象开口",
+            "破立分明、敢下判断",
+            "说实在话、动词落到实事上",
+            "反角色扮演、不喊口号",
+            "赋能",
+            "押注前提",
+            "同志们",
+            "if every classical or philosophical label is removed, does the argument still stand on facts and logic alone?",
+            "crux-first-reasoning",
+            "crux-first-writing",
+            "technical-writing",
+            "technical-language",
+            "references/evaluation.md",
+        ):
+            self.assertIn(marker, skill_text, f"skills/direct-chinese/SKILL.md missing marker: {marker}")
+
+        self.assertNotIn("direct-chinese", (ROOT / "core/soul.md").read_text(encoding="utf-8"))
+        self.assertNotIn("direct-chinese", (ROOT / "core/hooks.json").read_text(encoding="utf-8"))
+
+        tw_entry = by_name["technical-writing"]
+        self.assertEqual(tw_entry["source"], "luoling")
+        tw_desc = tw_entry["description_override"]
+        for marker in (
+            "calm, low-ego internal Chinese engineering design docs",
+            "RFCs",
+            "peer review notes",
+            "architecture writeups",
+            "direct-chinese",
+        ):
+            self.assertIn(marker, tw_desc, f"technical-writing description_override missing: {marker}")
+        tw_original = (ROOT / "upstream/technical-writing/SKILL.md").read_text(encoding="utf-8")
+        tw_generated = (ROOT / "plugins/oydodo-skills/skills/technical-writing/SKILL.md").read_text(encoding="utf-8")
+        self.assertEqual(tw_original.split("---", 2)[2], tw_generated.split("---", 2)[2])
 
     def test_manual_cases_cover_nontrivial_emergence_and_counterexamples(self):
         cases = (ROOT / "tests/core-routing.md").read_text(encoding="utf-8")

@@ -1,6 +1,6 @@
 # Selected Skills only; submodules are sources, not automatic installations.
 # Always-on Soul lives in core/soul.md (not an on-demand Skill).
-version: 24
+version: 25
 upstreams:
   ponytail:
     url: https://github.com/DietrichGebert/ponytail
@@ -130,13 +130,18 @@ skills:
     capability_layer: presentation
     description_override: >-
       Create a polished, figure-first visual report or explainer when the user explicitly asks to visualize, diagram, show visually, or present an architecture, project status, research results, plan, review, comparison, data story, or presentation. Prefer a self-contained browser-viewable HTML page when the environment permits file output and viewing. Use only when a visual artifact would materially improve comprehension; do not turn routine Q&A, brief status messages, or ordinary small tables into HTML. In clients without filesystem/browser access, use supported inline diagram or chart formats and state limitations; do not claim files were created.
+  - name: direct-chinese
+    source: maintained
+    category: writing
+    skill_path: skills/direct-chinese
+    capability_layer: writing
   - name: technical-writing
     source: luoling
     category: writing
     skill_path: upstream/technical-writing
     capability_layer: writing
     description_override: >-
-      Use when drafting or revising internal technical design docs, review notes, architecture writeups, or sharing posts in Chinese, especially when the tone should stay evidence-backed, calm, and suitable for peers or leaders rather than marketing or literary writing.
+      Use when drafting or revising calm, low-ego internal Chinese engineering design docs, RFCs, peer review notes, and architecture writeups where the tone should stay evidence-backed and measured for peers or leaders rather than marketing or literary writing. For sharp Chinese opinion essays, problem critiques, methodology articles, talks, or public sharing posts that call for a clear stance and punchy direct prose, use direct-chinese instead.
   - name: technical-documentation
     source: wondelai
     category: writing

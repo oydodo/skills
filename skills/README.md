@@ -1,10 +1,12 @@
 # 自维护 Skill
 
-本目录是本仓库自己维护的 9 个 Skill 的源码：两个判断核心 `independent-judgment`、`crux-first-reasoning`，需求访谈 Skill `interview-me`，轻探路 Skill `scout`，调研 Skill `research`，写作 Skill `crux-first-writing`，面向人的轻量内联图 Skill `inline-visual`，CodeGraph 工具适配 `codegraph`，以及显式调用的跨仓上下文审计与消融 Skill `context-audit`。
+本目录是本仓库自己维护的 10 个 Skill 的源码：两个判断核心 `independent-judgment`、`crux-first-reasoning`，需求访谈 Skill `interview-me`，轻探路 Skill `scout`，调研 Skill `research`，写作 Skill `crux-first-writing` 与 `direct-chinese`，面向人的轻量内联图 Skill `inline-visual`，CodeGraph 工具适配 `codegraph`，以及显式调用的跨仓上下文审计与消融 Skill `context-audit`。
 
 原 `philosophical-foundation` 已从按需 Skill 退役，升格为单源常驻 Soul（[`core/soul.md`](../core/soul.md)，深度思想源流见 [`docs/soul/README.md`](../docs/soul/README.md)）。
 
 `crux-first-writing` 是 `crux-first-reasoning` 在写作上的对应：后者围绕主要矛盾组织判断，前者围绕对象的本质组织讲“它是什么”的文字，每次修改都从本质重写受影响的整段。它先于其他写作 Skill，那些 Skill 管文体和措辞。
+
+`direct-chinese` 面向需要鲜明立场与平实直白中文表达的观点文、方法论长文、问题剖析、公开分享稿、演讲稿与决策备忘录：看对象开口、围绕核心矛盾破立分明敢下判断、用实在动词与事实取代套话/官话/AI 四字黑话/翻译腔，并严禁历史角色扮演或喊口号；平稳克制的内部工程方案与评审稿仍归 `technical-writing`，对象定义与 README 先用 `crux-first-writing`，英文技术文稿归 `technical-language`。
 
 `scout` 负责在模糊、多轮问题中轻探路：先锚定 `Destination` 与 `Out of scope`，每轮只推进 1–2 个尖锐的 `Frontier` 探针、把未明朗分支停放为 `[fog]`，按需路由给原生 Skill，并在跨轮复杂探索中以扁平 `docs/notes/YYYY-MM-DD-<slug>.md` 原地翻态定案（不搬家、不依赖外部 Issue Tracker）。
 
@@ -22,7 +24,7 @@
 
 - **常驻 Soul**（[`core/soul.md`](../core/soul.md)）：融汇《矛盾论》《实践论》、《道德经》与霍兰德《涌现》的认识和行动底色（含语义与机制边界）。它不是按需 Skill，也不强制其他 Skill 走固定流程。
 - `independent-judgment`：凭证据判断，必要时建设性地指出问题；不为反对而反对，尊重用户知情后的选择。
-- `crux-first-reasoning`：先看目标和现状差在哪，再找起主导作用的矛盾，然后才验证可能改变判断的不确定处，并讲清为什么其他因素是次要的。
+- `crux-first-reasoning`：先看目标和现状差在哪，把沿袭的惯例、类比和表面噪音剥回物理、逻辑或组织底层的真实约束（第一性原理、由表及里），再在当前阶段定位起主导作用的矛盾与翻转条件（不盲目推倒重写），然后才验证可能改变判断的不确定处，并讲清为什么其他因素是次要的。
 
 两个判断 Skill 各自独立，按任务单独触发，不是必须依次走完的流程；简单任务直接完成。情景：如果把“核心”当成每次都要走的流程，简单查询也会被拖进完整分析。
 

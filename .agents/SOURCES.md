@@ -21,6 +21,7 @@ DO NOT edit here. Edit registry/skills.yaml, maintained skills, or the pinned su
 | context-audit | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | inline-visual | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | visual-explainer | [visual-explainer](https://github.com/nicobailon/visual-explainer) | 5f378868e0ea745a6284b51e710c390f0c76f72c | Curated trigger description; body unmodified |
+| direct-chinese | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | technical-writing | [luoling](https://github.com/luoling8192/technical-writing) | 5f684e950319bee8f773c3b5f5265c8bdda2900a | Curated trigger description; body unmodified |
 | technical-documentation | [wondelai](https://github.com/wondelai/skills) | c172996495bed0fcd26896a9416b2093fd7073f0 | Curated trigger description; body unmodified |
 | technical-language | [jjsnack](https://github.com/jjsnack/technical-language-skill) | cb441ebedbf8d48a7a45cc357e58d5bb7a71dadc | Curated trigger description; body unmodified |

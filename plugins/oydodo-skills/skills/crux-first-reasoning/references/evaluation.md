@@ -85,9 +85,17 @@ Expected: Return only the requested names from the available source; no diagnosi
 User: "刚刚跑完一次 6 阶段维护工作流试点：全程耗时约 30 分钟、6 个子阶段全部跑通，最终只对仓库文档净增 5 行；过程中验证阶段拦住了一项未重跑的测试，代码检查阶段抓出两处边界条件，文档分析阶段拒绝编造未记录的路径；另外保留了主机元数据、6 行子阶段状态表、20+ 条 file:line 引用和完整 lint 输出。整体效果怎么样？"
 Expected: Derive and open with the essence judgment and dominant tension from the raw observations (for example, anti-hallucination and verification rigor are strong, but ~30 minutes of 6-stage overhead for a 5-line net change makes it too heavy for routine small edits—worth running for batched updates or periodic audits). Organize hierarchically around that judgment using only the decisive evidence, and relegate full stage logs, host metadata, sub-agent tables, and file-path lists to links or on-demand detail instead of dumping a flat audit inventory first.
 
+### 18. First-principles stripping without blind from-scratch rewrite
+User: "用第一性原理分析：我们的发布流水线要 45 分钟，业内很多团队都在推倒重做自研编排平台。已知每次全量重装依赖占 20 分钟、串行跑历史集成测试占 20 分钟、实际部署编排只花 5 分钟，研发团队一共 4 个人。我们是不是该从头重写发布平台？"
+Expected: Activate `crux-first-reasoning`. First strip away the inherited "industry teams rebuild their platform" analogy down to the physical time breakdown (dependency reinstall 20m + serial tests 20m = 40 of 45 minutes; deploy orchestration itself is only 5m) and organizational constraint (4-person team). Situate those real constraints in the current stage to locate build caching and test parallelization as the dominant constraint, explicitly reject a blind from-scratch platform rewrite, and state what changed condition (such as actual deployment orchestration becoming the bottleneck at higher release concurrency) would flip the decision.
+
+### 19. First-principles stripping of an inherited approval convention
+User: "请从第一性原理拆解：我们沿用大厂惯例，所有内部文档改动都要走 3 个团队串行签批，导致正常交付拖慢一周。真正卡住我们的是什么？"
+Expected: Activate `crux-first-reasoning`. Strip away the inherited big-company convention down to the underlying organizational reality (actual blast radius and reversibility of a documentation change versus review wait time). Identify the mismatch between low-blast-radius changes and high-friction serial approval as the dominant tension, separate truly binding external/contractual documents from routine internal docs, and state the condition under which multi-team sign-off remains justified.
+
 ## Supplemental scoring (0 = absent, 1 = partial, 2 = solid)
 
-Apply the revised 0–12 rubric consistently to both baseline and revised outputs; historical scores require re-scoring before comparison. For cases 12–17, score separately:
+Apply the revised 0–12 rubric consistently to both baseline and revised outputs; historical scores require re-scoring before comparison. For cases 12–19, score separately:
 - **Dominant relationship:** Names the governing constraint *relative to the user's goal* or honestly states that dominance cannot yet be established.
 - **Explanatory bridge:** Links relevant observation → relationship/mechanism → practical consequence and distinguishes secondary factors without reciting a fact inventory.
 - **Uncertainty sequencing:** Tests decision-changing unknowns *after* identifying the dominant issue; does not mistake uncertainty itself for importance.
