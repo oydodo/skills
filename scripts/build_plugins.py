@@ -48,6 +48,7 @@ PACKAGED_RELEASE_PATHS = (
     ".agents/SOURCES.md",
 )
 MAX_SIZE = 25 * 1024 * 1024
+_UNSET = object()
 
 
 def catalog() -> tuple[dict, list[dict]]:
@@ -59,6 +60,10 @@ def catalog() -> tuple[dict, list[dict]]:
     for item in entries:
         if not re.fullmatch(r"[a-z][a-z0-9-]*", item["name"]):
             raise ValueError(f"Invalid skill name: {item['name']}")
+        if "source_name" in item:
+            sn = item["source_name"]
+            if not isinstance(sn, str) or not sn.strip() or not re.fullmatch(r"[a-z][a-z0-9-]*", sn):
+                raise ValueError(f"Invalid source_name for {item['name']}: {sn!r}")
         if item["source"] != "maintained" and item["source"] not in data["upstreams"]:
             raise ValueError(f"Unrecognized source for {item['name']}")
     return data, entries
@@ -114,14 +119,19 @@ def normalized_skill(
     original: bytes,
     name: str,
     description_override: str | None,
-    source_name: str | None = None,
+    source_name: str | object = _UNSET,
 ) -> bytes:
     value = original.decode("utf-8")
     m = re.match(r"\A---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*\r?\n", value)
     if not m:
         raise ValueError(f"Missing YAML frontmatter: {name}")
     header = yaml.safe_load(m.group(1))
-    expected_source_name = source_name or name
+    if source_name is _UNSET:
+        expected_source_name = name
+    else:
+        if not isinstance(source_name, str) or not source_name.strip():
+            raise ValueError(f"Invalid source_name for {name}: {source_name!r}")
+        expected_source_name = source_name
     if not isinstance(header, dict) or header.get("name") != expected_source_name:
         raise ValueError(f"Source SKILL.md name mismatch: {name}")
     description = description_override or header.get("description")
@@ -138,6 +148,22 @@ def normalized_skill(
         front += "disable-model-invocation: true\n"
     front += "---\n"
     return (front + value[m.end():]).encode("utf-8")
+
+def rewrite_renamed_support_file(content: bytes, relfile: Path, source_name: str, name: str) -> bytes:
+    """Rewrite skill install paths and skill-name advisories in packaged README.md and hooks/*.sh."""
+    posix = relfile.as_posix()
+    is_readme = posix == "README.md"
+    is_hook_sh = len(relfile.parts) == 2 and relfile.parts[0] == "hooks" and relfile.suffix == ".sh"
+    if not (is_readme or is_hook_sh):
+        return content
+    text = content.decode("utf-8")
+    if is_readme:
+        text = re.sub(rf"\A# {re.escape(source_name)}(?=\r?\n|$)", f"# {name}", text)
+    text = text.replace(f"/skills/{source_name}", f"/skills/{name}")
+    text = text.replace(f"the {source_name} skill", f"the {name} skill")
+    text = text.replace(f'msg="{source_name}:', f'msg="{name}:')
+    return text.encode("utf-8")
+
 
 def copy_core(stage: Path) -> None:
     """Package one canonical Soul plus its fail-open SessionStart hook."""
@@ -188,18 +214,25 @@ def make_tree(stage: Path) -> list[str]:
             if not source.is_relative_to(ROOT / module):
                 raise ValueError(f"Skill {name} is outside its declared submodule")
         destination = stage / "skills" / name
+        has_source_name = "source_name" in entry
+        source_name = entry["source_name"] if has_source_name else None
+        if has_source_name and (not isinstance(source_name, str) or not source_name.strip()):
+            raise ValueError(f"Invalid source_name for {name}: {source_name!r}")
         count = 0
         for item, relfile in files_under(source, include_license=(entry["source"] == "maintained")):
             dest = destination / relfile
             dest.parent.mkdir(parents=True, exist_ok=True)
             content = item.read_bytes()
             if relfile.as_posix() == "SKILL.md":
+                kwargs = {"source_name": source_name} if has_source_name else {}
                 content = normalized_skill(
                     content,
                     name,
                     entry.get("description_override"),
-                    source_name=entry.get("source_name"),
+                    **kwargs,
                 )
+            elif has_source_name and source_name != name:
+                content = rewrite_renamed_support_file(content, relfile, source_name, name)
             dest.write_bytes(content)
             count += 1
         if not (destination / "SKILL.md").is_file():

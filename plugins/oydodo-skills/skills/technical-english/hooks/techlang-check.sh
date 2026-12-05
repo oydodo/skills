@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Optional advisory PostToolUse hook for the technical-language skill.
+# Optional advisory PostToolUse hook for the technical-english skill.
 # Lints the prose file that was just written/edited and, if the slop score is high,
 # feeds a short advisory back to the model. It NEVER blocks: always exits 0.
 #
@@ -24,7 +24,7 @@ esac
 
 if ! python3 "$lint" --max "$THRESHOLD" "$file" >/dev/null 2>&1; then
   score="$(python3 "$lint" < "$file" 2>/dev/null | jq -r '.total_per100w // "?"')"
-  msg="technical-language: $file has a high slop score (per100w=$score, limit=$THRESHOLD). Consider a self-lint pass (see the technical-language skill)."
+  msg="technical-english: $file has a high slop score (per100w=$score, limit=$THRESHOLD). Consider a self-lint pass (see the technical-english skill)."
   # Advisory only — feed context back to the model, do not block.
   printf '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":%s}}\n' \
     "$(printf '%s' "$msg" | jq -R -s .)"

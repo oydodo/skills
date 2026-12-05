@@ -16,14 +16,14 @@ description: "Write or revise English or Chinese expository, analytical, or pers
 
 ## Cut vs. Write
 
-| Slop pattern | Cut | Write plainly (preserving source claim & certainty) |
+| Slop pattern | Cut | Write plainly |
 | --- | --- | --- |
-| Stacked hedges (ZH) | 在某种程度上可能对整体效率存在一定负面影响 | 整体效率可能下降，影响有多大还没实测（若已有实测，直接报数） |
-| Empty verbs / passives (ZH) | 针对该故障进行深入排查并开展落地整改，应引起高度重视 | 先查清这个故障的原因，再落修复方案 |
-| Corporate / AI coinages (ZH) | 拆解押注前提、定位实证断点、通过平台化抓手赋能并形成闭环 | 说清它在什么条件下成立、实践里哪儿会失效，再决定是否复用平台能力 |
-| Hedged filler (EN) | It is worth noting that to some extent this approach may potentially introduce certain maintainability challenges. | This approach may make maintenance harder; the exact cost is not measured yet. |
-| Corporate / AI buzzwords (EN) | In order to facilitate better alignment, we need to utilize a robust, streamlined process to address these challenges. | We need a simpler process so the teams agree on how to solve these problems. |
-| Persona cosplay / slogans | 同志们，一切复杂架构都是纸老虎，我们要从唯物辩证法出发…… | 复杂架构不是靠喊口号解决的，先摆出具体问题和证据 |
+| Stacked hedges (ZH) | 在某种程度上可能对整体效率存在一定负面影响 | 可能会拖慢整体效率 |
+| Empty verbs / passives (ZH) | 针对该故障进行深入排查并开展落地整改，应引起高度重视 | 优先查清这次故障的根因并修掉 |
+| Corporate buzzwords (ZH) | 通过平台化抓手赋能业务，形成心智沉淀与闭环 | 把公共能力做成平台给业务复用，跑通流程并留住经验 |
+| Stacked hedges (EN) | It is worth noting that this change may potentially have some impact on latency | This change may affect latency |
+| Corporate buzzwords (EN) | Leverage our next-generation platform to empower seamless, robust reliability | Use our platform to make the service more reliable |
+| AI four-char coinages (ZH) | 拆解押注前提、定位实证断点、划清借拒切口 | 看清它靠什么条件成立、实际哪一步走不通、取什么舍什么 |
 
 ## Boundaries & Completion Check
 

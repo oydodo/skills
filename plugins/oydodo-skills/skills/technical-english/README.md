@@ -1,4 +1,4 @@
-# technical-language
+# technical-english
 
 A Claude Code skill that rewrites technical prose into clear language. It uses the
 rules of ASD-STE100 Simplified Technical English (STE) and removes "AI slop". It
@@ -19,9 +19,9 @@ Contents:
 Copy or link the skill into your Claude Code skills directory:
 
 ```
-cp -r technical-language-skill ~/.claude/skills/technical-language
+cp -r technical-language-skill ~/.claude/skills/technical-english
 # or link the repo so it stays current:
-ln -s "$PWD" ~/.claude/skills/technical-language
+ln -s "$PWD" ~/.claude/skills/technical-english
 ```
 
 Claude Code loads the skill when a task matches the description in `SKILL.md`. For
@@ -73,7 +73,7 @@ Add this to `~/.claude/settings.json`. Adjust the path to your install location:
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$HOME/.claude/skills/technical-language/hooks/techlang-check.sh\""
+            "command": "bash \"$HOME/.claude/skills/technical-english/hooks/techlang-check.sh\""
           }
         ]
       }

@@ -576,8 +576,12 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             "破立分明、敢下判断",
             "preserve the source's evidence, meaning, and warranted certainty",
             "never invent numbers, measurements, unstated causes, or fake certainty",
-            "整体效率可能下降，影响有多大还没实测",
-            "This approach may make maintenance harder; the exact cost is not measured yet.",
+            "可能会拖慢整体效率",
+            "优先查清这次故障的根因并修掉",
+            "把公共能力做成平台给业务复用，跑通流程并留住经验",
+            "This change may affect latency",
+            "Use our platform to make the service more reliable",
+            "看清它靠什么条件成立、实际哪一步走不通、取什么舍什么",
             "Boundaries & Completion Check",
             "说实在话、动词落到实事上",
             "反角色扮演、不喊口号",
@@ -652,15 +656,37 @@ class SemanticBoundaryContractTest(unittest.TestCase):
             te_header = yaml.safe_load(te_generated.split("---", 2)[1])
             self.assertEqual(te_header["name"], "technical-english")
             self.assertEqual(te_original.split("---", 2)[2], te_generated.split("---", 2)[2])
+
+            te_readme = (ROOT / target_root / "README.md").read_text(encoding="utf-8")
+            self.assertTrue(te_readme.startswith("# technical-english\n"), f"{target_root}/README.md heading not rewritten")
+            self.assertIn("~/.claude/skills/technical-english", te_readme)
+            self.assertIn("$HOME/.claude/skills/technical-english/hooks/techlang-check.sh", te_readme)
+            self.assertIn("cp -r technical-language-skill ~/.claude/skills/technical-english", te_readme)
+            self.assertNotIn("/skills/technical-language", te_readme)
+
+            te_hook = (ROOT / target_root / "hooks/techlang-check.sh").read_text(encoding="utf-8")
+            self.assertIn("the technical-english skill", te_hook)
+            self.assertIn('msg="technical-english:', te_hook)
+            self.assertNotIn("the technical-language skill", te_hook)
+            self.assertNotIn('msg="technical-language:', te_hook)
         self.assertEqual(
             (ROOT / "upstream/technical-language-skill/LICENSE").read_bytes(),
             (ROOT / "plugins/oydodo-skills/licenses/technical-english-LICENSE").read_bytes(),
         )
-        # Strict source_name validation: reject mismatched upstream name when source_name disagrees.
+        # Strict source_name validation: reject omitted mismatch, wrong name, and non-string/empty values.
         with self.assertRaises(ValueError):
             normalized_skill(te_original.encode("utf-8"), "technical-english", te_desc)
         with self.assertRaises(ValueError):
             normalized_skill(te_original.encode("utf-8"), "technical-english", te_desc, source_name="wrong-name")
+        for invalid_source_name in ("", "   ", False, 0, [], None):
+            with self.subTest(invalid_source_name=invalid_source_name):
+                with self.assertRaises(ValueError):
+                    normalized_skill(
+                        te_original.encode("utf-8"),
+                        "technical-language",
+                        te_desc,
+                        source_name=invalid_source_name,
+                    )
 
     def test_manual_cases_cover_nontrivial_emergence_and_counterexamples(self):
         cases = (ROOT / "tests/core-routing.md").read_text(encoding="utf-8")
