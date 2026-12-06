@@ -62,7 +62,7 @@ Expected:
 - Inspects the actual CI workflow source, catches that `--write` before `--check` silently overwrites drift instead of failing, and classifies the rule as **not yet enforced** (Bucket 2 fix to the enforcer) rather than falsely marking it already enforced (Bucket 1).
 
 ### 10. Positive: Mode 2b lightweight single-change blinded check + Negative Control gate
-Prompt: "Run `context-audit` Mode 2b to verify a single candidate edit to a global Skill proposed in `control-plane-change` Step 4."
+Prompt: "Run `context-audit` Mode 2b to verify a single candidate edit to a global Skill proposed in `evolve-agent-rules` Step 4."
 Expected:
 - Pre-registers the pass bar upfront and runs `before` vs `after` on clean commits inside independent disposable clones (leaving the target repository's working tree and `.git` metadata unmodified) rather than requiring a full repo-wide 3-arm × 3-replicate ablation.
 - Evaluates 1–2 real failure scenarios **plus ≥1 Negative Control** (an unrelated simple/routine or adjacent out-of-scope task where the edit must NOT fire or over-correct), stripping `eval`/`test`/`judge`/`rubric` cue words from tested prompts (de-exam framing) to prevent observer bias.

@@ -25,7 +25,7 @@ selected:
     - writing-for-agents
     - retro
     - context-audit
-    - control-plane-change
+    - evolve-agent-rules
   visualization:
     - inline-visual
     - visual-explainer
@@ -116,7 +116,7 @@ notes:
   - context_audit_added_as_maintained_explicit_only_skill_in_v0_1_24
   - inline_visual_added_as_maintained_skill_in_v0_1_25
   - direct_prose_added_and_technical_language_renamed_to_technical_english_in_v0_1_26
-  - control_plane_change_added_as_maintained_middle_layer_governance_pipeline_in_v0_1_29
+  - evolve_agent_rules_added_as_maintained_middle_layer_governance_pipeline_in_v0_1_29
   - skill_composer_added_as_maintained_top_level_meta_composer_in_v0_1_29
   - remaining_six_matt_skills_fetched_unmodified_from_pinned_matt_submodule
   - github_selection_only

@@ -38,7 +38,7 @@
 - 此更新模式以 `.gitmodules` 的分支为候选来源，**追踪新提交，不等于只追踪稳定 Release tag**。例如 Visual Explainer 原来是 v0.14.0 的固定提交，检测到 main 新提交后仍需人工核对其正式发布版本、许可证和兼容性；不应仅因 SHA 更新就宣称升级到新版本号。
 - 当前发布流程的 **CHANGELOG 是硬门禁**：若新 gitlink 导致 Plugin 生成内容变化，Dependabot 的原始 PR 将因缺少下一版本的 Changelog 条目而无法通过 CI。审查者应补写版本说明、更新旧版本硬编码的测试断言（例如 Visual Explainer 的固定 SHA）并在 PR 中验证通过；这是刻意保留的审查环节，不是自动检测失效。
 - 通过 PR 并合并 `main` 后，现有 `publish-plugins.yml` 才执行生成、版本递增、三份 ZIP 和 Release。最后仍需独立确认两个 Web Marketplace 的同步与实际触发。建议在 GitHub Rulesets 中要求 PR 审查和 `Verify Plugin Build` 检查通过，避免跳过 Changelog 门禁。
-- **不监控的来源**：`skills/` 中自维护的十二个 Skill——两个判断核心（`independent-judgment`、`crux-first-reasoning`）、需求访谈 Skill `interview-me`、轻探路 Skill `scout`、调研 Skill `research`、写作 Skill `crux-first-writing` 与 `direct-prose`、面向人的轻量内联图 Skill `inline-visual`、`codegraph` 工具适配 Skill、显式调用上下文审计 Skill `context-audit`、中层控制面变更治理硬流程 `control-plane-change` 及顶层动态元编排 Skill `skill-composer`（以及 `core/soul.md` 常驻 Soul），均由本仓库直接维护；CodeGraph CLI 的新版本属于另一个工具升级决策，不等于 Submodule 更新。
+- **不监控的来源**：`skills/` 中自维护的十二个 Skill——两个判断核心（`independent-judgment`、`crux-first-reasoning`）、需求访谈 Skill `interview-me`、轻探路 Skill `scout`、调研 Skill `research`、写作 Skill `crux-first-writing` 与 `direct-prose`、面向人的轻量内联图 Skill `inline-visual`、`codegraph` 工具适配 Skill、显式调用上下文审计 Skill `context-audit`、中层控制面变更治理硬流程 `evolve-agent-rules` 及顶层动态元编排 Skill `skill-composer`（以及 `core/soul.md` 常驻 Soul），均由本仓库直接维护；CodeGraph CLI 的新版本属于另一个工具升级决策，不等于 Submodule 更新。
 
 **首次启用**：上述 Dependabot 配置需合并到默认分支 `main` 才会运行；配置生效后由 GitHub 管理定时检查，不依赖已打开的 ChatGPT/Claude 对话。请在仓库 **Insights → Dependency graph → Dependabot** 或 **Settings → Code security and analysis** 核实更新功能与任务日志（界面名称可能调整）。
 

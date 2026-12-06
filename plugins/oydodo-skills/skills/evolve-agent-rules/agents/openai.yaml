@@ -1,3 +1,3 @@
 interface:
-  display_name: Control-Plane Change
+  display_name: Evolve Agent Rules
   short_description: Govern agent control-plane edits with triage, red-teaming, verification, and human approval.

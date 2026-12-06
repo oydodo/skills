@@ -1,9 +1,9 @@
 ---
-name: control-plane-change
+name: evolve-agent-rules
 description: "Govern behavioral changes to agent control-plane files (AGENTS.md, SKILL.md, core/soul.md, or scheduled/background agent prompts) via a 5-step hard pipeline: zero-error triage, isolated drafting with writing-for-agents, cross-provider red-team review, risk-tiered behavioral verification, and a 30-second Human Decision Card. Skip pure typo or broken-link fixes, ordinary product/code edits, and standalone wording-only polish where writing-for-agents alone suffices."
 ---
 
-# Control-Plane Change
+# Evolve Agent Rules
 
 **Goal:** Keep agent control-plane instructions minimal, code-lowered where enforceable, empirically verified for blast radius, and strictly gated on explicit human approval.
 

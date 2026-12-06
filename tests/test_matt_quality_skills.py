@@ -130,7 +130,7 @@ class MattQualitySkillsTest(unittest.TestCase):
         self.assertIn("## [0.1.12] - 2026-10-30", changelog)
         self.assertIn("## [0.1.29] - 2026-12-06", changelog)
         core = (ROOT / "core/soul.md").read_text(encoding="utf-8")
-        for name in (*NEW_SKILLS, "context-audit", "control-plane-change", "skill-composer", "inline-visual", "direct-prose", "direct-chinese"):
+        for name in (*NEW_SKILLS, "context-audit", "evolve-agent-rules", "skill-composer", "inline-visual", "direct-prose", "direct-chinese"):
             self.assertNotIn(name, core)
 
 

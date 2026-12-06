@@ -851,8 +851,8 @@ class SemanticBoundaryContractTest(unittest.TestCase):
 
     def test_control_plane_and_composer_structural_caps(self):
         # Mechanical line caps: prevent silent bloat in middle pipeline and top-level meta-composer.
-        cpc_lines = (ROOT / "skills/control-plane-change/SKILL.md").read_text(encoding="utf-8").splitlines()
-        self.assertLess(len(cpc_lines), 60, f"control-plane-change/SKILL.md exceeded 59 lines: {len(cpc_lines)}")
+        cpc_lines = (ROOT / "skills/evolve-agent-rules/SKILL.md").read_text(encoding="utf-8").splitlines()
+        self.assertLess(len(cpc_lines), 60, f"evolve-agent-rules/SKILL.md exceeded 59 lines: {len(cpc_lines)}")
         sc_text = (ROOT / "skills/skill-composer/SKILL.md").read_text(encoding="utf-8")
         sc_lines = sc_text.splitlines()
         self.assertLess(len(sc_lines), 70, f"skill-composer/SKILL.md exceeded 69 lines: {len(sc_lines)}")

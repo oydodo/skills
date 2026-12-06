@@ -1,6 +1,6 @@
 ---
 name: writing-for-agents
-description: "Apply instruction-writing craft when drafting, polishing, or auditing agent-consumed docs (SKILL.md, AGENTS.md, CLAUDE.md, and agent-facing references): sharpen context pointers, progressive disclosure, completion criteria, and prune duplicate or no-op rules. Use standalone for wording/structure polish or when delegated by control-plane-change Step 2; use control-plane-change for end-to-end behavioral changes to agent control-plane files. Do not invoke for ordinary end-user technical writing, PR descriptions, or general prose edits."
+description: "Apply instruction-writing craft when drafting, polishing, or auditing agent-consumed docs (SKILL.md, AGENTS.md, CLAUDE.md, and agent-facing references): sharpen context pointers, progressive disclosure, completion criteria, and prune duplicate or no-op rules. Use standalone for wording/structure polish or when delegated by evolve-agent-rules Step 2; use evolve-agent-rules for end-to-end behavioral changes to agent control-plane files. Do not invoke for ordinary end-user technical writing, PR descriptions, or general prose edits."
 ---
 
 Reference for writing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.

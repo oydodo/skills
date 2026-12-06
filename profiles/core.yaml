@@ -62,7 +62,7 @@ quality_skills:
   - name: writing-for-agents
     role: agent_instructions_craft_and_audit
     path: upstream/mattpocock-skills/skills/productivity/writing-for-agents
-    trigger: standalone_agent_doc_polish_or_control_plane_change_step2
+    trigger: standalone_agent_doc_polish_or_evolve_agent_rules_step2
   - name: retro
     role: manual_session_retro
     path: upstream/mattpocock-skills/skills/engineering/retro
@@ -71,9 +71,9 @@ quality_skills:
     role: explicit_repo_prose_audit_and_blinded_ablation
     path: skills/context-audit
     trigger: explicit_or_scheduled_repo_context_audit_only
-  - name: control-plane-change
+  - name: evolve-agent-rules
     role: control_plane_change_governance_pipeline
-    path: skills/control-plane-change
+    path: skills/evolve-agent-rules
     trigger: behavioral_edit_to_agent_control_plane_files
 visualization_skills:
   - name: inline-visual
