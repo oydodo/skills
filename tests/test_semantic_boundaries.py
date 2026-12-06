@@ -848,6 +848,23 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         cfw_text = (ROOT / "skills/crux-first-writing/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("`crux-first-reasoning` and `independent-judgment` decide what is true and what is central. This Skill writes from their settled result.", cfw_text)
 
+    def test_control_plane_and_composer_structural_caps(self):
+        # Mechanical line caps: prevent silent bloat in middle pipeline and top-level meta-composer.
+        cpc_lines = (ROOT / "skills/control-plane-change/SKILL.md").read_text(encoding="utf-8").splitlines()
+        self.assertLess(len(cpc_lines), 60, f"control-plane-change/SKILL.md exceeded 59 lines: {len(cpc_lines)}")
+        sc_text = (ROOT / "skills/skill-composer/SKILL.md").read_text(encoding="utf-8")
+        sc_lines = sc_text.splitlines()
+        self.assertLess(len(sc_lines), 70, f"skill-composer/SKILL.md exceeded 69 lines: {len(sc_lines)}")
+
+        # Structural catalog parity: every curated skill in registry/skills.yaml appears in skill-composer's suite map.
+        reg = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
+        for entry in reg["skills"]:
+            self.assertIn(
+                f"`{entry['name']}`",
+                sc_text,
+                f"skill-composer/SKILL.md suite map missing curated skill `{entry['name']}`",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

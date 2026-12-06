@@ -11,19 +11,19 @@ description: "Govern behavioral changes to agent control-plane files (AGENTS.md,
 
 1. **Zero-error gate & hardening triage.** Require first-hand recurring failure evidence before adding behavioral rules—no speculative dogma (new repos get only objective entrypoints, build/test commands, and hard redlines). Prefer fixing structure, code, script, linter, schema, or test first; delete replaced prose in the same diff once enforced.
    - *Done when:* recurring failure cited (or new-repo minimal scope confirmed) and code-lowering options checked.
-2. **Isolated proposal + `writing-for-agents` craft.** Never bundle control-plane edits mid-feature. Draft in an isolated `worktree` or dedicated proposal branch, and delegate prose craft to `writing-for-agents` (never inline its rules here). Every hard constraint must specify both its **trigger scope** and **exit condition**.
-   - *Done when:* isolated diff exists and passes `writing-for-agents` craft review.
+2. **Isolated proposal + `writing-for-agents` craft.** Never bundle control-plane edits mid-feature. Draft in an isolated `worktree`, dedicated proposal branch, or proposal-only draft when Git/write access is unavailable, and delegate prose craft to `writing-for-agents` (never inline its rules here). Every hard constraint must specify both its **trigger scope** and **exit condition**.
+   - *Done when:* isolated diff or proposal-only draft exists and passes `writing-for-agents` craft review.
 3. **Heterogeneous red-team review.** Dispatch a fresh cross-provider/model `delegate_task` with zero shared history (if unavailable on host, record the gap explicitly on the Decision Card) to check:
    1. **Code-lowering opportunity:** can any proposed prose become a deterministic check?
    2. **Counterfactual probe:** ≥1 concrete scenario where robotic compliance does something dumb.
    3. **Conflict & bloat:** overlap or contradiction against `core/soul.md` and existing Skills (edit or prune before adding).
    4. **Hygiene:** `writing-for-agents` trigger precision and completion criteria.
    - *Done when:* red-team findings are resolved or explicitly surfaced as open tradeoffs.
-4. **Risk-tiered behavioral verification.** Match verification weight to blast radius (state host limitations verbatim rather than claiming unexecuted runs):
+4. **Risk-tiered behavioral verification.** Match verification weight to blast radius (when required isolation, cross-provider judging, or real traces are unavailable, record the tier verbatim as **`unverified`** instead of stalling or faking a pass/reject):
    - **Scheduled / unattended prompt** → cold-start live dry run capturing raw output + deterministic post-check where feasible.
-   - **High-leverage global Skill / `core/soul.md` / coordinator skill** → run `context-audit` **Mode 2b** lightweight single-change blinded check (1–2 real failure scenarios + ≥1 Negative Control, de-exam wording, cross-provider blind judge, real transcript path audit).
+   - **High-leverage global Skill / `core/soul.md` / coordinator skill** → request explicit user invocation of `context-audit` **Mode 2b** (or run it when explicitly authorized in the current request; never silently auto-fire an explicit-only skill) for a lightweight single-change blinded check (pre-registered pass bar, 1–2 real failure scenarios + ≥1 Negative Control, de-exam wording, cross-provider blind judge, real transcript path audit).
    - **Single-repo `AGENTS.md` behavioral edit** → `writing-for-agents` craft + Step 3 heterogeneous counterfactual red-team.
-   - *Done when:* tier-matched evidence shows a clean pass with zero Negative Control regression, or the candidate is rejected/reverted.
+   - *Done when:* tier-matched valid evidence shows a clean pass with zero Negative Control regression, the candidate is rejected/reverted on valid evidence, or missing host capabilities / pending explicit `context-audit` invocation are recorded verbatim as **`unverified`** on the Decision Card.
 5. **30-second Human Decision Card (hard redline).** AI **NEVER** self-merges, self-publishes, or self-unlocks control-plane changes. Present one compact card with:
    - **First-hand trigger incident** (concrete recurring failure addressed),
    - **Net diff** (including explicit deletions/pruning),
@@ -35,6 +35,6 @@ description: "Govern behavioral changes to agent control-plane files (AGENTS.md,
 
 - **Delegate, never inline:** Use `writing-for-agents` for instruction craft and `context-audit` for Mode 2b blinded verification; never copy either body into this skill.
 - **Skip:** Pure typo/broken-link fixes, ordinary code/product edits, and standalone wording-only doc polish (`writing-for-agents` directly).
-- **Complete only when:** All 5 steps ran in order, the diff stayed isolated from feature work, tier-appropriate verification passed (or host limits were stated verbatim), and the Human Decision Card awaits explicit human merge/unlock.
+- **Complete only when:** All 5 steps ran in order, the proposal stayed isolated from feature work, tier-appropriate verification passed or any missing host/explicit-invocation coverage was recorded verbatim as `unverified`, and the Human Decision Card awaits explicit human merge/unlock.
 
 For evaluation cases, see `references/evaluation.md`.

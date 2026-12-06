@@ -50,6 +50,6 @@ description: "Dynamically compose 2+ capability layers or stages across the 23-s
 - **Never inline atomic skill instructions:** Invoke skills by name; keep every skill's rules in its own `SKILL.md`.
 - **Never materialize into a heavy orchestration engine:** No custom state machine, ticket tracker, or mandatory ceremony; respect `core/soul.md` emergence discipline.
 - **Clean boundary with `scout` & simple tasks:** Pure multi-turn fog clearing with an unsettled destination belongs to `scout`; single-skill, standalone `control-plane-change`, or routine tasks bypass `skill-composer` entirely.
-- **Complete when:** Only genuinely needed stages ran sequentially with verified handoff artifacts, any control-plane edit routed through `control-plane-change` with human gating, manual-only skills (`retro`, `context-audit`) were never silently auto-fired, and composition exited once down to one atomic skill.
+- **Complete when:** Only genuinely needed stages ran sequentially with verified handoff artifacts, any behavioral control-plane change (excluding pure typo/broken-link fixes) routed through `control-plane-change` with human gating, manual-only skills (`retro`, `context-audit`) were never silently auto-fired, and composition exited once down to one atomic skill.
 
 For evaluation cases, see `references/evaluation.md`.

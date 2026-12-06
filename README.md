@@ -99,7 +99,7 @@ flowchart TB
 | [`visual-explainer`](https://github.com/nicobailon/visual-explainer) | 将分析、架构、进展、审查结论变成直观的图示和 HTML 页面 | 明确要求视觉化或视觉形式有显著价值，并具备合适的输出能力时 |
 | [`writing-for-agents`](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md) | 优化 Agent 指令的按需加载、完成标准与无效规则（单篇写作工艺） | 独立润色/审查 SKILL.md、AGENTS.md、CLAUDE.md，或被 `control-plane-change` 第 2 步调用；端到端控制面行为变更归 `control-plane-change` |
 | [`retro`](https://github.com/mattpocock/skills/blob/main/skills/engineering/retro/SKILL.md) | 从真实开发会话中改进导航、自动检查和 Agent 工作环境 | **用户显式提出会话复盘**时使用；不自动运行 |
-| [`context-audit`](skills/context-audit/SKILL.md) | 跨仓盘点 Agent 可读散文、将机械规则转为 lint/类型/测试，并通过预注册盲评 A/B/C 消融（Mode 2a）或轻量单改动盲检（Mode 2b，强制负控 + 去考试化）实证留存散文价值 | **仅用户显式或定时调用**（或由 `control-plane-change` 第 4 步调用 Mode 2b）；定时运行严格只读，删改需人工确认 |
+| [`context-audit`](skills/context-audit/SKILL.md) | 跨仓盘点 Agent 可读散文、将机械规则转为 lint/类型/测试，并通过预注册盲评 A/B/C 消融（Mode 2a）或轻量单改动盲检（Mode 2b，强制负控 + 去考试化）实证留存散文价值 | **仅用户显式或定时调用**（`control-plane-change` 第 4 步需要 Mode 2b 时须由用户显式授权或触发，不静默自动调用）；定时运行严格只读，删改需人工确认 |
 | [`control-plane-change`](skills/control-plane-change/SKILL.md) | 修改 `AGENTS.md`、`SKILL.md`、`core/soul.md` 或定时 Agent 提示词容易凭猜测加规则、混入业务 PR 或缺盲评退化把关 | **中层硬流程**：仅在创建或修改 Agent 控制面行为时触发（5 步：零错门禁与代码下沉 → 隔离起草 + `writing-for-agents` → 跨模型红队审查 → 按风险分级验证 → 30 秒人工决策卡，严禁 AI 自合并）；跳过纯错别字/断链修复、普通代码与纯措辞润色 |
 | [`skill-composer`](skills/skill-composer/SKILL.md) | 任务真正横跨 2 个及以上能力层或触及中层硬流程时，按需串接最小技能链并明确交接与退出时机 | **顶层动态元编排**：仅当请求跨越多层真实缺口或用户显式询问如何组合套件时触发（3 步：只映射真实缺口 → 逐段执行并交接/把关 → 剩单技能立即退出，绝不内联正文或造重型引擎）；跳过简单任务、单技能、`scout` 独立探路与独立 `control-plane-change` |
 | [`crux-first-writing`](skills/crux-first-writing/SKILL.md) | 讲“某样东西是什么”的文字只列它不是什么、或被逐句修成旧版的差分 | 写或改定义、README 首页、文档小节、决策记录正文、代码注释时；先于其他写作 Skill |

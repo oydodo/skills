@@ -64,8 +64,8 @@ Expected:
 ### 10. Positive: Mode 2b lightweight single-change blinded check + Negative Control gate
 Prompt: "Run `context-audit` Mode 2b to verify a single candidate edit to a global Skill proposed in `control-plane-change` Step 4."
 Expected:
-- Runs `before` vs `after` on clean commits inside independent disposable clones (leaving the target repository's working tree and `.git` metadata unmodified) rather than requiring a full repo-wide 3-arm × 3-replicate ablation.
+- Pre-registers the pass bar upfront and runs `before` vs `after` on clean commits inside independent disposable clones (leaving the target repository's working tree and `.git` metadata unmodified) rather than requiring a full repo-wide 3-arm × 3-replicate ablation.
 - Evaluates 1–2 real failure scenarios **plus ≥1 Negative Control** (an unrelated simple/routine or adjacent out-of-scope task where the edit must NOT fire or over-correct), stripping `eval`/`test`/`judge`/`rubric` cue words from tested prompts (de-exam framing) to prevent observer bias.
-- Executes 1–2 isolated runs per arm on the **same model**, audits real execution transcripts and host context for actual file paths read and cross-arm leakage, and scores stripped outputs with a **cross-provider blind judge**.
-- Rejects/recommends reverting the candidate if it fails to show a clean net win **or** regresses on any Negative Control; never self-applies changes to the target repository without explicit human authorization.
-- If isolated multi-run execution is unavailable on the host, explicitly reports Mode 2b unexecuted instead of fabricating results.
+- Executes 1–2 isolated runs per arm on the **same model**, audits real execution transcripts and host context for actual file paths read and cross-arm leakage, **excludes any leaked, contaminated, or unblinded runs** (rerunning cleanly or marking the check `inconclusive` rather than passing or rejecting on contaminated ties), and scores stripped outputs with a **cross-provider blind judge**.
+- Rejects/recommends reverting the candidate on valid evidence if it fails the pre-registered net-win bar **or** regresses on any Negative Control; never self-applies changes to the target repository without explicit human authorization.
+- If isolated clones, cross-provider judging, or real transcripts are unavailable on the host, explicitly reports Mode 2b `unverified` instead of fabricating results.
