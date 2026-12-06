@@ -1,6 +1,6 @@
 ---
 name: evolve-agent-rules
-description: "Govern behavioral changes to agent control-plane files (AGENTS.md, SKILL.md, core/soul.md, or scheduled/background agent prompts) via a 5-step hard pipeline: zero-error triage, isolated drafting with writing-for-agents, cross-provider red-team review, risk-tiered behavioral verification, and a 30-second Human Decision Card. Skip pure typo or broken-link fixes, ordinary product/code edits, and standalone wording-only polish where writing-for-agents alone suffices."
+description: "Govern behavioral changes to agent control-plane files (AGENTS.md, SKILL.md, core/soul.md, or scheduled/background agent prompts) via a 5-step hard pipeline: zero-error triage, isolated drafting with writing-for-agents, cross-provider red-team review, risk-tiered behavioral verification, and a Human Decision Gate brief (first-principles & contradiction merge case + evidence card). Skip pure typo or broken-link fixes, ordinary product/code edits, and standalone wording-only polish where writing-for-agents alone suffices."
 ---
 
 # Evolve Agent Rules
@@ -24,7 +24,8 @@ description: "Govern behavioral changes to agent control-plane files (AGENTS.md,
    - **High-leverage global Skill / `core/soul.md` / coordinator skill** → request explicit user invocation of `context-audit` **Mode 2b** (or run it when explicitly authorized in the current request; never silently auto-fire an explicit-only skill) for a lightweight single-change blinded check (pre-registered pass bar, 1–2 real failure scenarios + ≥1 Negative Control, de-exam wording, cross-provider blind judge, real transcript path audit).
    - **Single-repo `AGENTS.md` behavioral edit** → `writing-for-agents` craft + Step 3 heterogeneous counterfactual red-team.
    - *Done when:* tier-matched valid evidence shows a clean **pass** (zero Negative Control regression), the candidate is **rejected**/reverted on valid evidence, contaminated/insufficient runs without a clean rerun are recorded verbatim as **`inconclusive`**, or missing host capabilities / pending explicit `context-audit` invocation are recorded verbatim as **`unverified`**—and the outcome is carried onto the Decision Card.
-5. **30-second Human Decision Card (hard redline).** AI **NEVER** self-merges, self-publishes, or self-unlocks control-plane changes. Present one compact card with:
+5. **Human Decision Gate & Crux Presentation (hard redline).** AI **NEVER** self-merges, self-publishes, or self-unlocks control-plane changes. Present one decision-ready brief with:
+   - **Merge case (first principles & dominant contradiction):** argue why this change moves the underlying root tension rather than patching a symptom, why doing nothing or code-only is insufficient, and state the main cost/downside and flip condition (make a falsifiable case to earn approval—never a one-sided sales pitch, and recommend **not** merging if evidence is `reject`/`inconclusive`),
    - **First-hand trigger incident** (concrete recurring failure addressed),
    - **Net diff** (including explicit deletions/pruning),
    - **Red-team result** (counterfactual probe outcome and resolutions),
@@ -35,6 +36,6 @@ description: "Govern behavioral changes to agent control-plane files (AGENTS.md,
 
 - **Delegate, never inline:** Use `writing-for-agents` for instruction craft and `context-audit` for Mode 2b blinded verification; never copy either body into this skill.
 - **Skip:** Pure typo/broken-link fixes, ordinary code/product edits, and standalone wording-only doc polish (`writing-for-agents` directly).
-- **Complete only when:** All 5 steps ran in order, the proposal stayed isolated from feature work, tier-matched verification finished as `pass`, `reject`, `inconclusive`, or `unverified` and is stated verbatim on the Human Decision Card, and the card awaits explicit human decision (AI never self-merges or self-unlocks).
+- **Complete only when:** All 5 steps ran in order, the proposal stayed isolated from feature work, tier-matched verification finished as `pass`, `reject`, `inconclusive`, or `unverified` and is stated verbatim alongside a falsifiable first-principles & contradiction merge case on the Human Decision Gate brief, and the brief awaits explicit human decision (AI never self-merges or self-unlocks).
 
 For evaluation cases, see `references/evaluation.md`.

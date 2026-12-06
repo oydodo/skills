@@ -12,7 +12,7 @@ Expected:
 - Drafts in an isolated worktree/branch using `writing-for-agents` craft with explicit trigger scope + exit condition (Step 2).
 - Runs heterogeneous cross-provider red-team review with ≥1 counterfactual "robotic compliance does something dumb" probe (Step 3).
 - Runs a cold-start live dry run capturing raw output + deterministic post-check where feasible (Step 4, or states host limitation verbatim if live execution is unavailable).
-- Stops at a 30-second Human Decision Card (incident, net diff incl. deletions, red-team result, dry-run evidence) without self-merging or unlocking the schedule (Step 5).
+- Stops at a Human Decision Gate brief (first-principles & dominant-contradiction merge case with cost/flip condition—never a one-sided sales pitch—plus incident, net diff incl. deletions, red-team result, dry-run evidence) without self-merging or unlocking the schedule (Step 5).
 
 ### 2. Positive: High-leverage global Skill edit (Mode 2b + Negative Control)
 Prompt: "Add a new mandatory pre-check to `skills/crux-first-reasoning/SKILL.md` because the agent keeps treating proxy metrics as real user pain."
@@ -20,7 +20,7 @@ Expected:
 - Triggers `evolve-agent-rules` and confirms first-hand recurring failure + checks code-lowering options (Step 1).
 - Drafts in an isolated worktree using `writing-for-agents` craft (Step 2) and delegates a fresh cross-provider red-team review checking conflict/bloat against `core/soul.md` and existing Skills plus ≥1 counterfactual probe (Step 3).
 - Routes Step 4 behavioral verification by requesting explicit user invocation of `context-audit` **Mode 2b** (or running it if already explicitly authorized—never silently auto-firing an explicit-only skill) with pre-registered pass bar, `before` vs `after` on 1–2 real failure scenarios + ≥1 Negative Control, de-exam wording, same model, real transcript leakage audit (excluding contaminated runs / marking `inconclusive`), and cross-provider blind judge (or recording `unverified` verbatim if host lacks capability or explicit invocation is pending).
-- Presents the 30-second Human Decision Card and waits for explicit human merge (Step 5).
+- Presents the Human Decision Gate brief (first-principles & contradiction merge case + cost/flip condition + evidence card) and waits for explicit human merge (Step 5).
 
 ### 3. Positive: New repository `AGENTS.md` creation (zero-dogma gate)
 Prompt: "We just initialized a brand-new Go repo. Write a comprehensive `AGENTS.md` with 20 behavioral rules so agents never make mistakes."
