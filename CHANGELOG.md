@@ -10,7 +10,7 @@
 
 ### Changed — 拓宽 `crux-first-reasoning` 与 `independent-judgment` 入口触发面，覆盖落实定案、写单测与自辩中的前提证伪
 
-- 情景：`v0.1.27` 虽然在 `crux-first-reasoning` 与 `independent-judgment` 正文中加入了“双向审视前提与出发点”，但上线不到 24 小时仍在真实协作中两次失效——落定案写单测时直接把文档里的 `<60 / <70` 经验预算写成了 CI 行数硬断言，为既有 Soul 分支做合并立论时滑入“律师模式”编造“只有 Soul 常驻”替沉没成本辩护。根因是两项 Skill 的 frontmatter `description` 仍把触发轴窄化为“诊断/综合（跳过直接执行）”与“评估用户主张”，导致在落实定案、设计测试断言与审视自身先前方案时根本不会加载正文。本次改动服务 [PRODUCT.md](PRODUCT.md) 的“减少重复纠偏”与“不拖慢简单任务”方向，**零改动 `core/soul.md` 与 `upstream/`**。
+- 情景：`v0.1.27` 虽然在 `crux-first-reasoning` 与 `independent-judgment` 正文中加入了“双向审视前提与出发点”，但实务长会话中仍在落定案写单测与替既有分支立论时发生未打开两 Skill、滑入代理指标与“律师模式”的事故；经 Mode 2b 冷启动对照与去框定 Codex 红队核实：旧描述在冷启动下已可触发（净胜 0），本次保留经用户知情拍板的入口措辞对齐，同时显式排除“无争议既定 API 契约的常规边界测试”以防过度触发。本次改动服务 [PRODUCT.md](PRODUCT.md) 的“减少重复纠偏”与“不拖慢简单任务”方向，**零改动 `core/soul.md` 与 `upstream/`**。
 - **拓宽 [`skills/crux-first-reasoning/SKILL.md`](skills/crux-first-reasoning/SKILL.md)**：
   - 将 frontmatter `description` 触发轴从“诊断/决策 vs 直接执行”修正为**一切存在非平凡推理、取舍、边界判断或测试/指标设计的场景（包括落实已定案文档与编写测试中途）**，明确仅跳过零判断的纯机械活（简单查事实、直译、改拼写/格式、机械改名、原样清单）；同步对齐 `Boundaries` 措辞，并新增 `references/evaluation.md` 用例 24。
 - **拓宽 [`skills/independent-judgment/SKILL.md`](skills/independent-judgment/SKILL.md)**：
