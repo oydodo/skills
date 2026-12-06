@@ -3,6 +3,7 @@
 Actual Agent routing and runtime loading are tested manually via core-routing.md.
 """
 
+import re
 import unittest
 from pathlib import Path
 
@@ -856,14 +857,37 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         sc_lines = sc_text.splitlines()
         self.assertLess(len(sc_lines), 70, f"skill-composer/SKILL.md exceeded 69 lines: {len(sc_lines)}")
 
-        # Structural catalog parity: every curated skill in registry/skills.yaml appears in skill-composer's suite map.
+        # Structural catalog parity: parse the 3-Tier Suite Map rows directly, checking exact registry parity and no duplicates.
         reg = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
-        for entry in reg["skills"]:
-            self.assertIn(
-                f"`{entry['name']}`",
-                sc_text,
-                f"skill-composer/SKILL.md suite map missing curated skill `{entry['name']}`",
-            )
+        registry_names = [entry["name"] for entry in reg["skills"]]
+        map_match = re.search(r"^## 3-Tier Suite Map.*?\n(.*?)(?=^## |\Z)", sc_text, re.MULTILINE | re.DOTALL)
+        self.assertIsNotNone(map_match, "skill-composer/SKILL.md missing `## 3-Tier Suite Map` section")
+        mapped_names: list[str] = []
+        for line in map_match.group(1).splitlines():
+            tier_top = re.match(r"^- \*\*Tier [23]\b.*?\*\* `([a-z0-9-]+)`", line)
+            if tier_top:
+                mapped_names.append(tier_top.group(1))
+                continue
+            tier_one = re.match(r"^\s+- .+→ `([a-z0-9-]+)`", line)
+            if tier_one:
+                mapped_names.append(tier_one.group(1))
+                continue
+            # Catch malformed Tier 1 leaf bullets (excluding the Tier 1 header and category sub-bullets like `  - *Judgment & Framing:*`).
+            if re.match(r"^\s{4,}- ", line):
+                self.fail(f"Unrecognized Tier 1 suite map row in skill-composer/SKILL.md: {line!r}")
+
+        self.assertEqual(
+            len(mapped_names),
+            len(set(mapped_names)),
+            f"skill-composer/SKILL.md suite map has duplicate skill entries: {mapped_names}",
+        )
+        self.assertEqual(
+            set(mapped_names),
+            set(registry_names),
+            f"skill-composer/SKILL.md suite map drifted from registry/skills.yaml: "
+            f"missing={sorted(set(registry_names) - set(mapped_names))}, "
+            f"extra={sorted(set(mapped_names) - set(registry_names))}",
+        )
 
 
 if __name__ == "__main__":

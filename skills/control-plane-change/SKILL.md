@@ -23,18 +23,18 @@ description: "Govern behavioral changes to agent control-plane files (AGENTS.md,
    - **Scheduled / unattended prompt** → cold-start live dry run capturing raw output + deterministic post-check where feasible.
    - **High-leverage global Skill / `core/soul.md` / coordinator skill** → request explicit user invocation of `context-audit` **Mode 2b** (or run it when explicitly authorized in the current request; never silently auto-fire an explicit-only skill) for a lightweight single-change blinded check (pre-registered pass bar, 1–2 real failure scenarios + ≥1 Negative Control, de-exam wording, cross-provider blind judge, real transcript path audit).
    - **Single-repo `AGENTS.md` behavioral edit** → `writing-for-agents` craft + Step 3 heterogeneous counterfactual red-team.
-   - *Done when:* tier-matched valid evidence shows a clean pass with zero Negative Control regression, the candidate is rejected/reverted on valid evidence, or missing host capabilities / pending explicit `context-audit` invocation are recorded verbatim as **`unverified`** on the Decision Card.
+   - *Done when:* tier-matched valid evidence shows a clean **pass** (zero Negative Control regression), the candidate is **rejected**/reverted on valid evidence, contaminated/insufficient runs without a clean rerun are recorded verbatim as **`inconclusive`**, or missing host capabilities / pending explicit `context-audit` invocation are recorded verbatim as **`unverified`**—and the outcome is carried onto the Decision Card.
 5. **30-second Human Decision Card (hard redline).** AI **NEVER** self-merges, self-publishes, or self-unlocks control-plane changes. Present one compact card with:
    - **First-hand trigger incident** (concrete recurring failure addressed),
    - **Net diff** (including explicit deletions/pruning),
    - **Red-team result** (counterfactual probe outcome and resolutions),
-   - **Dry-run / blind evidence** (plus any unverified tier).
+   - **Dry-run / blind evidence** (`pass`, `reject`, `inconclusive`, or `unverified` tier).
    Stop and wait for explicit human merge and unlock.
 
 ## Boundaries & Completion Check
 
 - **Delegate, never inline:** Use `writing-for-agents` for instruction craft and `context-audit` for Mode 2b blinded verification; never copy either body into this skill.
 - **Skip:** Pure typo/broken-link fixes, ordinary code/product edits, and standalone wording-only doc polish (`writing-for-agents` directly).
-- **Complete only when:** All 5 steps ran in order, the proposal stayed isolated from feature work, tier-appropriate verification passed or any missing host/explicit-invocation coverage was recorded verbatim as `unverified`, and the Human Decision Card awaits explicit human merge/unlock.
+- **Complete only when:** All 5 steps ran in order, the proposal stayed isolated from feature work, tier-matched verification finished as `pass`, `reject`, `inconclusive`, or `unverified` and is stated verbatim on the Human Decision Card, and the card awaits explicit human decision (AI never self-merges or self-unlocks).
 
 For evaluation cases, see `references/evaluation.md`.
