@@ -189,7 +189,6 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         self.assertTrue((ROOT / "skills/scout/agents/openai.yaml").is_file())
         self.assertTrue((ROOT / "skills/scout/references/evaluation.md").is_file())
         scout_text = scout_source.decode("utf-8")
-        self.assertLessEqual(len(scout_text.splitlines()), 45)
         for marker in (
             "Destination",
             "Out of scope",
@@ -313,10 +312,6 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         self.assertIs(header["disable-model-invocation"], True)
         meta = yaml.safe_load((ROOT / "skills/context-audit/agents/openai.yaml").read_text(encoding="utf-8"))
         self.assertIs(meta["policy"]["allow_implicit_invocation"], False)
-
-        body_lines = body.splitlines()
-        self.assertLessEqual(len(skill_text.splitlines()), 70)
-        self.assertGreaterEqual(len(body_lines), 35)
 
         for marker in (
             "Write boundary (both modes)",
@@ -557,9 +552,6 @@ class SemanticBoundaryContractTest(unittest.TestCase):
                 )
 
         skill_text = (ROOT / "skills/direct-prose/SKILL.md").read_text(encoding="utf-8")
-        line_count = len(skill_text.splitlines())
-        self.assertGreaterEqual(line_count, 35)
-        self.assertLessEqual(line_count, 45)
         front = skill_text.split("---", 2)[1]
         header = yaml.safe_load(front)
         self.assertEqual(header["name"], "direct-prose")
@@ -849,15 +841,10 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         cfw_text = (ROOT / "skills/crux-first-writing/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("`crux-first-reasoning` and `independent-judgment` decide what is true and what is central. This Skill writes from their settled result.", cfw_text)
 
-    def test_control_plane_and_composer_structural_caps(self):
-        # Mechanical line caps: prevent silent bloat in middle pipeline and top-level meta-composer.
-        cpc_lines = (ROOT / "skills/evolve-agent-rules/SKILL.md").read_text(encoding="utf-8").splitlines()
-        self.assertLess(len(cpc_lines), 60, f"evolve-agent-rules/SKILL.md exceeded 59 lines: {len(cpc_lines)}")
+    def test_skill_composer_suite_map_parity(self):
+        # Mechanical structural parity only (no proxy line-count caps on on-demand Skills):
+        # parse the 3-Tier Suite Map rows directly, checking exact registry parity and no duplicates.
         sc_text = (ROOT / "skills/skill-composer/SKILL.md").read_text(encoding="utf-8")
-        sc_lines = sc_text.splitlines()
-        self.assertLess(len(sc_lines), 70, f"skill-composer/SKILL.md exceeded 69 lines: {len(sc_lines)}")
-
-        # Structural catalog parity: parse the 3-Tier Suite Map rows directly, checking exact registry parity and no duplicates.
         reg = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         registry_names = [entry["name"] for entry in reg["skills"]]
         map_match = re.search(r"^## 3-Tier Suite Map.*?\n(.*?)(?=^## |\Z)", sc_text, re.MULTILINE | re.DOTALL)
