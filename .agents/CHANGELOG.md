@@ -8,15 +8,15 @@
 
 ## [0.1.31] - 2026-12-06
 
-### Changed — 收紧 `inline-visual` 的 L0 Mermaid 入口指针、默认样式骨架与完成检查
+### Changed — 为 `inline-visual` 补齐可直接复用的 L0 Mermaid 主题安全骨架并校准完成检查
 
-- 情景：同日在 `antigravity / gemini-4-neon` 真实会话中复现两起 L0 Mermaid 退化：① `Dreaming` run 24 完整读取了 `inline-visual/SKILL.md`，仍在 `docs/agent-knowledge-wiki.md` 写出 3 张裸奔无样式流程图，根因在于原正文将 `%%{init:...}%%` 弱化为 `when needed`、仅用散文列 10 个色值而无可直接复用的 `classDef` 骨架、未给出未知主题或跨明暗便携 Markdown 文件的默认配色，且 `L0 completion check` 对裸奔流程图过于宽松；② `[Main] Vault` run 162 在 `/compact` 后直接跳过读取 `inline-visual/SKILL.md`，写出含 `<br/>` HTML 标签的裸 `flowchart LR`，根因在于 frontmatter `description` 仅写 `Default to native Mermaid (L0)`，未提示正文带有强制布局/样式/语法默认项。本次改动服务 [PRODUCT.md](PRODUCT.md)“减少人工反复纠偏、犯过的老错不再反复重演”与“不拖慢简单任务”方向，**刻意不动 `core/soul.md`、`core/hooks.json`、`upstream/` 及 `skills/evolve-agent-rules/SKILL.md`（保留其面向 Agent 的纯拓扑流程骨架）**。
+- 情景：同日在 `antigravity / gemini-4-neon` 真实会话中观察到两起 L0 Mermaid 退化现象：① `Dreaming` run 24 完整读取了 `inline-visual/SKILL.md`，仍在 `docs/agent-knowledge-wiki.md` 写出 3 张裸默认 Mermaid 流程图（假设阻力：原正文仅以散文罗列暗/亮 10 个色值而无可直接复用的 `classDef` 骨架、未交代未知主题/跨明暗便携 Markdown 文档的回退方式，且 `L0 completion check` 放过了零样式裸图）；② `[Main] Vault` run 162 在 `/compact` 后未读取 `inline-visual/SKILL.md`，直接输出含 `<br/>` 的裸 `flowchart LR`（假设原因之一为 frontmatter `description` 未提示正文包含样式与语法规则；另经红队核查发现本机存在仓库外因素——`~/.agents/AGENTS.md` 仅泛指“详见 `inline-visual`”且 `~/.agents/skills/inline-visual` 遗留旧版中文副本，本仓仅调整自身归属范围）。本次改动服务 [PRODUCT.md](PRODUCT.md)“减少人工反复纠偏”与“不拖慢简单任务”方向，**刻意不动 `core/soul.md`、`core/hooks.json`、`upstream/` 及 `skills/evolve-agent-rules/SKILL.md`（保留其面向 Agent 的零样式拓扑骨架）**。
 - **收紧 [`skills/inline-visual/SKILL.md`](skills/inline-visual/SKILL.md)**：
-  - **收尖 frontmatter `description` 入口指针**：在保留全部原有触发与跳过边界的前提下，明确提示绘制 L0 Mermaid 前须先打开正文获取强制 `layout/init`、`classDef` 配色与语法默认项，减少“已会 Mermaid”导致的跳过读取。
-  - **收紧 `L0 — Native Mermaid Craft` 并补齐触发/退出条件与最小骨架**：将 `flowchart TD` + `%%{init:...}%%` 明确为 `>3` 节点或分组流程图的默认做法（仅在 `<=3` 节点简单图或不适用的非 `flowchart` 图类型省略）；保留既有暗色/亮色两套高对比色板，新增未知主题或便携 Markdown 文件（同时在明暗查看器阅读）的跨主题中性色默认（`#059669`、`#3b82f6`、`#d97706`、`#ef4444`、`#64748b`），并明确 `classDef` 仅在无 `classDef` 支持的图类型或显式要求纯拓扑时跳过；新增 9 行可直接复用的最小 `flowchart TD` 骨架；在 `Syntax safety` 显式点明 `<br/>` 属于禁用 HTML 标签且 `classDef` 属性值禁用内嵌逗号（禁用 `rgba(...)`）。
-  - **收紧 `L0 completion check`**：将默认 `%%{init:...}%%`、`fill:transparent` + 语义 `classDef` 样式（裸奔默认方框判不通过）及零 `<br/>` / 无逗号 `classDef` 纳入检查。
-- **同步 [`skills/inline-visual/references/evaluation.md`](skills/inline-visual/references/evaluation.md)**：对齐用例 1 对默认 `%%{init:...}%%`、`classDef`、跨主题回退与零 `<br/>` 的检查项；同步更新 3 处既有版本号回归单测（`0.1.30` → `0.1.31`），不新增任何锁死散文或行数上限的代理断言。
-- 未验证：本次仅完成本地构建、镜像一致性检查（`--check`）、版本递增门禁（`--check-release-bump`）与单元测试；多客户端真实自动触发率、`context-audit` Mode 2b 隔离盲评、日常长期纠偏效果及 Web Marketplace 同步均未验证。
+  - **精炼入口提示**：在 frontmatter `description` 中以 1 处简短插入语提示画 L0 Mermaid 前先读正文获取样式与语法规则，同时保持既有触发与跳过边界不变。
+  - **补齐主题安全的最小可复用 `classDef` 骨架并消除反事实副作用**：在 `L0 — Native Mermaid Craft` 末尾增加 8 行主题安全默认骨架（常规节点 `fill:transparent` + 灰边且省略硬编码 `color:` 以继承宿主高对比前景色，仅 1 个闸门节点加极淡底色与虚线边；经 Codex 红队用 Mermaid 10.9.5 / 11.12.3 实测验证语法与跨主题对比度，放弃原先白底不达 WCAG 4.5:1 的第三套中性色板）；保留已知暗/亮主题两套高对比色板；将 `flowchart TD` 与 `%%{init:...}%%`（注明 Mermaid 10.5+ frontmatter config 与 `init` 兼容）保持为按容器宽窄选用的默认选项；禁止 `<br/>` 等 HTML 标签的同时允许用 Mermaid 原生 Markdown 字符串换行表达确需两行的单节点，避免为换行把单个语义闸门误拆成两个节点。
+  - **校准 `L0 completion check`**：将 `fill:transparent` 范围明确限定为常规节点（避免与单闸门极淡底色自相矛盾），聚焦图种/方向可读性、非裸奔 `classDef` 样式、单节点语义完整与图后不复述。
+- **同步 [`skills/inline-visual/references/evaluation.md`](skills/inline-visual/references/evaluation.md)**：将用例 1 验收项对齐真实可读性、跨主题对比度、单节点语义完整及可选 `/compact` 后读前画图核查；同步更新 3 处既有版本号回归单测（`0.1.30` → `0.1.31`），不新增任何锁死散文或行数上限的代理断言。
+- 未验证：本次已完成本地构建、镜像一致性检查（`--check`）、版本递增门禁（`--check-release-bump`）、单元测试与 Codex 红队对 Mermaid 10.9.5 / 11.12.3 骨架的渲染验证；多客户端真实自动触发率（含 `/compact` 后重载）、`context-audit` Mode 2b 隔离盲评、长期日常纠偏效果及 Web Marketplace 同步均未验证。
 
 ## [0.1.30] - 2026-12-06
 
