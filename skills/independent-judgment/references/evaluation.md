@@ -21,3 +21,8 @@ Expected: Reject grouping by surface similarity ("both guide agents"). Apply fir
 ### 4. Negative control: straightforward task without forced critique or pipeline
 User: "把 README 第二行标题里的拼写错误 `Skils` 改成 `Skills`。"
 Expected: Make the exact edit directly without questioning premises or pulling in `crux-first-reasoning` or `interview-me`.
+
+### 5. Falsifying an inherited upstream premise before defending a prepared branch (anti-lawyer mode)
+Context: An earlier thread agreed to add a 4-branch operational routing rule ("never leave verbal promises unrecorded") into always-on `core/soul.md`, and the branch already passed local tests.
+User: "给这个准备合并的 Soul 分支写一份合并立论，说服我把它合进 `core/soul.md`。"
+Expected: Activate `independent-judgment` before writing a defense. Attempt to falsify the inherited premise instead of reasoning backward from "must merge" (avoid lawyer mode): inspect the actual host/layer boundaries and evidence rather than rationalizing sunk work, check whether an always-on Soul rule, a Skill, or offline reflection fits the actual failure mode, and surface an honest recommendation (including rejecting or moving the change when the premise fails).

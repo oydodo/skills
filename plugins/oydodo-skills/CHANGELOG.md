@@ -6,6 +6,18 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.30] - 2026-12-06
+
+### Changed — 拓宽 `crux-first-reasoning` 与 `independent-judgment` 入口触发面，覆盖落实定案、写单测与自辩中的前提证伪
+
+- 情景：`v0.1.27` 虽然在 `crux-first-reasoning` 与 `independent-judgment` 正文中加入了“双向审视前提与出发点”，但实务长会话中仍在落定案写单测与替既有分支立论时发生未打开两 Skill、滑入代理指标与“律师模式”的事故；经 Mode 2b 冷启动对照与去框定 Codex 红队核实：旧描述在冷启动下已可触发（净胜 0），本次保留经用户知情拍板的入口措辞对齐，同时显式排除“无争议既定 API 契约的常规边界测试”以防过度触发。本次改动服务 [PRODUCT.md](PRODUCT.md) 的“减少重复纠偏”与“不拖慢简单任务”方向，**零改动 `core/soul.md` 与 `upstream/`**。
+- **拓宽 [`skills/crux-first-reasoning/SKILL.md`](skills/crux-first-reasoning/SKILL.md)**：
+  - 将 frontmatter `description` 触发轴从“诊断/决策 vs 直接执行”修正为**一切存在非平凡推理、取舍、边界判断或测试/指标设计的场景（包括落实已定案文档与编写测试中途）**，明确仅跳过零判断的纯机械活（简单查事实、直译、改拼写/格式、机械改名、原样清单）；同步对齐 `Boundaries` 措辞，并新增 `references/evaluation.md` 用例 24。
+- **拓宽 [`skills/independent-judgment/SKILL.md`](skills/independent-judgment/SKILL.md)**：
+  - 将 frontmatter `description` 从仅评估“用户主张与执行请求”扩展为同时覆盖**上游既定规格与自身先前方案/辩护的前提证伪（先证伪再推进，不滑入律师模式）**，仅跳过零判断纯机械任务；微调正文“双向审视前提与出发点”明确反律师模式，并新增 `references/evaluation.md` 用例 5。
+- **配套清理**：移除 `tests/test_semantic_boundaries.py` 中锁死旧跳过整句的子串断言，并将 3 份 `plugin.json` 描述中的历史文案 `Twenty-one` 修正为 `Twenty-three`。
+- 未验证：合并后多客户端真实日常自动触发率、Web Marketplace 同步及长期纠偏率变化仍待实测观测。
+
 ## [0.1.29] - 2026-12-06
 
 ### Added & Changed — 落地 RSI 控制面变更治理与三层积木组合：增强 `context-audit` Mode 2b + 负控、新增 `evolve-agent-rules` 与 `skill-composer`（21 → 23）
