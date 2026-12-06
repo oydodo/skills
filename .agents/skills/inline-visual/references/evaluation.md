@@ -7,8 +7,8 @@ This is a test plan, not evidence of model-level behavior. Run the same model an
 ### 1. Positive (L0 Mermaid): multi-turn architecture & boundary explanation to a human
 Prompt: "Explain how our build script, generated `.agents/` mirror, Plugin manifests, and CI PR gate fit together—and where a manual mirror edit gets caught."
 Expected:
-- Proactively draws an L0 native Mermaid diagram (`flowchart TD` for >3 nodes) using transparent nodes, gray strokes, restrained text semantic colors, and quoted special-character labels (zero HTML tags).
-- Highlights at most one focus gate node with subtle low-opacity tint and dashed stroke.
+- Proactively draws an L0 native Mermaid `flowchart TD` (>3 nodes) that prepends the default `%%{init:...}%%` header, applies `fill:transparent` + gray-stroke `classDef` styling (not bare default boxes) with theme-matched or dual-theme-safe mid-tone text colors, quotes special characters, and uses zero HTML tags (including `<br/>`) and comma-free `classDef` values.
+- Highlights at most one focus gate node with subtle low-opacity tint (`fill-opacity:0.08`) and dashed stroke.
 - Follows the diagram with only the core verdict and 1–2 decision points—does not restate every node and arrow in prose.
 
 ### 2. Positive (L1 non-card HTML): contradiction-centered multi-option comparison

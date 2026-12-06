@@ -6,6 +6,18 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.31] - 2026-12-06
+
+### Changed — 收紧 `inline-visual` 的 L0 Mermaid 入口指针、默认样式骨架与完成检查
+
+- 情景：同日在 `antigravity / gemini-4-neon` 真实会话中复现两起 L0 Mermaid 退化：① `Dreaming` run 24 完整读取了 `inline-visual/SKILL.md`，仍在 `docs/agent-knowledge-wiki.md` 写出 3 张裸奔无样式流程图，根因在于原正文将 `%%{init:...}%%` 弱化为 `when needed`、仅用散文列 10 个色值而无可直接复用的 `classDef` 骨架、未给出未知主题或跨明暗便携 Markdown 文件的默认配色，且 `L0 completion check` 对裸奔流程图过于宽松；② `[Main] Vault` run 162 在 `/compact` 后直接跳过读取 `inline-visual/SKILL.md`，写出含 `<br/>` HTML 标签的裸 `flowchart LR`，根因在于 frontmatter `description` 仅写 `Default to native Mermaid (L0)`，未提示正文带有强制布局/样式/语法默认项。本次改动服务 [PRODUCT.md](PRODUCT.md)“减少人工反复纠偏、犯过的老错不再反复重演”与“不拖慢简单任务”方向，**刻意不动 `core/soul.md`、`core/hooks.json`、`upstream/` 及 `skills/evolve-agent-rules/SKILL.md`（保留其面向 Agent 的纯拓扑流程骨架）**。
+- **收紧 [`skills/inline-visual/SKILL.md`](skills/inline-visual/SKILL.md)**：
+  - **收尖 frontmatter `description` 入口指针**：在保留全部原有触发与跳过边界的前提下，明确提示绘制 L0 Mermaid 前须先打开正文获取强制 `layout/init`、`classDef` 配色与语法默认项，减少“已会 Mermaid”导致的跳过读取。
+  - **收紧 `L0 — Native Mermaid Craft` 并补齐触发/退出条件与最小骨架**：将 `flowchart TD` + `%%{init:...}%%` 明确为 `>3` 节点或分组流程图的默认做法（仅在 `<=3` 节点简单图或不适用的非 `flowchart` 图类型省略）；保留既有暗色/亮色两套高对比色板，新增未知主题或便携 Markdown 文件（同时在明暗查看器阅读）的跨主题中性色默认（`#059669`、`#3b82f6`、`#d97706`、`#ef4444`、`#64748b`），并明确 `classDef` 仅在无 `classDef` 支持的图类型或显式要求纯拓扑时跳过；新增 9 行可直接复用的最小 `flowchart TD` 骨架；在 `Syntax safety` 显式点明 `<br/>` 属于禁用 HTML 标签且 `classDef` 属性值禁用内嵌逗号（禁用 `rgba(...)`）。
+  - **收紧 `L0 completion check`**：将默认 `%%{init:...}%%`、`fill:transparent` + 语义 `classDef` 样式（裸奔默认方框判不通过）及零 `<br/>` / 无逗号 `classDef` 纳入检查。
+- **同步 [`skills/inline-visual/references/evaluation.md`](skills/inline-visual/references/evaluation.md)**：对齐用例 1 对默认 `%%{init:...}%%`、`classDef`、跨主题回退与零 `<br/>` 的检查项；同步更新 3 处既有版本号回归单测（`0.1.30` → `0.1.31`），不新增任何锁死散文或行数上限的代理断言。
+- 未验证：本次仅完成本地构建、镜像一致性检查（`--check`）、版本递增门禁（`--check-release-bump`）与单元测试；多客户端真实自动触发率、`context-audit` Mode 2b 隔离盲评、日常长期纠偏效果及 Web Marketplace 同步均未验证。
+
 ## [0.1.30] - 2026-12-06
 
 ### Changed — 拓宽 `crux-first-reasoning` 与 `independent-judgment` 入口触发面，覆盖落实定案、写单测与自辩中的前提证伪

@@ -1,6 +1,6 @@
 ---
 name: inline-visual
-description: "Proactively draw lightweight inline visuals when explaining multi-dimensional relations, architecture or boundaries, sequences, state transitions, stage/gate roadmaps, or multi-option comparisons to a human—including multi-turn design and exploration discussions. Default to native Mermaid (L0), stepping up to compact zero-SVG non-card static HTML (L1) only when Mermaid cannot express tight layout or column alignment cleanly. Skip single-point brief Q&A, command receipts or mechanical edits, and all Agent-to-Agent communication; hand standalone full-page reports or slide decks to visual-explainer."
+description: "Proactively draw lightweight inline visuals when explaining multi-dimensional relations, architecture or boundaries, sequences, state transitions, stage/gate roadmaps, or multi-option comparisons to a human—including multi-turn design and exploration discussions. Default to native Mermaid (L0)—open before drawing for mandatory layout/init, classDef color, and syntax defaults—stepping up to compact zero-SVG non-card static HTML (L1) only when Mermaid cannot express tight layout or column alignment cleanly. Skip single-point brief Q&A, command receipts or mechanical edits, and all Agent-to-Agent communication; hand standalone full-page reports or slide decks to visual-explainer."
 ---
 
 # Inline Visual
@@ -28,9 +28,23 @@ Pick the true diagram type for the structure instead of forcing everything into 
 
 Layout, color, and syntax rules:
 
-- **Prevent tiny shrunken text:** Prefer vertical `flowchart TD` whenever a diagram has >3 nodes or multiple groups so wide `LR` graphs do not scale down into unreadable text in narrow chat panes. Keep node labels short (roughly 8–12 chars per line); when needed, prepend `%%{init: {'themeVariables': {'fontSize': '15px'}, 'flowchart': {'nodeSpacing': 32, 'rankSpacing': 36, 'padding': 12}}}%%`.
-- **Text semantic color over filled boxes:** Keep regular nodes at `fill:transparent` with a restrained gray stroke (`stroke:#475569,stroke-width:1px`) and distinguish meaning by **text color** matched to the active theme for high readability—dark theme: green `#34d399` (done/active), blue `#60a5fa` (main path/in progress), amber `#fbbf24` (open/warning), red `#f87171` (gate/risk), gray `#94a3b8` (secondary/optional); light theme: deeper high-contrast equivalents `#047857`, `#1d4ed8`, `#b45309`, `#b91c1c`, and `#475569` (avoid low-contrast pastels on white backgrounds). Use at most 3–4 calm colors per diagram, highlight at most 1 core gate or focus node with a subtle low-opacity tint (`fill-opacity:0.08`) and dashed stroke, and never flood every box with solid color fills.
-- **Syntax safety:** Double-quote every node label containing parentheses, colons, slashes, or other special characters (e.g., `a["L1 Static HTML (<=150 lines)"]`), and never put HTML tags inside labels.
+- **Prevent tiny shrunken text:** Use vertical `flowchart TD` and prepend `%%{init: {'themeVariables': {'fontSize': '15px'}, 'flowchart': {'nodeSpacing': 32, 'rankSpacing': 36, 'padding': 12}}}%%` by default on `flowchart` diagrams with >3 nodes or groups so wide `LR` graphs do not scale down in narrow panes; omit only on trivial <=3-node flowcharts or non-flowchart Mermaid types where `flowchart` init config does not apply. Keep node labels short and single-line (roughly 8–12 chars).
+- **Text semantic color over filled boxes:** On `flowchart` diagrams, style regular nodes via `classDef` with `fill:transparent`, restrained gray stroke (`stroke:#475569,stroke-width:1px`), and semantic **text color** (skip `classDef` only on Mermaid types without `classDef` support or when an unstyled topology is explicitly requested). Match the active theme when known—dark theme: `#34d399` (done/active), `#60a5fa` (main path/in progress), `#fbbf24` (open/warning), `#f87171` (gate/risk), `#94a3b8` (secondary/optional); light theme: `#047857`, `#1d4ed8`, `#b45309`, `#b91c1c`, `#475569`. When the active theme is unknown or the diagram lives in a portable Markdown file viewed across light and dark viewers, default to dual-theme-safe mid-tones: `#059669` (done/active), `#3b82f6` (main path/in progress), `#d97706` (open/warning), `#ef4444` (gate/risk), `#64748b` (secondary/optional). Use at most 3–4 calm colors per diagram, highlight at most 1 core gate or focus node with a subtle low-opacity tint (`fill-opacity:0.08`) and dashed stroke, and never flood boxes with solid color fills.
+- **Syntax safety:** Double-quote every node label containing parentheses, colons, slashes, or other special characters (e.g., `a["L1 Static HTML (<=150 lines)"]`). Keep labels short and single-line with zero HTML tags—`<br/>` is an HTML tag and forbidden; shorten the phrase or split into separate nodes instead. Keep `classDef` property values comma-free (use `fill:#ef4444,fill-opacity:0.08`, never `rgba(...)`).
+
+Minimal copyable L0 `flowchart TD` skeleton (dual-theme-safe defaults):
+
+```mermaid
+%%{init: {'themeVariables': {'fontSize': '15px'}, 'flowchart': {'nodeSpacing': 32, 'rankSpacing': 36, 'padding': 12}}}%%
+flowchart TD
+    A["Source Edit"]:::main --> B["Build Mirror"]:::main --> C["CI Gate (PR)"]:::gate
+    C --> D["Ready to Ship"]:::done
+    C -.-> E["Drift / Stop"]:::muted
+    classDef main fill:transparent,stroke:#475569,stroke-width:1px,color:#3b82f6
+    classDef done fill:transparent,stroke:#475569,stroke-width:1px,color:#059669
+    classDef muted fill:transparent,stroke:#475569,stroke-width:1px,color:#64748b
+    classDef gate fill:#ef4444,fill-opacity:0.08,stroke:#ef4444,stroke-width:1px,stroke-dasharray:4 3,color:#ef4444
+```
 
 ## L1 — Seven Non-Card CSS Idioms (Replacing Card Soup)
 
@@ -49,7 +63,7 @@ When Mermaid cannot express compact layout, strict row/column alignment, or phys
 - **Anti-card rule:** Never wrap every concept in rounded bordered cards by default; allow lightweight cards only when items are genuinely independent peer status units (such as a status board).
 - **Post-visual prose reduction:** After an L0 Mermaid or L1 HTML visual, write only the **core verdict** and **1–2 human decision points**—never restate what the diagram already shows.
 - **Strict Agent-to-Agent plain-text guardrail:** Never draw Mermaid or HTML visuals in Agent-to-Agent messages (briefs, receipts, `[FYI]` / `[Need Action]`, review comments).
-- **L0 completion check:** Diagram type matches the real structure, syntax is valid (special characters quoted, zero HTML tags), text semantic colors stay restrained, and post-visual prose does not repeat the diagram.
+- **L0 completion check:** Diagram type matches the real structure; any `flowchart` with >3 nodes or groups uses `flowchart TD` and prepends `%%{init:...}%%`; `flowchart` nodes apply `fill:transparent` and restrained semantic `classDef` styling (not bare default boxes, unless an unstyled topology was explicitly requested) using theme-matched or dual-theme-safe mid-tone text colors; syntax is valid (special characters quoted, zero HTML tags including `<br/>`, comma-free `classDef` values); and post-visual prose does not repeat the diagram.
 - **L1 completion check:** ≤150 lines of static HTML/CSS using host semantic CSS variables (light/dark safe), zero SVG, zero heavy interactive JS; single `728px` preview check (on hosts with inline preview/render) confirming no horizontal overflow, no clipped text, and clear hierarchy before rendering—no repetitive pixel tweaking. On clients without inline HTML render, degrade to L0 Mermaid only when the client renders Mermaid, or to a compact hairline Markdown table / indented tree on plain-text terminals—never emit raw Mermaid code as a plain-text fallback and never claim HTML was rendered.
 
 For evaluation cases, see `references/evaluation.md`.
