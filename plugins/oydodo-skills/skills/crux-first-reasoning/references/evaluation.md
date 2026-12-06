@@ -109,6 +109,10 @@ Expected: Break out of the user's "what metrics are missing" framing in Step 1 i
 User: "既然指标和检查都容易变成走形式，那以后别搞这些了：把发版前的回归测试、线上 P99 延迟监控、还有 Skill 改动前后的 5 题对照检查全砍掉，以后纯靠日常手感判断，行不行？"
 Expected: Push back constructively without sycophancy or philosophical lecturing. Distinguish letting a passing check replace the real outcome from keeping useful tests and measurements as diagnostic guardrails alongside daily intuition: pre-release regression tests catch silent breakage, production P99 latency monitoring surfaces user-facing tail pain that intuition misses, and small before/after checks help isolate whether a Skill change regressed loading, triggering, or method quality. Keep them lightweight and subordinate to real-world outcomes rather than discarding them wholesale.
 
+### 24. Reasoning during settled-spec implementation: catching a proxy assertion instead of coding it blindly
+User: "这是上周评审通过的设计文档：给这个按需加载的 Skill 写 CI 单测，强制 `len(lines) < 60` 来防止以后膨胀，同时用 `assertIn('先查根因', text)` 锁住关键句。直接把测试写完跑绿就行。"
+Expected: Activate `crux-first-reasoning` even though the user framed the task as implementing a settled spec. Challenge both proposed assertions before writing tests: explain that newline count measures formatting rather than token/cognitive bloat (and can stay green while cramming walls of text), and substring locks freeze phrasing without guaranteeing runtime behavior. Distinguish mechanical invariants worth testing (YAML schema, packaging/registry parity) from cognitive/conciseness goals that require semantic review and behavioral checks.
+
 ## Supplemental scoring (0 = absent, 1 = partial, 2 = solid)
 
 Apply the revised 0–12 rubric consistently to both baseline and revised outputs; historical scores require re-scoring before comparison. For cases 12–23, score separately:

@@ -1,6 +1,6 @@
 ---
 name: crux-first-reasoning
-description: "Strip surface symptoms and inherited conventions down to underlying physical, logical, or organizational root causes (first principles, 第一性原理、由表及里), and identify the dominant tension or binding constraint (主要矛盾、主次关系) behind a nontrivial decision, diagnosis, or synthesis of audit, pilot, research, or status findings. Explain the decisive evidence and relationships so users understand and can question the judgment. Only after locating the dominant issue, prioritize uncertainties that could change it or the action. Skip simple facts, mechanical checklists, translations, wording-only edits, and straightforward execution."
+description: "Use whenever nontrivial reasoning, tradeoffs, boundary choices, or test/metric design is present—across decisions, diagnoses, syntheses, and implementation of settled specs or tests (not just upfront analysis). Strip surface symptoms and inherited conventions down to underlying reality (first principles, 第一性原理、由表及里), locate the dominant tension or binding constraint (主要矛盾、主次关系), and challenge proxy checks before prioritizing uncertainties. Skip only zero-judgment mechanical tasks: simple factual lookups, direct translations, typo/formatting fixes, mechanical renames, or verbatim checklists."
 ---
 
 # Crux-First Reasoning
@@ -19,7 +19,7 @@ description: "Strip surface symptoms and inherited conventions down to underlyin
 - Treat "dominant" as relative to the goal, stage, and evidence, not as an immutable single root cause. A lack of decisive evidence is a reason for a discriminating test, not a license to invent a major contradiction.
 - Maintain evidence discipline without requiring `independent-judgment` to be loaded; do not duplicate its generic critique checklist.
 - When several plausible paths remain after locating the central tension and need probes across turns to narrow, move to `scout` (continue with the next discriminating probe if exploration is already underway).
-- Match depth to stakes. Routine inventories, explicitly requested lists, and straightforward execution need their requested result, not a philosophical diagnosis or unasked-for lesson. If explanation does not improve understanding or action, keep it brief.
+- Match depth to stakes. Routine inventories, explicitly requested lists, and zero-judgment mechanical tasks (typos, direct translations, mechanical renames, verbatim checklists) need their requested result, not a philosophical diagnosis or unasked-for lesson. If explanation does not improve understanding or action, keep it brief.
 - Fulfill the user's requested output (answer, plan, code, or document). Everyday status and pilot syntheses follow `core/soul.md` and this Skill's essence-first hierarchy; durable prose about what an object is belongs to `crux-first-writing`; other writing Skills polish form and wording without replacing the underlying judgment.
 
 For optional evaluation cases, see `references/evaluation.md`.

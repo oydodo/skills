@@ -475,7 +475,6 @@ class SemanticBoundaryContractTest(unittest.TestCase):
                 "dominant tension",
                 "binding constraint",
                 "主要矛盾、主次关系",
-                "Skip simple facts, mechanical checklists, translations, wording-only edits, and straightforward execution.",
             ):
                 self.assertIn(trigger, desc, f"{base} description missing: {trigger}")
             for step2_marker in (
@@ -731,10 +730,7 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         ij_text = ij_source.decode("utf-8")
         for marker in (
             "双向审视前提与出发点",
-            "Agent 自己上一轮给过的方案",
             "第一性原理和矛盾分析",
-            "直接推翻重立，不替自己事后找补",
-            "不因对方一句追问就机械退让",
             "按内在矛盾划清边界",
             "不凭表面相似或同时出现",
             "同一对内在矛盾、状态和变化节奏",
