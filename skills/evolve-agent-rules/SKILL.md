@@ -15,12 +15,12 @@ flowchart TD
     S1 -->|Mechanical constraint| CODE["Lower to code / linter / CI + delete replaced prose"]
     S1 -->|Cognitive or behavioral rule| S2["2. Isolated Proposal + writing-for-agents"]
     CODE --> S2
-    S2 --> S3["3. Heterogeneous Cross-Provider Red-Team"]
+    S2 --> S3["3. Unframed Cross-Provider Red-Team (Premise Attack First)"]
     S3 --> S4["4. Risk-Tiered Behavioral Verification"]
     S4 -->|Scheduled prompt| T1["Cold-start dry run + post-check"]
     S4 -->|Global Skill / Soul / Coordinator| T2["Explicit context-audit Mode 2b + Negative Control"]
     S4 -->|Single-repo AGENTS.md| T3["writing-for-agents + Step 3 counterfactuals"]
-    T1 & T2 & T3 -->|pass / reject / inconclusive / unverified| S5["5. Human Decision Gate (Visual Crux Brief) — HARD STOP"]
+    T1 & T2 & T3 -->|pass / reject / inconclusive / unverified| S5["5. Human Decision Gate (Falsification-First Visual Brief) — HARD STOP"]
 ```
 
 ## Stage Rules & Exit Criteria
@@ -32,7 +32,8 @@ flowchart TD
    - Never bundle control-plane edits mid-feature. Draft in an isolated `worktree`, dedicated proposal branch, or proposal-only draft when Git/write access is unavailable.
    - Delegate instruction craft to `writing-for-agents` (never inline its rules). Every hard constraint must specify both its **trigger scope** and **exit condition**.
 3. **Heterogeneous red-team review.**
-   - Dispatch a fresh cross-provider/model `delegate_task` with zero shared history (if unavailable on host, record the gap verbatim on the Gate brief) to check:
+   - Dispatch a fresh cross-provider/model `delegate_task` with zero shared history—passing **only the raw problem and diff** (never framing upstream specs or target numbers as unquestioned acceptance axioms; if unavailable on host, record the gap verbatim on the Gate brief)—to check:
+     0. **Premise & layer attack:** should this change exist at all, or belong in another layer (code, Skill, Soul, or offline reflection) instead of the chosen one?
      1. **Domain-fit check:** any mechanical rule that belongs in code, AND any proposed test/cap/metric that is actually a proxy (could go all-green while the real pain persists or harm readability);
      2. **Counterfactual probe:** ≥1 concrete scenario where robotic compliance does something dumb;
      3. **Conflict & bloat:** overlap or contradiction against `core/soul.md` and existing Skills (edit or prune before adding);
@@ -43,7 +44,7 @@ flowchart TD
 5. **Human Decision Gate & Visual Crux Presentation (hard redline).**
    - AI **NEVER** self-merges, self-publishes, or self-unlocks control-plane changes.
    - Delegate visual formatting to `inline-visual` (Mermaid L0 or compact L1 HTML; or `visual-explainer` when requested) instead of dumping a text wall, and include:
-     - **Falsifiable merge case (first principles & dominant contradiction):** argue why this moves the underlying root tension rather than patching a symptom, why doing nothing, code-only, a lighter layer (Skill vs. Soul), or offline reflection is insufficient, and state the main cost/downside and flip condition (never a one-sided sales pitch; explicitly recommend **not** merging on `reject`/`inconclusive`);
+     - **Falsification-first merge case (first principles & dominant contradiction):** open with the **strongest case against merging** (including doubts about the upstream premise, layer choice—Skill vs. Soul vs. code vs. offline reflection—and main cost/downside), then argue why the change moves the underlying root tension and survives those objections, plus the flip condition (never slip into lawyer mode; explicitly recommend **not** merging on `reject`/`inconclusive`);
      - **Evidence anchors:** first-hand trigger incident, net diff (including deletions/pruning), red-team probe outcome, and verbatim Step 4 verdict (`pass` / `reject` / `inconclusive` / `unverified`).
    - Stop and wait for explicit human merge and unlock.
 
