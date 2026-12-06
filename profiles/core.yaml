@@ -1,10 +1,15 @@
 # Desired workset only, not automatic runtime activation.
-version: 18
+version: 19
 soul:
   path: core/soul.md
   portable_mirror: .agents/SOUL.md
   deep_references: docs/soul/README.md
   role: always_on_philosophical_and_epistemic_foundation
+composition_skills:
+  - name: skill-composer
+    role: dynamic_multi_stage_skill_composer
+    path: skills/skill-composer
+    trigger: multi_layer_request_or_explicit_composition_request
 foundation_skills:
   - name: independent-judgment
     role: evidence_discipline
@@ -55,17 +60,21 @@ coding_skills:
     trigger: coding_task
 quality_skills:
   - name: writing-for-agents
-    role: agent_instructions_review
+    role: agent_instructions_craft_and_audit
     path: upstream/mattpocock-skills/skills/productivity/writing-for-agents
-    trigger: create_or_refine_agent_facing_instructions
+    trigger: standalone_agent_doc_polish_or_control_plane_change_step2
   - name: retro
     role: manual_session_retro
     path: upstream/mattpocock-skills/skills/engineering/retro
     trigger: explicit_agent_session_retrospective_only
   - name: context-audit
-    role: explicit_repo_prose_audit_and_ablation
+    role: explicit_repo_prose_audit_and_blinded_ablation
     path: skills/context-audit
     trigger: explicit_or_scheduled_repo_context_audit_only
+  - name: control-plane-change
+    role: control_plane_change_governance_pipeline
+    path: skills/control-plane-change
+    trigger: behavioral_edit_to_agent_control_plane_files
 visualization_skills:
   - name: inline-visual
     role: lightweight_inline_visuals_for_humans
@@ -117,4 +126,6 @@ routing:
   writing_for_agents_only_for_agent_consumed_docs: true
   retro_user_invoked_only: true
   context_audit_explicit_only_and_read_only_when_scheduled: true
+  control_plane_change_requires_human_merge_and_risk_tiered_verification: true
+  skill_composer_only_for_multi_layer_gaps_and_exits_to_single_skill: true
   direct_prose_for_sharp_stance_and_plain_english_or_chinese_prose: true

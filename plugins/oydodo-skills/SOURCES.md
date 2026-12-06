@@ -19,6 +19,8 @@ DO NOT edit here. Edit registry/skills.yaml, maintained skills, or the pinned su
 | writing-for-agents | [mattpocock](https://github.com/mattpocock/skills) | 59db609eb1e18aaf59b63284d0e52255aff0c63c | Curated trigger description; body unmodified |
 | retro | [mattpocock](https://github.com/mattpocock/skills) | 59db609eb1e18aaf59b63284d0e52255aff0c63c | Curated trigger description; body unmodified |
 | context-audit | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
+| control-plane-change | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
+| skill-composer | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | inline-visual | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | visual-explainer | [visual-explainer](https://github.com/nicobailon/visual-explainer) | 5f378868e0ea745a6284b51e710c390f0c76f72c | Curated trigger description; body unmodified |
 | direct-prose | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |

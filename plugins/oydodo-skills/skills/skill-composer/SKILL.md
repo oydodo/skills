@@ -1,0 +1,55 @@
+---
+name: skill-composer
+description: "Dynamically compose 2+ capability layers or stages across the 23-skill suite when a request genuinely spans multiple distinct gaps (e.g., clarify -> research -> judge -> implement -> present, or crosses into a hard middle pipeline like control-plane-change), or when the user explicitly asks how to combine or sequence skills. Skip clear small tasks, routine single-step coding/writing/lookups, single-skill tasks (invoke that atomic skill directly), standalone control-plane edits (invoke control-plane-change directly), and pure multi-turn fog exploration (invoke scout directly)."
+---
+
+# Skill Composer
+
+**Goal:** Assemble the smallest sequence of existing skills needed to close a multi-stage gap—one stage at a time with explicit handoffs—and exit composition the moment one atomic skill can finish the job.
+
+## 3-Tier Suite Map (23 Skills: Gap → Skill → Handoff Output)
+
+- **Tier 3 · Meta-Composer (this skill):** `skill-composer` — multi-layer gap → minimal stage chain → atomic handoff.
+- **Tier 2 · Middle Hard Pipeline:** `control-plane-change` — agent-instruction behavioral change → 5-step gated pipeline → 30-second Human Decision Card (delegates craft to `writing-for-agents` & eval to `context-audit`).
+- **Tier 1 · Atomic Building Blocks (21):**
+  - *Judgment & Framing:*
+    - Unchecked premise / dubious directive → `independent-judgment` → evidence-backed pushback or scoped go-ahead.
+    - Dominant constraint / root-cause tradeoff → `crux-first-reasoning` → crux verdict + flip conditions.
+    - Missing critical user intent → `interview-me` → confirmed intent statement (ends turn).
+    - Stress-test an existing plan → `grilling` → exposed gaps & settled decisions.
+    - Tangled terms / model boundaries → `domain-modeling` → Glossary / ADR / crisp domain terms.
+  - *Investigation:*
+    - Multi-turn ambiguous fog → `scout` → anchored path or settled `docs/notes/` verdict.
+    - External facts / tool evaluation → `research` → cited both-sides Markdown note.
+    - Unclear UI or state-machine feel → `prototype` → throwaway probe + takeaway.
+  - *Coding & Debugging:*
+    - Implementation / refactor simplicity → `ponytail` → smallest complete code + tests.
+    - Cross-file call graph / blast radius → `codegraph` → structural impact map (when local tool/index exists).
+    - Hard / intermittent failure → `diagnosing-bugs` → reproducible red→green root-cause fix.
+  - *Agent Quality:*
+    - Agent-doc craft / audit → `writing-for-agents` → sharpened triggers, disclosure & completion bounds.
+    - Explicit session retrospective → `retro` *(manual-only)* → evidence-backed env/rule improvements.
+    - Explicit repo prose audit / blinded ablation → `context-audit` *(manual/scheduled)* → read-only scorecard or blinded verdict.
+  - *Writing & Presentation:*
+    - "What X is" definition / README lead → `crux-first-writing` → essence-first core prose (runs before style skills).
+    - Sharp English/Chinese essay or critique → `direct-prose` → stance-clear plain prose.
+    - Calm internal Chinese design doc / RFC → `technical-writing` → evidence-backed internal doc.
+    - Developer docs / API / migration guide → `technical-documentation` → task-oriented developer docs.
+    - Controlled voice-stripped English copy → `technical-english` → ASD-STE100 technical English.
+    - Human-facing inline architecture/comparison → `inline-visual` → Mermaid (L0) or compact HTML (L1) + key call.
+    - Explicit standalone visual report / deck → `visual-explainer` → self-contained HTML report/slides (L2).
+
+## 3-Step Dynamic Composition Protocol
+
+1. **Map only real missing stages.** Name the concrete gaps in the request and select only the Tier 1/Tier 2 skills that directly close them. Never force a fixed pipeline or pad with unrequested stages.
+2. **Execute one stage at a time with explicit handoffs.** Run the active stage via its skill, verify its handoff output, and honor stop/human gates (e.g., `interview-me` turn-stop, `control-plane-change` Human Decision Card). Whenever work crosses into modifying agent behavior (`AGENTS.md`, `SKILL.md`, `core/soul.md`, scheduled prompts), hand off that branch to `control-plane-change`.
+3. **Exit composition immediately.** Once the remaining work belongs to a single atomic skill (or ordinary direct execution), leave `skill-composer` and let that skill finish directly.
+
+## Boundaries & Completion Check
+
+- **Never inline atomic skill instructions:** Invoke skills by name; keep every skill's rules in its own `SKILL.md`.
+- **Never materialize into a heavy orchestration engine:** No custom state machine, ticket tracker, or mandatory ceremony; respect `core/soul.md` emergence discipline.
+- **Clean boundary with `scout` & simple tasks:** Pure multi-turn fog clearing with an unsettled destination belongs to `scout`; single-skill, standalone `control-plane-change`, or routine tasks bypass `skill-composer` entirely.
+- **Complete when:** Only genuinely needed stages ran sequentially with verified handoff artifacts, any control-plane edit routed through `control-plane-change` with human gating, manual-only skills (`retro`, `context-audit`) were never silently auto-fired, and composition exited once down to one atomic skill.
+
+For evaluation cases, see `references/evaluation.md`.

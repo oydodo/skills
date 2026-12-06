@@ -1,9 +1,11 @@
-# Non-destructive curation: historical 80-skill snapshot; 11 selected external, 10 maintained Skills in repository (+ always-on Soul in core/soul.md).
-version: 19
+# Non-destructive curation: historical 80-skill snapshot; 11 selected external, 12 maintained Skills in repository (+ always-on Soul in core/soul.md).
+version: 20
 installed_snapshot: 80
-selected_count: 21
+selected_count: 23
 selected_local_count: 11
 selected:
+  composition:
+    - skill-composer
   foundation:
     - independent-judgment
   cognition:
@@ -23,6 +25,7 @@ selected:
     - writing-for-agents
     - retro
     - context-audit
+    - control-plane-change
   visualization:
     - inline-visual
     - visual-explainer
@@ -113,6 +116,8 @@ notes:
   - context_audit_added_as_maintained_explicit_only_skill_in_v0_1_24
   - inline_visual_added_as_maintained_skill_in_v0_1_25
   - direct_prose_added_and_technical_language_renamed_to_technical_english_in_v0_1_26
+  - control_plane_change_added_as_maintained_middle_layer_governance_pipeline_in_v0_1_29
+  - skill_composer_added_as_maintained_top_level_meta_composer_in_v0_1_29
   - remaining_six_matt_skills_fetched_unmodified_from_pinned_matt_submodule
   - github_selection_only
   - local_installs_unchanged

@@ -1,6 +1,6 @@
 # Selected Skills only; submodules are sources, not automatic installations.
 # Always-on Soul lives in core/soul.md (not an on-demand Skill).
-version: 25
+version: 26
 upstreams:
   ponytail:
     url: https://github.com/DietrichGebert/ponytail
@@ -105,7 +105,7 @@ skills:
     skill_path: upstream/mattpocock-skills/skills/productivity/writing-for-agents
     capability_layer: agent-quality
     description_override: >-
-      Design, edit or audit instructions consumed by coding agents: SKILL.md, AGENTS.md, CLAUDE.md and agent-facing references. Improve context pointers, progressive disclosure, completion criteria and removal of duplicate or ineffective directions. Do not invoke for ordinary end-user technical writing, PR descriptions or general prose edits.
+      Apply instruction-writing craft when drafting, polishing, or auditing agent-consumed docs (SKILL.md, AGENTS.md, CLAUDE.md, and agent-facing references): sharpen context pointers, progressive disclosure, completion criteria, and prune duplicate or no-op rules. Use standalone for wording/structure polish or when delegated by control-plane-change Step 2; use control-plane-change for end-to-end behavioral changes to agent control-plane files. Do not invoke for ordinary end-user technical writing, PR descriptions, or general prose edits.
   - name: retro
     source: mattpocock
     category: agent-engineering
@@ -118,6 +118,16 @@ skills:
     category: agent-engineering
     skill_path: skills/context-audit
     capability_layer: agent-quality
+  - name: control-plane-change
+    source: maintained
+    category: agent-engineering
+    skill_path: skills/control-plane-change
+    capability_layer: agent-quality
+  - name: skill-composer
+    source: maintained
+    category: composition
+    skill_path: skills/skill-composer
+    capability_layer: composition
   - name: inline-visual
     source: maintained
     category: visualization

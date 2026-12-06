@@ -130,7 +130,7 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
         by_name = {s["name"]: s for s in entries}
-        self.assertEqual(len(entries), 21)
+        self.assertEqual(len(entries), 23)
         self.assertNotIn("wayfinder", by_name)
         self.assertFalse((ROOT / ".agents/skills/wayfinder").exists())
         self.assertFalse((ROOT / "plugins/oydodo-skills/skills/wayfinder").exists())
@@ -171,7 +171,7 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
         by_name = {s["name"]: s for s in entries}
-        self.assertEqual(registry["version"], 25)
+        self.assertEqual(registry["version"], 26)
         self.assertNotIn("addyosmani", registry["upstreams"])
         self.assertFalse((ROOT / "upstream/addyosmani-agent-skills").exists())
 
@@ -276,8 +276,8 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
         by_name = {s["name"]: s for s in entries}
-        self.assertEqual(registry["version"], 25)
-        self.assertEqual(len(entries), 21)
+        self.assertEqual(registry["version"], 26)
+        self.assertEqual(len(entries), 23)
 
         entry = by_name["context-audit"]
         self.assertEqual(entry["source"], "maintained")
@@ -287,12 +287,12 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         self.assertNotIn("description_override", entry)
 
         curation = yaml.safe_load((ROOT / "registry/curation.yaml").read_text(encoding="utf-8"))
-        self.assertEqual(curation["version"], 19)
-        self.assertEqual(curation["selected_count"], 21)
+        self.assertEqual(curation["version"], 20)
+        self.assertEqual(curation["selected_count"], 23)
         self.assertIn("context-audit", curation["selected"]["agent_quality"])
 
         profile = yaml.safe_load((ROOT / "profiles/core.yaml").read_text(encoding="utf-8"))
-        self.assertEqual(profile["version"], 18)
+        self.assertEqual(profile["version"], 19)
         self.assertIn("context-audit", [item["name"] for item in profile["quality_skills"]])
         self.assertIs(profile["routing"]["context_audit_explicit_only_and_read_only_when_scheduled"], True)
 
@@ -712,11 +712,11 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         self.assertIn("不是已通过的实际 Agent 行为测试", cases)
 
     def test_v0127_premise_audit_contradiction_boundaries_and_synergies(self):
-        # Curated skill count stays 21 (10 maintained + 11 external).
+        # Curated skill count stays aligned with registry (12 maintained + 11 external).
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
-        self.assertEqual(len(entries), 21)
-        self.assertEqual(sum(1 for e in entries if e["source"] == "maintained"), 10)
+        self.assertEqual(len(entries), 23)
+        self.assertEqual(sum(1 for e in entries if e["source"] == "maintained"), 12)
         self.assertEqual(sum(1 for e in entries if e["source"] != "maintained"), 11)
 
         # PRODUCT.md clarifies independent triggering + on-demand synergy without forced pipelines.
