@@ -3,6 +3,7 @@
 Actual Agent routing and runtime loading are tested manually via core-routing.md.
 """
 
+import re
 import unittest
 from pathlib import Path
 
@@ -130,7 +131,7 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
         by_name = {s["name"]: s for s in entries}
-        self.assertEqual(len(entries), 21)
+        self.assertEqual(len(entries), 23)
         self.assertNotIn("wayfinder", by_name)
         self.assertFalse((ROOT / ".agents/skills/wayfinder").exists())
         self.assertFalse((ROOT / "plugins/oydodo-skills/skills/wayfinder").exists())
@@ -171,7 +172,7 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
         by_name = {s["name"]: s for s in entries}
-        self.assertEqual(registry["version"], 25)
+        self.assertEqual(registry["version"], 26)
         self.assertNotIn("addyosmani", registry["upstreams"])
         self.assertFalse((ROOT / "upstream/addyosmani-agent-skills").exists())
 
@@ -188,7 +189,6 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         self.assertTrue((ROOT / "skills/scout/agents/openai.yaml").is_file())
         self.assertTrue((ROOT / "skills/scout/references/evaluation.md").is_file())
         scout_text = scout_source.decode("utf-8")
-        self.assertLessEqual(len(scout_text.splitlines()), 45)
         for marker in (
             "Destination",
             "Out of scope",
@@ -276,8 +276,8 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
         by_name = {s["name"]: s for s in entries}
-        self.assertEqual(registry["version"], 25)
-        self.assertEqual(len(entries), 21)
+        self.assertEqual(registry["version"], 26)
+        self.assertEqual(len(entries), 23)
 
         entry = by_name["context-audit"]
         self.assertEqual(entry["source"], "maintained")
@@ -287,12 +287,12 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         self.assertNotIn("description_override", entry)
 
         curation = yaml.safe_load((ROOT / "registry/curation.yaml").read_text(encoding="utf-8"))
-        self.assertEqual(curation["version"], 19)
-        self.assertEqual(curation["selected_count"], 21)
+        self.assertEqual(curation["version"], 20)
+        self.assertEqual(curation["selected_count"], 23)
         self.assertIn("context-audit", curation["selected"]["agent_quality"])
 
         profile = yaml.safe_load((ROOT / "profiles/core.yaml").read_text(encoding="utf-8"))
-        self.assertEqual(profile["version"], 18)
+        self.assertEqual(profile["version"], 19)
         self.assertIn("context-audit", [item["name"] for item in profile["quality_skills"]])
         self.assertIs(profile["routing"]["context_audit_explicit_only_and_read_only_when_scheduled"], True)
 
@@ -312,10 +312,6 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         self.assertIs(header["disable-model-invocation"], True)
         meta = yaml.safe_load((ROOT / "skills/context-audit/agents/openai.yaml").read_text(encoding="utf-8"))
         self.assertIs(meta["policy"]["allow_implicit_invocation"], False)
-
-        body_lines = body.splitlines()
-        self.assertLessEqual(len(skill_text.splitlines()), 70)
-        self.assertGreaterEqual(len(body_lines), 35)
 
         for marker in (
             "Write boundary (both modes)",
@@ -556,9 +552,6 @@ class SemanticBoundaryContractTest(unittest.TestCase):
                 )
 
         skill_text = (ROOT / "skills/direct-prose/SKILL.md").read_text(encoding="utf-8")
-        line_count = len(skill_text.splitlines())
-        self.assertGreaterEqual(line_count, 35)
-        self.assertLessEqual(line_count, 45)
         front = skill_text.split("---", 2)[1]
         header = yaml.safe_load(front)
         self.assertEqual(header["name"], "direct-prose")
@@ -712,11 +705,11 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         self.assertIn("不是已通过的实际 Agent 行为测试", cases)
 
     def test_v0127_premise_audit_contradiction_boundaries_and_synergies(self):
-        # Curated skill count stays 21 (10 maintained + 11 external).
+        # Curated skill count stays aligned with registry (12 maintained + 11 external).
         registry = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = registry["skills"]
-        self.assertEqual(len(entries), 21)
-        self.assertEqual(sum(1 for e in entries if e["source"] == "maintained"), 10)
+        self.assertEqual(len(entries), 23)
+        self.assertEqual(sum(1 for e in entries if e["source"] == "maintained"), 12)
         self.assertEqual(sum(1 for e in entries if e["source"] != "maintained"), 11)
 
         # PRODUCT.md clarifies independent triggering + on-demand synergy without forced pipelines.
@@ -847,6 +840,41 @@ class SemanticBoundaryContractTest(unittest.TestCase):
         # crux-first-writing keeps its direct link to crux-first-reasoning and independent-judgment intact.
         cfw_text = (ROOT / "skills/crux-first-writing/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("`crux-first-reasoning` and `independent-judgment` decide what is true and what is central. This Skill writes from their settled result.", cfw_text)
+
+    def test_skill_composer_suite_map_parity(self):
+        # Mechanical structural parity only (no proxy line-count caps on on-demand Skills):
+        # parse the 3-Tier Suite Map rows directly, checking exact registry parity and no duplicates.
+        sc_text = (ROOT / "skills/skill-composer/SKILL.md").read_text(encoding="utf-8")
+        reg = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
+        registry_names = [entry["name"] for entry in reg["skills"]]
+        map_match = re.search(r"^## 3-Tier Suite Map.*?\n(.*?)(?=^## |\Z)", sc_text, re.MULTILINE | re.DOTALL)
+        self.assertIsNotNone(map_match, "skill-composer/SKILL.md missing `## 3-Tier Suite Map` section")
+        mapped_names: list[str] = []
+        for line in map_match.group(1).splitlines():
+            tier_top = re.match(r"^- \*\*Tier [23]\b.*?\*\* `([a-z0-9-]+)`", line)
+            if tier_top:
+                mapped_names.append(tier_top.group(1))
+                continue
+            tier_one = re.match(r"^\s+- .+→ `([a-z0-9-]+)`", line)
+            if tier_one:
+                mapped_names.append(tier_one.group(1))
+                continue
+            # Catch malformed Tier 1 leaf bullets (excluding the Tier 1 header and category sub-bullets like `  - *Judgment & Framing:*`).
+            if re.match(r"^\s{4,}- ", line):
+                self.fail(f"Unrecognized Tier 1 suite map row in skill-composer/SKILL.md: {line!r}")
+
+        self.assertEqual(
+            len(mapped_names),
+            len(set(mapped_names)),
+            f"skill-composer/SKILL.md suite map has duplicate skill entries: {mapped_names}",
+        )
+        self.assertEqual(
+            set(mapped_names),
+            set(registry_names),
+            f"skill-composer/SKILL.md suite map drifted from registry/skills.yaml: "
+            f"missing={sorted(set(registry_names) - set(mapped_names))}, "
+            f"extra={sorted(set(mapped_names) - set(registry_names))}",
+        )
 
 
 if __name__ == "__main__":

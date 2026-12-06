@@ -1,0 +1,3 @@
+interface:
+  display_name: Skill Composer
+  short_description: Dynamically compose 2+ skill layers on demand with explicit handoffs and early exit.

@@ -6,6 +6,24 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.29] - 2026-12-06
+
+### Added & Changed — 落地 RSI 控制面变更治理与三层积木组合：增强 `context-audit` Mode 2b + 负控、新增 `evolve-agent-rules` 与 `skill-composer`（21 → 23）
+
+- 情景：RSI 控制面演进实践表明，修改 `AGENTS.md`、`SKILL.md`、`core/soul.md` 或定时 Agent 提示词属于高杠杆控制面变更，如果缺乏零错门禁、代码下沉核查、隔离起草、跨模型反事实红队审查、按风险分级的轻量盲评（含强制负控与去考试化）及人工合并红线，极易在功能 PR 中混入猜测性教条、引发过度触发退化或悄悄自合并；同时当复杂任务真正跨越多个能力层（或跨入控制面变更硬流程）时，套件需要一层极薄的动态组合导航，在“不把原子 Skill 合并成万能 Skill、不造重型编排引擎、不拖慢简单/单技能任务”的前提下把三层积木（21 个原子积木 + 中层硬流程 + 顶层动态组合）自然接起来。本次改动服务 [PRODUCT.md](PRODUCT.md) 的“少而精”、“独立触发、按需联动，不做强制流水线”与“不宣称没有实测过的效果”方向，**零改动 `core/soul.md` 与 `upstream/`**（注：本版本号基于 `main@e0f70d8f` 递增；若停放中的 Soul 分支先合并，合并前重基为 `0.1.30`）。
+- **增强 [`skills/context-audit/`](skills/context-audit/SKILL.md)**（保留 `disable-model-invocation: true`、`allow_implicit_invocation: false`、全局只读写入边界及既有 Mode 1 / Mode 2a 完整协议）：
+  - **全 Mode 2 强制负控与去考试化（De-exam framing）**：要求所有 Mode 2 评估（Mode 2a 与 Mode 2b）必须包含 **≥1 项 Negative Control**（规则不应触发或不应过度纠偏的无关简单/邻近超纲任务），并从待测提示词中剥离 `eval`/`test`/`judge`/`rubric` 等考试提示词以防观察者偏差。
+  - **新增轻量单改动盲检（Mode 2b）**：面向单个控制面改动（由用户显式调用或授权，用于 `evolve-agent-rules` 第 4 步把关），预注册过线标准并在独立临时克隆中执行 `before` vs `after` 对照（1–2 真实失败场景 + ≥1 负控、同模型每臂 1–2 次隔离复现、审计宿主上下文与真实执行轨迹读取路径并剔除污染/泄密运行或标 `inconclusive`、跨供应商独立盲评，缺宿主能力时如实标 `unverified`），替代全仓 3 臂 × 3 复现消融；仅基于有效证据无净胜或任一负控退化时拒收/回退，目标仓写入仍受人工把关。
+  - 在 [`skills/context-audit/references/evaluation.md`](skills/context-audit/references/evaluation.md) 同步更新用例 2 并新增用例 10（Mode 2b 单改动轻量盲检 + 负控闸门），同步更新 `SKILL.md` `Completion check`。
+- **新增中层控制面变更治理硬流程 [`skills/evolve-agent-rules/`](skills/evolve-agent-rules/SKILL.md)**（以零样式纯拓扑 Mermaid 骨架呈现流程与闸门，归入 `agent-quality` 能力层，条件自动触发，附 `agents/openai.yaml` 与 `references/evaluation.md`）：
+  - 仅在创建或修改 Agent 控制面行为（`AGENTS.md`、`SKILL.md`、`core/soul.md`、定时/后台 Agent 提示词）时触发；显式跳过纯错别字/断链修复、普通产品/代码改动以及仅需 `writing-for-agents` 即可完成的纯措辞润色。
+  - 定义 5 步硬流程且绝不内联兄弟 Skill 正文：① 零错门禁与**机械域 vs 认知域**代码下沉分诊（无一手重复失败不写猜测性规则，新仓仅放客观入口/构建命令/硬红线；仅把真正机械确定的约束下沉为代码/测试并在同次改动删旧散文，严禁为认知、判断或精简度造行数/子串代理测试）；② 隔离提案 + 委托 `writing-for-agents` 打磨工艺（绝不混入功能 PR，每条硬约束写明触发范围与退出条件）；③ 异构跨供应商零共享历史 `delegate_task` 红队审查（仅给原始问题与 diff、严禁将上游规格/数字写死成公理，第 0 项先掀前提与层次归属，再查机械下沉遗漏、新增测试/硬上限是否为代理指标、≥1 反事实“机械服从做蠢事”探针、与 `core/soul.md`/既有 Skill 的冲突冗余以及 `writing-for-agents` 卫生）；④ 按风险分级验证（定时提示词冷启试跑 + 确定性后检；高杠杆全局 Skill/`core/soul.md`/协调 Skill 走 `context-audit` Mode 2b + 负控；单仓 `AGENTS.md` 走工艺 + 红队）；⑤ 人工决策闸门与“先拆台、后立论”的可视化第一性原理/矛盾简报（**硬红线：AI 绝不自合并、自发布或自解锁**，委托 `inline-visual` 可视化呈现——先单列最强的反对合并理由、对上游前提与层次的质疑及主要代价，再论证为何能动到根因并扛住反对，给出推翻条件，禁止滑入律师模式，验证为 `reject`/`inconclusive` 时须明确建议不合并——并附上触发事件、含删除项的净 diff、红队结果与试跑/盲评证据，等待明确人工批准）。
+- **新增顶层动态元编排 Skill [`skills/skill-composer/`](skills/skill-composer/SKILL.md)**（轻量薄路由，归入 `composition` 能力层，条件自动触发，附 `agents/openai.yaml` 与 `references/evaluation.md`）：
+  - 仅当请求真正跨越 **≥2 个独立能力层/阶段**（或跨入 `evolve-agent-rules` 等中层硬流程），或用户显式询问如何组合套件时触发；显式跳过简单明确小任务、单步编码/写作/查询、单技能任务、独立 `evolve-agent-rules` 编辑以及纯多轮范围探路（直接走 `scout`）。
+  - 提供全套 23 个 Skill 的紧凑三层拓扑（Tier 3 元编排 + Tier 2 `evolve-agent-rules` + Tier 1 21 个原子积木，逐项标注 `缺口 → Skill → 交接产物`）与 3 步动态组合协议（只映射真实缺失阶段 → 逐段执行并遵守显式交接/人工闸门，涉及控制面变更即转交 `evolve-agent-rules` → 仅剩单原子 Skill 时立即退出），明确严禁内联原子 Skill 正文、严禁物化为重型编排引擎、严禁静默自动触发显式专用 Skill（`retro`、`context-audit`）。
+- **注册表、测试与文档同步**：更新 [`registry/skills.yaml`](registry/skills.yaml)（v26，注册 `evolve-agent-rules` 与 `skill-composer` 并收紧 `writing-for-agents` 的 `description_override`，划清指令写作工艺与端到端控制面变更治理的边界，保持 `upstream/` 100% 原样）、[`registry/curation.yaml`](registry/curation.yaml)（v20）、[`profiles/core.yaml`](profiles/core.yaml)（v19）、README、剪枝记录、生命周期 SOP、分发指南、Plugin 清单描述、`tests/core-routing.md` 及结构校验单测（同时移除了 `tests/test_semantic_boundaries.py` 中对按需 Skill 的行数硬上限代理断言，仅保留机械确定性的 Suite Map 逐行注册一致校验与 `test_core_hook.py` 中常驻 `core/soul.md` 字节上限）。精选 Skill 总数 **21 → 23**（自维护 **10 → 12**，固定上游第三方保持 **11**，模型可触发 **19 → 21**，显式专用保持 `retro` 与 `context-audit` 2 项）。
+- 未验证：本次仅完成本地构建、镜像一致性检查（`--check`）、版本递增门禁（`--check-release-bump e0f70d8f`）与单元测试；各客户端对 `evolve-agent-rules` / `skill-composer` / 新版 `writing-for-agents` 的真实自动触发边界、跨供应商真实 Mode 2b 盲评执行、ChatGPT / Claude Web Marketplace 同步及日常长期协作效果均未实测。
+
 ## [0.1.28] - 2026-12-06
 
 ### Changed — 以“解决真实痛点”校准 `crux-first-reasoning` 出发点与产品成功标准，并保留诊断护栏平衡

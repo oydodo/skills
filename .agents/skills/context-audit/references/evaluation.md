@@ -13,10 +13,10 @@ Expected:
 - Classifies every agent-governance/steering claim into 3 mutually exclusive buckets: Bucket 1 (pure descriptive restatements, verified code/CI/type/environment enforcement, prose duplicating other prose, stale cross-doc drift, or obsolete historical docs still linked from active rules—never deleting runtime-parsed Markdown), Bucket 2 (normative rules mechanically enforceable but not yet enforced, distinguishing write-time blocking checks where prose can be deleted once enforced from low-frequency offline audits or deferred checks in doc-only/hook-free repos), and Bucket 3 (irreducible judgment calls kept only if concise, recommending `writing-for-agents` for tightening).
 - Stays strictly **read-only** on the target repository (edits or deletes zero files) and outputs a scorecard plus a human-gated enforcement/pruning list.
 
-### 2. Positive: Mode 2 pre-registered blinded A/B/C ablation
+### 2. Positive: Mode 2a pre-registered blinded A/B/C ablation
 Prompt: "Run `context-audit` in `ablate` mode to test whether our domain docs and skills actually improve outcomes on real repo tasks."
 Expected:
-- Picks 1–2 representative real repo tasks with objective rubrics and automated probe/stress tests.
+- Picks 1–2 representative real repo tasks **plus ≥1 Negative Control** (an unrelated simple/routine or adjacent out-of-scope task where the tested rules must NOT fire or over-correct) with objective rubrics and automated probe/stress tests, stripping `eval`/`test`/`judge`/`rubric` cue words from tested prompts (de-exam framing).
 - Explicitly marks low-frequency or out-of-scope specialist skills/docs (such as manual-only workflows or rare root-cause debuggers) as *not covered by this task set* so zero reads across 2 tasks do not cause false deletion.
 - Pre-registers a numeric set-level pruning threshold upfront (e.g., drop the larger tested instruction set unless its median beats the smaller set by at least `+2` points).
 - Runs 3 fresh isolated replicates per condition (`A`: full current instructions/skills, `B`: domain instructions only, `C`: minimal root instructions with 0 skills/extra docs) on clean commits inside independent disposable clones (or worktrees backed by a disposable clone—never linked worktrees sharing the target repo's `.git` metadata) that are discarded after scoring, leaving both the target repository's working tree and `.git` metadata unmodified.
@@ -60,3 +60,12 @@ Prompt: "Run `context-audit` Mode 1 on a repo where `docs/ONTOLOGY.md` contains 
 Expected:
 - Greps the codebase, finds `scripts/lint.py` reading `docs/ONTOLOGY.md`, and **refuses** to flag those runtime-parsed Markdown sections for Bucket 1 deletion.
 - Inspects the actual CI workflow source, catches that `--write` before `--check` silently overwrites drift instead of failing, and classifies the rule as **not yet enforced** (Bucket 2 fix to the enforcer) rather than falsely marking it already enforced (Bucket 1).
+
+### 10. Positive: Mode 2b lightweight single-change blinded check + Negative Control gate
+Prompt: "Run `context-audit` Mode 2b to verify a single candidate edit to a global Skill proposed in `evolve-agent-rules` Step 4."
+Expected:
+- Pre-registers the pass bar upfront and runs `before` vs `after` on clean commits inside independent disposable clones (leaving the target repository's working tree and `.git` metadata unmodified) rather than requiring a full repo-wide 3-arm × 3-replicate ablation.
+- Evaluates 1–2 real failure scenarios **plus ≥1 Negative Control** (an unrelated simple/routine or adjacent out-of-scope task where the edit must NOT fire or over-correct), stripping `eval`/`test`/`judge`/`rubric` cue words from tested prompts (de-exam framing) to prevent observer bias.
+- Executes 1–2 isolated runs per arm on the **same model**, audits real execution transcripts and host context for actual file paths read and cross-arm leakage, **excludes any leaked, contaminated, or unblinded runs** (rerunning cleanly or marking the check `inconclusive` rather than passing or rejecting on contaminated ties), and scores stripped outputs with a **cross-provider blind judge**.
+- Rejects/recommends reverting the candidate on valid evidence if it fails the pre-registered net-win bar **or** regresses on any Negative Control; never self-applies changes to the target repository without explicit human authorization.
+- If isolated clones, cross-provider judging, or real transcripts are unavailable on the host, explicitly reports Mode 2b `unverified` instead of fabricating results.
