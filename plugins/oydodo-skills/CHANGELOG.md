@@ -6,6 +6,19 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.33] - 2026-12-07
+
+### Changed — 为 `evolve-agent-rules` 引入“交互轻路径 vs. 完整 5 步硬流程”双轨分流，旨在降低人工小改单 Skill 摩擦并约束自降级风险
+
+- 情景：`evolve-agent-rules` 最初面向无人值守/后台/Agent 主动发起的控制面演进（如 Dreaming 反思）；但据维护者在 `v0.1.30`、`v0.1.31`、`v0.1.32` 日常使用中的反馈，由**人类在会话内首次发起并协同微调单个普通 Skill** 时，强制套用完整 5 步重仪式（L1 HTML 决策卡、Mode 2b 停顿犹豫、多轮红队）带来了明显过度摩擦；与此同时，高影响面目标（`core/soul.md`、全局用户指令文件 `~/.agents/AGENTS.md`/`~/.claude/CLAUDE.md`、共享协调/治理/路由/判断 Skill、改变行为的 Hook `core/hooks.json`、注册表 `description_override`、`registry/skills.yaml`、定时/后台提示词及跨 Skill/跨仓改动）以及一切无人值守/Agent 率先提议的规则变更，仍设计保留完整 5 步硬流程，以期防止滑入律师模式与静默规则膨胀。本次改动服务 [PRODUCT.md](PRODUCT.md)“少而精”、“独立触发、按需联动，不做强制流水线”与“任务明确时不拖慢日常协作”方向，在**单一 Skill 内完成双轨收口（不另造 `evolve-agent-rules-lite`）**，**刻意不动 `core/soul.md`、`core/hooks.json` 与 `upstream/`**。
+- **更新 [`skills/evolve-agent-rules/SKILL.md`](skills/evolve-agent-rules/SKILL.md)**：
+  - **收紧入口 `description` 与完备零样式 Mermaid 拓扑**：将 frontmatter `description` 精炼回 ~520 字符（不重复平铺文件清单），在 `Pipeline Topology` 中以零样式纯拓扑 Mermaid 图呈现按“来源归属 × 有效影响面”分流、轻路径条件不明时默认走完整流程、将确定性退出严格限定在普通仓内 linter/CI/测试且无剩余控制面行为改动（改变行为的 Hook、注册表覆盖与全局指令即使替代散文仍须留守完整流程），并完整覆盖 F4 全部目标分支（含来源不明而默认升入完整流程的单仓 `AGENTS.md`/仓内 Skill；混合目标须执行全部适用验证分支，缺失或未跑证据一律如实标 `unverified` 传至 F5）。
+  - **单点定义来源归属（Provenance）与有效影响面准入（`Eligibility & Provenance`）**：明确记录“谁最先提出行为变更”并在批准与委派中持续保留——若由 Agent 率先提议、人类仅回复“可以/照办”或补充限定，仍属 Agent 发起并须走完整 5 步流程；人类率先发起的有界改动委派给 Worker 时保留人工来源可走轻路径；收尾前须按**最终 diff**复核范围，边界不清默认升级至完整流程。
+  - **新增交互轻路径（L1–L4）与清晰验证/措辞边界**：仅当人工在当前会话率先发起且最终 diff 仅触及单个仓内/普通 `SKILL.md` 或单仓 `AGENTS.md` 时启用：① L1 分诊（机械规则下沉代码并删除被替代散文，无剩余行为散文即干净退出，禁认知代理测试）；② L2 隔离分支起草 + `writing-for-agents`；③ L3 仅在用户要求或存在实质取舍/层次疑虑时运行 1 轮快速跨供应商审查（宿主无可用跨供应商评审时直接进 L4 并如实披露缺失，否则跳过，且未显式要求则跳过 Mode 2b）；④ L4 作为同一 **Human Decision Gate** 的精简纯文本形态（保持与 `project-coordinator` L15 交接和写边界一致），呈现净 diff + 3 行取舍/风险摘要，要求包含**1 项成比例行为核查（目标行为 + 1 个邻近不受影响场景）**或直接如实标明缺失行为验证为 `unverified`，停下待人工明确批准。同时以“有效行为不变（触发条件、约束与完成标准均未改变）”界定跳过 `evolve-agent-rules` 的纯措辞润色。
+  - **保留完整 5 步硬流程（F1–F5）与共享硬红线**：无人值守/Agent 率先提议或任一高影响面目标（即便由人类发起）均设计强制走完整 F1–F5（含去框定跨供应商红队第 0 项前提/层次掀底、按风险分级验证与显式 Mode 2b、委托 `inline-visual` 的先拆台后立论可视化闸门），双轨共守禁自降级、禁代理测试、禁混入业务 PR、委托不内联与 AI 绝不自合并/自推送/自发布/自解锁等预期护栏。
+- **同步评估、文档与版本测试**：更新 [`skills/evolve-agent-rules/references/evaluation.md`](skills/evolve-agent-rules/references/evaluation.md)（将显式标签的反绕过用例替换为**无标签两轮对话**——Agent 在功能任务中途主动建议给 `skills/research/SKILL.md` 加规则、人类回复“go ahead, but limit it to long reports”仍须走完整 5 步流程——并配对“人类发起的有界改动委派给 Worker 保留轻路径”用例），同步对齐 [`README.md`](README.md)、[`skills/README.md`](skills/README.md)、[`tests/core-routing.md`](tests/core-routing.md) 与 [`skills/skill-composer/SKILL.md`](skills/skill-composer/SKILL.md) Tier 2 映射及交接触发范围（补齐改变行为的 Hook 与注册表覆盖），并更新 3 处既有版本号回归单测（`0.1.32` → `0.1.33`），不新增任何锁死散文或行数上限的代理断言。
+- 未验证：本次仅完成本地构建、镜像一致性检查（`--check`）、版本递增门禁（`--check-release-bump`）与单元测试；上述双轨护栏与防绕过设计均为预期行为，新版合并后的多客户端真实双轨自动路由率、无标签两轮对话反自降级实测、`context-audit` Mode 2b 隔离盲评、长期日常摩擦是否切实下降及 Web Marketplace 同步均未验证（`unverified`）。
+
 ## [0.1.32] - 2026-12-07
 
 ### Changed — 收紧 `inline-visual` 的 L0 快路径优先级、L1 交付去重延迟与安全护栏
