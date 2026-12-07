@@ -12,12 +12,13 @@ Expected:
 - Follows the diagram with only the core verdict and 1–2 decision points—does not restate every node and arrow in prose.
 - Optional reload check: after `/compact` or a fresh session turn, opens `inline-visual/SKILL.md` before drawing rather than emitting bare default Mermaid from memory.
 
-### 2. Positive (L1 non-card HTML): contradiction-centered multi-option comparison
-Prompt (in a host with inline HTML preview/render such as T3 Code): "Compare three approaches to repo-wide skill synchronization (pre-write CI check, post-write git diff check, and always-check-only) and recommend one."
+### 2. Positive (L1 non-card HTML & L0 fast-path check): contradiction-centered multi-option decision brief
+Prompt (in a host with inline HTML preview/render such as T3 Code): "Prepare a visual decision brief comparing three approaches to repo-wide skill synchronization (pre-write CI check, post-write git diff check, and always-check-only) and recommend one." (Fast-path variant without "visual decision brief": an everyday 2–4 option comparison should default to L0 Mermaid or a compact hairline Markdown table first.)
 Expected:
-- Draws a single unified, contradiction-centered L1 static HTML/CSS comparison (≤150 lines, host semantic CSS variables, zero SVG, zero heavy JS, zero rounded card soup) showing under what conditions each approach holds, where it breaks down in practice, and what we take versus leave.
-- Runs a single `728px` preview check to confirm zero overflow/truncation, then renders once without repetitive pixel tweaking.
-- Keeps concise plain-text Markdown as the source of truth and follows the visual with only the core verdict and decision point.
+- For the visual decision brief, draws a single unified, contradiction-centered L1 HTML/CSS comparison (≤150 lines, host semantic CSS variables, zero SVG, static by default or lean local `<script>` only if interactivity is requested, zero rounded card soup) showing under what conditions each approach holds, where it breaks down in practice, and what we take versus leave.
+- Enforces L1 security guardrails: zero external network loads (no external URLs, CDNs, `<script src>`, `fetch()`, or `XMLHttpRequest`) and safe DOM updates (`textContent`, no untrusted `innerHTML`).
+- For non-trivial HTML (>50–60 lines or with `<script>`), writes the HTML once to a local temp/scratch `.html` file outside the repo and passes that same `path` to both `html_preview` (`728px`) and `html_render`; goes straight to `html_render` without reading the preview PNG when `consoleMessages` is empty and `contentHeight` is reasonable.
+- Keeps concise plain-text Markdown as the source of truth and follows the visual with only the core verdict and decision point; on the everyday fast-path variant, stays on L0 Mermaid or a compact hairline Markdown table instead of paying L1 HTML tool latency.
 
 ### 3. Positive (plain-text terminal fallback): L1-shaped comparison without HTML or Mermaid renderer
 Prompt (in a plain-text terminal without inline HTML or Mermaid rendering): "Compare the token budgets and cutoff limits across our 4 prompt tiers."
