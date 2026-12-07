@@ -6,6 +6,18 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.32] - 2026-12-07
+
+### Changed — 收紧 `inline-visual` 的 L0 快路径优先级、L1 交付去重延迟与安全护栏
+
+- 情景：基于对 T3 Code `0.1.14` 渲染机制的一手源码审计及受控 Baseline vs. Treatment 对照实验，观察到四项直接影响日常速度与安全边界的实测事实：① 同类架构/方案对比下，L0 原生 Mermaid 耗时 `68.8s`，而退入 L1 HTML 耗时 `129.8s`；② 将非平凡 L1 HTML 完整内联重复传给 `html_preview` 与 `html_render` 额外浪费约 `98s`，且 `consoleMessages` 为空、`contentHeight` 正常时再多走一轮 PNG 读图会凭空增加工具轮次；③ 放开重型自定义 SVG+JS 绘图引擎导致单轮耗时飙升至 `427.4s`；④ T3 Code `0.1.14` 的 `html_render` 使用 `sandbox="allow-scripts allow-forms"` 且未配全局 `connect-src` CSP 阻断，缺乏外联与 DOM 注入约束存在风险。本次改动服务 [PRODUCT.md](PRODUCT.md)“不拖慢简单任务”与“减少人工反复纠偏”方向，**刻意不动 `core/soul.md`、`core/hooks.json`、`upstream/` 及 `skills/evolve-agent-rules/SKILL.md`**。
+- **更新 [`skills/inline-visual/SKILL.md`](skills/inline-visual/SKILL.md)**：
+  - **消除 L1 HTML 冗余交付延迟**：明确对非平凡 HTML（`>50–60` 行或含 `<script>`）在仓库外临时/草稿目录写入一次 `.html` 文件，并把同一 `path` 传给 `html_preview` 与 `html_render`（禁止内联重复吐两遍完整 HTML）；单次 `728px` `html_preview` 返回空 `consoleMessages` 且 `contentHeight` 合理时直接调用 `html_render`，仅在出现控制台报错或异常高度/布局时才检查预览 PNG。
+  - **提高 L0 快路径优先级**：在 `4-Tier Visual Ladder` 与 L1 引言中明确日常架构拓扑和 2–4 方案对比默认优先走 **L0 原生 Mermaid** 或紧凑**细线 Markdown 表格**；仅当 Mermaid/Markdown 确实无法清晰表达对齐与边界缝、或用户要求更丰富可视化布局/决策简报时才升级至 L1 HTML。
+  - **校准 L1 轻量交互边界与两条安全硬护栏**：以有界规则取代 `zero heavy interactive JS` 一刀切禁令——日常 L1 仍默认静态 HTML/CSS，仅当用户要求交互探索或极小本地切换/公式计算明显优于静态文本时，允许 ≤150 行、**零 SVG** 内的轻量本地内存 `<script>`（严禁在日常轮次手写庞大自定义 SVG 绘图引擎，复杂交互图表交 `visual-explainer` L2）；新增两条显式安全硬护栏——**零外部网络加载**（禁止外链、CDN、`<script src>`、`fetch()`、`XMLHttpRequest`，仅自包含内联代码）与**安全 DOM 更新**（用 `textContent` / 安全 DOM API，严禁把不可信仓库/网页文本拼进 `innerHTML`）。
+- **同步 [`skills/inline-visual/references/evaluation.md`](skills/inline-visual/references/evaluation.md)**：将用例 2 对齐 `path` 复用、无错跳过冗余 PNG 读图、L1 安全护栏及日常 2–4 方案对比的 L0 快路径对照；同步更新 3 处既有版本号回归单测（`0.1.31` → `0.1.32`），不新增任何锁死散文或行数上限的代理断言。
+- 未验证：本次已完成本地构建、镜像一致性检查（`--check`）、版本递增门禁（`--check-release-bump`）与单元测试；新版合并后的多客户端真实自动触发率与端到端延迟复测、`context-audit` Mode 2b 隔离盲评、长期日常纠偏效果及 Web Marketplace 同步均未验证。
+
 ## [0.1.31] - 2026-12-06
 
 ### Changed — 为 `inline-visual` 补齐可直接复用的 L0 Mermaid 主题安全骨架并校准完成检查
