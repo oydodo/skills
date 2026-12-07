@@ -42,7 +42,7 @@ description: "Dynamically compose 2+ capability layers or stages across the 23-s
 ## 3-Step Dynamic Composition Protocol
 
 1. **Map only real missing stages.** Name the concrete gaps in the request and select only the Tier 1/Tier 2 skills that directly close them. Never force a fixed pipeline or pad with unrequested stages.
-2. **Execute one stage at a time with explicit handoffs.** Run the active stage via its skill, verify its handoff output, and honor stop/human gates (e.g., `interview-me` turn-stop, `evolve-agent-rules` Human Decision Gate). Whenever work crosses into modifying agent behavior (`AGENTS.md`, `SKILL.md`, `core/soul.md`, scheduled prompts), hand off that branch to `evolve-agent-rules`.
+2. **Execute one stage at a time with explicit handoffs.** Run the active stage via its skill, verify its handoff output, and honor stop/human gates (e.g., `interview-me` turn-stop, `evolve-agent-rules` Human Decision Gate). Whenever work crosses into modifying agent behavior (`AGENTS.md`, `SKILL.md`, `core/soul.md`, behavior-changing hooks, registry overrides, or scheduled prompts), hand off that branch to `evolve-agent-rules`.
 3. **Exit composition immediately.** Once the remaining work belongs to a single atomic skill (or ordinary direct execution), leave `skill-composer` and let that skill finish directly.
 
 ## Boundaries & Completion Check
