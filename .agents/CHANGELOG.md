@@ -6,6 +6,18 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.33] - 2026-12-07
+
+### Changed — 为 `evolve-agent-rules` 引入“交互轻路径 vs. 完整 5 步硬流程”双轨分流，消除人工小改单 Skill 摩擦并锁死自降级漏洞
+
+- 情景：`evolve-agent-rules` 最初面向无人值守/后台/Agent 主动发起的控制面演进（如 Dreaming 反思），但在 `v0.1.30`、`v0.1.31`、`v0.1.32` 连续多次真实日常使用中，由**人类在会话内主动发起并协同微调单个普通 Skill** 时，强制套用完整 5 步重仪式（L1 HTML 决策卡、Mode 2b 停顿犹豫、多轮红队）带来了明显过度摩擦；与此同时，高爆炸半径目标（`core/soul.md`、共享协调/治理 Skill 如 `project-coordinator`/`evolve-agent-rules`、定时/后台提示词、跨 Skill/跨仓治理改动）以及一切无人值守/Agent 主动提案，仍必须保留完整 5 步硬流程以防滑入律师模式与静默规则膨胀。本次改动服务 [PRODUCT.md](PRODUCT.md)“少而精”、“独立触发、按需联动，不做强制流水线”与“任务明确时不拖慢日常协作”方向，在**单一 Skill 内完成双轨收口（不另造 `evolve-agent-rules-lite`）**，**刻意不动 `core/soul.md`、`core/hooks.json` 与 `upstream/`**。
+- **更新 [`skills/evolve-agent-rules/SKILL.md`](skills/evolve-agent-rules/SKILL.md)**：
+  - **收紧入口 `description` 与零样式纯拓扑 Mermaid 分流图**：在 `Pipeline Topology` 顶部新增按“发起方 × 爆炸半径”分流的单点路由，清晰切分两条轨道，保持原有跳过范围（纯错别字/断链修复、普通代码改动、仅需 `writing-for-agents` 的纯措辞润色）不变。
+  - **新增交互轻路径（L1–L4）**：仅当**人工会话内主动发起协同修改**且**范围限定在单个普通 `SKILL.md` 或单仓 `AGENTS.md`** 时生效：① L1 机械域/认知域分诊（确认服务真实缺口，可下沉代码则下沉，严禁认知代理测试）；② L2 隔离分支起草 + 委托 `writing-for-agents`；③ L3 仅在人工要求或存在非平凡取舍时运行 1 轮快速跨供应商审查（未要求则跳过 `context-audit` Mode 2b）；④ L4 纯文本净 diff + 3 行取舍/风险摘要待人工明确批准（免重型视觉闸门卡，仍为 HARD STOP）。
+  - **保留完整 5 步硬流程（F1–F5）与反漏洞共守不变量**：无人值守/后台/Agent 主动提案，或即便人工发起但触及 `core/soul.md`、共享协调/治理 Skill、定时/后台提示词、跨 Skill/跨仓治理的任何高爆炸半径改动，**强制走完整 F1–F5**（零错门禁与代码下沉 → 隔离起草 + `writing-for-agents` → 强制去框定跨供应商红队审查含第 0 项前提/层次掀底 → 按风险分级验证含如实 `pass`/`reject`/`inconclusive`/`unverified` 与显式 Mode 2b → 委托 `inline-visual` 的先拆台后立论可视化人工决策闸门）。双轨显式锁死五条硬不变量：**严禁自降级**（Agent 提案永不可自降入轻路径，高爆炸半径目标即使人工发起也不降级）、**零代理测试**、**绝不混入业务 PR**、**委托不内联**、**AI 绝不自合并/自推送/自发布/自解锁**。
+- **同步评估、文档与版本测试**：更新 [`skills/evolve-agent-rules/references/evaluation.md`](skills/evolve-agent-rules/references/evaluation.md)（补齐人工单 Skill 走轻路径、人工改 `core/soul.md`/定时提示词禁降级、Agent 主动提单 Skill 禁自降级 3 类核心正反用例），同步更新 [`skills/README.md`](skills/README.md) 与 [`README.md`](README.md) 一句话概述，并更新 3 处既有版本号回归单测（`0.1.32` → `0.1.33`），不新增任何锁死散文或行数上限的代理断言。
+- 未验证：本次已完成本地构建、镜像一致性检查（`--check`）、版本递增门禁（`--check-release-bump`）与单元测试；新版合并后的多客户端真实双轨自动路由率、反自降级实测、`context-audit` Mode 2b 隔离盲评、长期日常摩擦改善效果及 Web Marketplace 同步均未验证。
+
 ## [0.1.32] - 2026-12-07
 
 ### Changed — 收紧 `inline-visual` 的 L0 快路径优先级、L1 交付去重延迟与安全护栏

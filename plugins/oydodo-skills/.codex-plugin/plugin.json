@@ -1,6 +1,6 @@
 {
   "name": "oydodo-skills",
-  "version": "0.1.32",
+  "version": "0.1.33",
   "description": "Twenty-three curated skills plus an always-on Soul for sound judgment, first-principles and crux-first reasoning, domain modeling, fog-clearing exploration, CodeGraph repository navigation, primary-source research, prototyping, lean coding, hard-bug diagnosis, agent-instruction quality, manual session retros, explicit repo context audits, lightweight inline visuals, standalone visual reporting, direct prose writing, and technical documentation.",
   "skills": "./skills/",
   "interface": {
