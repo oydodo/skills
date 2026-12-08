@@ -8,8 +8,6 @@ on:
       - "CHANGELOG.md"
       - "skills/**"
       - "registry/skills.yaml"
-      - "registry/curation.yaml"
-      - "profiles/core.yaml"
       - "package.json"
       - "upstream/**"
       - ".gitmodules"

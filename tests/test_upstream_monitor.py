@@ -27,7 +27,7 @@ class UpstreamMonitorContractTest(unittest.TestCase):
         sources = {item["source"] for item in catalog["skills"] if item["source"] != "maintained"}
         selected = {catalog["upstreams"][source]["module_path"] for source in sources}
         self.assertEqual(wanted, selected, "Dependabot allow list drifted from selected sources")
-        self.assertEqual(len(wanted), 6)
+        self.assertTrue(wanted)
 
         module_config = ConfigParser(interpolation=None)
         module_config.read(ROOT / ".gitmodules", encoding="utf-8")

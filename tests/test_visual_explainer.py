@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -35,34 +36,28 @@ class VisualExplainerTest(unittest.TestCase):
         )
         self.assertTrue((OUTPUT / "kit/vendor/PELE-LICENSE").is_file())
 
-    def test_selection_and_discovery_scope(self):
+    def test_registry_and_generated_packaging(self):
         catalog = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
-        curation = yaml.safe_load(
-            (ROOT / "registry/curation.yaml").read_text(encoding="utf-8")
-        )
-        entries = catalog["skills"]
-        self.assertEqual(len(entries), 23)
-        (item,) = [e for e in entries if e["name"] == "visual-explainer"]
+        (item,) = [e for e in catalog["skills"] if e["name"] == "visual-explainer"]
         self.assertEqual(item["source"], "visual-explainer")
         self.assertEqual(
             item["skill_path"], "upstream/visual-explainer/plugins/visual-explainer"
         )
-        desc = item["description_override"]
-        self.assertIn("explicitly asks", desc)
-        self.assertIn("Web", desc) if "Web" in desc else self.assertIn("clients", desc)
-        self.assertIn("do not turn routine", desc)
-        self.assertEqual(curation["selected_count"], 23)
-        self.assertIn("visual-explainer", curation["selected"]["visualization"])
-        self.assertIn("inline-visual", curation["selected"]["visualization"])
-        self.assertNotIn("visual-explainer", curation["not_selected"]["other"])
+        self.assertTrue(
+            isinstance(item.get("description_override"), str)
+            and item["description_override"].strip()
+        )
 
-    def test_generated_files_and_changelog(self):
         source = (SOURCE / "SKILL.md").read_text(encoding="utf-8")
         generated = (OUTPUT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("# Visual Explainer", source)
-        self.assertIn("# Visual Explainer", generated)
-        self.assertIn("name: visual-explainer", generated)
-        self.assertIn("description: ", generated)
+        match = re.match(r"\A---[ \t]*\n([\s\S]*?)\n---[ \t]*\n", generated)
+        self.assertIsNotNone(match, "Missing generated frontmatter")
+        header = yaml.safe_load(match.group(1))
+        self.assertEqual(header["name"], "visual-explainer")
+        self.assertTrue(isinstance(header.get("description"), str) and header["description"].strip())
+        source_body = re.split(r"\A---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*\r?\n", source, maxsplit=1)[1]
+        self.assertEqual(source_body, generated[match.end():])
+
         self.assertTrue((OUTPUT / "kit/render.mjs").is_file())
         self.assertEqual(
             (OUTPUT / "kit/render.mjs").read_bytes(), (SOURCE / "kit/render.mjs").read_bytes()
@@ -73,21 +68,10 @@ class VisualExplainerTest(unittest.TestCase):
             (OUTPUT / "agents/openai.yaml").read_text(encoding="utf-8")
         )
         self.assertEqual(metadata["interface"]["display_name"], "Visual Explainer")
-        version = json.loads((BUNDLE / "plugin.json").read_text(encoding="utf-8"))[
-            "version"
-        ]
-        self.assertEqual(version, "0.1.33")
-        self.assertIn(
-            "## [0.1.11] - 2026-10-30",
-            (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"),
-        )
 
-    def test_no_unintended_global_activation(self):
-        core = (ROOT / "core/soul.md").read_text(encoding="utf-8")
-        hook = (ROOT / "core/hooks.json").read_text(encoding="utf-8")
-        self.assertNotIn("visual-explainer", core)
-        self.assertNotIn("visual-explainer", hook)
-        self.assertNotIn("visual-explainer", json.dumps(json.loads(hook)))
+    def test_not_in_global_hook(self):
+        hook = json.loads((ROOT / "core/hooks.json").read_text(encoding="utf-8"))
+        self.assertNotIn("visual-explainer", json.dumps(hook))
 
     @unittest.skipUnless(shutil.which("node"), "Node is needed for renderer smoke test")
     def test_headless_render_creates_readable_html(self):

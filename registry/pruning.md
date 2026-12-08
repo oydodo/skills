@@ -12,7 +12,7 @@
 | DSH 项目专用 | 19 | 不进入通用精选 |
 | 其他未选中 | 10 | 按真实任务与效果再考虑 |
 | 自维护暂停 | 2 | codex-appserver-doctor、remote-html-preview |
-| Codas 排除 | 12 | 不与 Codas 项目内独立工作流混合 |
+| Codas 排除 | 12 | 含 10 个 `codas-*`、`code-explainer` 及历史项目内 `codas/codegraph`（区别于开源 `codegraph` 适配），不与通用精选混合 |
 
 ## 本轮取舍与保留边界
 
@@ -22,7 +22,7 @@
 - 新增自维护显式调用 Skill **`context-audit`**（18 → 19，归入 `agent-quality` 能力层，设 `disable-model-invocation: true` 与 `allow_implicit_invocation: false`）：面向跨仓 Agent 可读散文审计、机械规则转代码检查（linter/类型/CI/单测）与预注册盲评 A/B/C 消融验证；定时/无人值守运行强制只读、删改必须经人工把关，并在消融中保护低频或超纲专项 Skill 不被误删，与 `writing-for-agents`（单篇写作工艺）和 `retro`（单会话日志复盘）正交。
 - 新增自维护轻探路 Skill **`scout`**（17 → 18）：将多轮模糊问题探路与 Coordinator 调度解耦，1 页零 Tracker 设计；先锚定 `Destination` + `Out of scope`，每轮仅推 1–2 个 `Frontier` 探针并停放 `[fog]`，按需路由原生 Skill，复杂跨轮探索以扁平 `docs/notes/YYYY-MM-DD-<slug>.md` 原地翻态定案（不搬家、不污染父级 README）。
 - `interview-me` 升格为自维护 Skill（第三方 12 → 11，自维护 6 → 7，移除不再使用的 `upstream/addyosmani-agent-skills` submodule）：保留原 `addyosmani/agent-skills@aeac41d`（MIT）的全部核心访谈工艺，移除 5 个本仓未安装的外部下游 Skill 死指针，改接原生协作栈（`scout`、`research`、`prototype`、`grilling`）与扁平 `docs/notes/YYYY-MM-DD-<slug>.md` 约定。
-- `wayfinder` 退役（v0.1.22，取消单成员 `navigation` 层）：前置式长链决策盘问与实践先行、边探边修正的节奏冲突，在真实项目中未能跑通；退回 `not_selected.matt`，保留 `grilling`、`domain-modeling`、`prototype` 及三项工程质量 Skill。
+- `wayfinder` 退役（v0.1.22，取消单成员 `navigation` 层）：前置式长链决策盘问与实践先行、边探边修正的节奏冲突，在真实项目中未能跑通；退回未选清单（见 [本机盘点快照](installed-snapshot.md)），保留 `grilling`、`domain-modeling`、`prototype` 及三项工程质量 Skill。
 - `research` 升格为自维护 Skill（第三方 14 → 12，自维护 4 → 5）：原 Matt 上游版本仅 12 行且只要求派后台 Agent 查一手资料；改由 [`skills/research/SKILL.md`](../skills/research/SKILL.md) 独立维护，纳入正反两面证据等重记录（含否决理由、红线与盲区）、本质优先分层、默认持久化与无 Issue Tracker 依赖，使编排层只管调度、调研方法归属 `research` 本身。
 - `philosophical-foundation` 退役（19 → 18）：认识论与行动底色属于开局常驻，不适合作为按需触发 Skill；迁入单源 `core/soul.md` + `docs/soul/`，保留全部语义边界与反例评测资产。
 - `writing-for-agents`：专供 Agent 可读文档和 Skill 的指令质量治理；避免与普通技术写作重复。
@@ -32,4 +32,4 @@
 
 **停用原则**：先通过正例与负例检验二十三个 Skill 与常驻 Soul 的路由和实际行为，再做可逆剪枝。精选与 Plugin 分发并未改变旧版本机 80 项安装快照；不得声称客户端当前仅加载这二十三项。
 
-[精选清单](skills.yaml) · [历史盘点](curation.yaml) · [路由测试](../tests/core-routing.md) · [统一更新 SOP](../docs/skill-lifecycle.md)
+[精选清单](skills.yaml) · [本机盘点快照](installed-snapshot.md) · [其他来源核实](other-sources.md) · [路由测试](../tests/core-routing.md) · [统一更新 SOP](../docs/skill-lifecycle.md)

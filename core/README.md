@@ -13,4 +13,4 @@
 - **Plugin（Claude Code / Codex Plugin）**：构建自动打包 `core/soul.md` 与 `hooks/hooks.json`。它只是辅助判断的轻提示，不是安全控制；文件缺失时静默跳过（fail-open），这种做法不能套用到安全边界上。ChatGPT / Claude 网页端装了 Plugin 也不执行本地 Hook，需要开局生效时可手动将精炼的 `core/soul.md` 粘贴进 Project / Custom Instructions。
 - **原生 `.agents`（Codex / Pi / DSH）**：构建将 `core/soul.md` 同步镜像为 `.agents/SOUL.md`（不命名为 `AGENTS.md`，避免覆盖用户已有配置），**不含 Hook 或 Pi Extension**。客户端不会自动发现名为 `SOUL.md` 的文件，本地常驻需挂载到各客户端的全局指令入口（如 `~/.agents/AGENTS.md`、`~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.pi/agent/AGENTS.md`）。
 
-[深度思想源流](../docs/soul/README.md) · [选用配置](../profiles/core.yaml) · [Skill 索引](../registry/skills.yaml) · [剪枝状态](../registry/curation.yaml)
+[深度思想源流](../docs/soul/README.md) · [Skill 索引](../registry/skills.yaml) · [剪枝记录](../registry/pruning.md)

@@ -66,4 +66,4 @@
 ## 延展阅读与评测
 
 - 原著参考：John H. Holland, *Emergence: From Chaos to Order*（中译本《涌现：从混沌到有序》）。
-- 正反行为验收脚本（含 P6/P8/P10、涌现识别与四类伪涌现场景）：见 [`tests/core-routing.md`](../../tests/core-routing.md) 与 [`tests/test_semantic_boundaries.py`](../../tests/test_semantic_boundaries.py)。
+- 正反行为验收脚本（含 P6/P8/P10、涌现识别与四类伪涌现场景）：见 [`tests/core-routing.md`](../../tests/core-routing.md)。

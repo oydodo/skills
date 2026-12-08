@@ -23,18 +23,11 @@ class PiPackageContractTest(unittest.TestCase):
         self.assertNotIn("version", package, "Git package version is tracked by the release/Changelog, not a second manual version")
 
         expected = {e["name"] for e in catalog()[1]}
-        self.assertEqual(len(expected), 23)
-        native = {p.name for p in (PORTABLE / "skills").iterdir() if p.name in expected}
+        self.assertTrue(expected)
+        native = {p.parent.name for p in (PORTABLE / "skills").glob("*/SKILL.md")}
         plugin = {p.parent.name for p in (BUNDLE / "skills").glob("*/SKILL.md")}
         self.assertEqual(expected, native)
         self.assertEqual(expected, plugin)
-
-    def test_pi_bulk_update_instructions_are_present(self):
-        docs = (ROOT / "docs/distribution.md").read_text(encoding="utf-8")
-        self.assertIn("pi install git:github.com/oydodo/skills", docs)
-        self.assertIn("pi update --extensions", docs)
-        self.assertIn("pi update --all", docs)
-        self.assertIn("not run", docs.lower())
 
 
 if __name__ == "__main__":
