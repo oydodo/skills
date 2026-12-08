@@ -1,5 +1,5 @@
 interface:
   display_name: Context Audit
-  short_description: Audit repo agent prose, replace rules with checks, and run blinded A/B/C ablation.
+  short_description: Read-only audit of repo agent context, enforcers, proxy tests, and drift.
 policy:
   allow_implicit_invocation: false

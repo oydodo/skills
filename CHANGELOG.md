@@ -6,6 +6,20 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.34] - 2026-12-08
+
+### Changed — 大幅精简 `context-audit` 为纯静态只读上下文审计并补齐双向校验，解耦单改动盲检至 `evolve-agent-rules`
+
+- 情景：在真实仓库实践与审计反思中发现，原 `context-audit` 将“定期只读静态审计（Mode 1）”与“全仓 3 臂 × 3 复现 A/B/C 消融（Mode 2a）”及“单改动盲检（Mode 2b）”硬绑在同一份 61 行重文档里：全仓 3×3 消融成本过高且从未形成日常闭环，反而掩盖了静态审计中两类高频盲区——既漏掉了被引用的非 `.md` 静态资产漂移、手工同步的多源并行清单与边界/命名冲突，也缺乏对称识别“锁死 Markdown 字面措辞的子串测试、焊死并行清单的 parity test 及数字代理测试”和低成本现实抽检（生效配置 + 近期 `git log --stat`）的机制；与此同时，单改动盲检本质上属于 `evolve-agent-rules` F4 的高影响面验证步骤，挂在显式手动 Skill `context-audit` 下反而制造了不必要的跨 Skill 耦合。本次改动服务 [PRODUCT.md](PRODUCT.md)“少而精”与“独立触发、按需联动，不做强制流水线”方向，**刻意不动 `core/soul.md`、`core/hooks.json`、`upstream/`、`profiles/core.yaml` 与无关单测**。
+- **大幅精简 [`skills/context-audit/SKILL.md`](skills/context-audit/SKILL.md)（61 行 → 40 行，移除 Mode 1 / Mode 2 分叉与全仓 3×3 Mode 2a）**：
+  - 保留 `disable-model-invocation: true` / `allow_implicit_invocation: false` 显式调用与默认只读/人工把关边界，明列 4 条底层原则（单一真源、机械归代码与零代理测试、核验现实不信声明、默认只读与人工批准）。
+  - 收敛为两步对称核查 + 三桶输出：① 真源与上下文去重盘点（覆盖被引用的非 `.md` 静态资产漂移、≥2 手工同步并行清单及同路径冲突写层级/重名裸链歧义）；② 只读双向约束与现实核查（删前 grep 保护运行时解析 Markdown，同步排查虚假弱检查/缺失脚本、锁字面/parity/代理测试以及生效配置与近期 `git log --stat`）；③ 三互斥桶分类（删/转检查/留）与人工把关行动清单，并明确排除业务脚本逻辑调试与跨软链深扫外部兄弟仓库。同步收紧 [`skills/context-audit/agents/openai.yaml`](skills/context-audit/agents/openai.yaml) 与 [`skills/context-audit/references/evaluation.md`](skills/context-audit/references/evaluation.md)。
+- **将轻量单改动盲检解耦迁入 `evolve-agent-rules`**：
+  - 新增按需参考 [`skills/evolve-agent-rules/references/blinded-check.md`](skills/evolve-agent-rules/references/blinded-check.md)，收敛单改动 `before` vs `after` 盲检协议（独立临时克隆、预注册通过门槛、1–2 真实失败场景 + ≥1 负控与去考试化措辞、真实轨迹与宿主上下文泄漏审计、跨供应商盲评与诚实 `pass`/`reject`/`inconclusive`/`unverified` 结论）。
+  - 更新 [`skills/evolve-agent-rules/SKILL.md`](skills/evolve-agent-rules/SKILL.md) 与 [`skills/evolve-agent-rules/references/evaluation.md`](skills/evolve-agent-rules/references/evaluation.md)，将 F4 高影响面验证改为显式授权后按需加载 `references/blinded-check.md`，移除对 `context-audit Mode 2b` 的耦合委托。
+- **同步文档、受影响单测与构建镜像**：更新 [`README.md`](README.md)、[`skills/README.md`](skills/README.md)、[`skills/skill-composer/SKILL.md`](skills/skill-composer/SKILL.md)、[`tests/core-routing.md`](tests/core-routing.md)；仅更新直接受本次改动影响的 `tests/test_semantic_boundaries.py` 中 `test_context_audit_maintained_explicit_only_contract`（移除过时的 Mode 1/2 字面锁、保留契约与镜像一致性断言）及 3 处既有版本号回归单测（`0.1.33` → `0.1.34`）；通过 `scripts/build_plugins.py --write` 重建 `.agents/` 与 `plugins/oydodo-skills/` 镜像。
+- 未验证：本次仅完成本地构建、镜像一致性检查（`--check`）、版本递增门禁（`--check-release-bump`）与单元测试；新版 `context-audit` 与 `evolve-agent-rules`（含 `references/blinded-check.md`）在多客户端的真实触发率、静态审计实际检出效果及 Web Marketplace 同步均未验证（`unverified`）。
+
 ## [0.1.33] - 2026-12-07
 
 ### Changed — 为 `evolve-agent-rules` 引入“交互轻路径 vs. 完整 5 步硬流程”双轨分流，旨在降低人工小改单 Skill 摩擦并约束自降级风险
