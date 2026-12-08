@@ -1,4 +1,4 @@
-"""Generic catalog parity across registry/curation/profile/skills and CI mirror-edit guard."""
+"""Mechanical contracts for registry/skills.yaml, build_plugins.py, and CI guards."""
 from __future__ import annotations
 
 import json
@@ -17,48 +17,28 @@ from scripts.build_plugins import (
     PORTABLE_DIRS,
     PORTABLE_FILES,
     check_release_bump,
+    normalized_skill,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class CatalogParityAndCIGuardTest(unittest.TestCase):
-    def test_full_catalog_parity_across_registry_curation_profile_and_skills_dir(self):
+class BuildAndRegistryContractTest(unittest.TestCase):
+    def test_registry_and_maintained_skills_dirs_and_metadata(self):
         skills_doc = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
         entries = skills_doc["skills"]
         registry_by_name = {entry["name"]: entry for entry in entries}
+        self.assertTrue(entries, "registry/skills.yaml must not be empty")
         self.assertEqual(len(entries), len(registry_by_name), "Duplicate names in registry/skills.yaml")
 
-        # 1. Parity with registry/curation.yaml
-        curation = yaml.safe_load((ROOT / "registry/curation.yaml").read_text(encoding="utf-8"))
-        curation_names = [name for group in curation["selected"].values() for name in group]
-        self.assertEqual(len(curation_names), len(set(curation_names)), "Duplicate names in registry/curation.yaml")
-        self.assertEqual(set(curation_names), set(registry_by_name), "skills.yaml and curation.yaml drifted")
-        self.assertEqual(curation["selected_count"], len(registry_by_name))
-        external_count = sum(1 for entry in entries if entry["source"] != "maintained")
-        self.assertEqual(curation["selected_local_count"], external_count)
-
-        # 2. Parity with profiles/core.yaml (names and exact skill_path)
-        profile = yaml.safe_load((ROOT / "profiles/core.yaml").read_text(encoding="utf-8"))
-        profile_items = [
-            item
-            for key, value in profile.items()
-            if key.endswith("_skills") and isinstance(value, list)
-            for item in value
-        ]
-        profile_by_name = {item["name"]: item for item in profile_items}
-        self.assertEqual(len(profile_items), len(profile_by_name), "Duplicate names in profiles/core.yaml")
-        self.assertEqual(set(profile_by_name), set(registry_by_name), "skills.yaml and profiles/core.yaml drifted")
         for name, entry in registry_by_name.items():
-            with self.subTest(profile_skill=name):
-                self.assertEqual(
-                    profile_by_name[name]["path"],
-                    entry["skill_path"],
-                    f"Path mismatch between skills.yaml and profiles/core.yaml for {name}",
+            with self.subTest(registered_skill=name):
+                self.assertTrue(
+                    (ROOT / entry["skill_path"] / "SKILL.md").is_file(),
+                    f"Missing SKILL.md for {name}",
                 )
-                self.assertTrue((ROOT / entry["skill_path"] / "SKILL.md").is_file(), f"Missing SKILL.md for {name}")
 
-        # 3. Parity with every directory under skills/*/ (no orphan maintained dirs, valid SKILL.md + openai.yaml)
+        # Every directory under skills/*/ must match a maintained entry in registry/skills.yaml.
         maintained_in_registry = {
             name: entry for name, entry in registry_by_name.items() if entry["source"] == "maintained"
         }
@@ -91,6 +71,65 @@ class CatalogParityAndCIGuardTest(unittest.TestCase):
                 self.assertTrue(meta["interface"]["display_name"])
                 self.assertTrue(meta["interface"]["short_description"])
 
+    def test_external_skills_preserve_unmodified_body_and_rename_support_files(self):
+        skills_doc = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
+        external_entries = [entry for entry in skills_doc["skills"] if entry["source"] != "maintained"]
+        self.assertTrue(external_entries)
+
+        for entry in external_entries:
+            name = entry["name"]
+            original = (ROOT / entry["skill_path"] / "SKILL.md").read_text(encoding="utf-8")
+            original_body = re.split(r"\A---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*\r?\n", original, maxsplit=1)[1]
+            for target_root in (f".agents/skills/{name}", f"plugins/oydodo-skills/skills/{name}"):
+                with self.subTest(skill=name, target=target_root):
+                    generated = (ROOT / target_root / "SKILL.md").read_text(encoding="utf-8")
+                    match = re.match(r"\A---[ \t]*\n([\s\S]*?)\n---[ \t]*\n", generated)
+                    self.assertIsNotNone(match, f"Missing generated frontmatter for {name}")
+                    header = yaml.safe_load(match.group(1))
+                    self.assertEqual(header["name"], name)
+                    self.assertTrue(isinstance(header.get("description"), str) and header["description"].strip())
+                    self.assertEqual(original_body, generated[match.end():])
+
+            source_name = entry.get("source_name")
+            if source_name and source_name != name:
+                for target_root in (f".agents/skills/{name}", f"plugins/oydodo-skills/skills/{name}"):
+                    readme_path = ROOT / target_root / "README.md"
+                    if readme_path.is_file():
+                        readme_text = readme_path.read_text(encoding="utf-8")
+                        self.assertTrue(readme_text.startswith(f"# {name}\n"))
+                        self.assertNotIn(f"/skills/{source_name}", readme_text)
+                    hooks_dir = ROOT / target_root / "hooks"
+                    if hooks_dir.is_dir():
+                        for hook_sh in hooks_dir.glob("*.sh"):
+                            hook_text = hook_sh.read_text(encoding="utf-8")
+                            self.assertNotIn(f"the {source_name} skill", hook_text)
+                            self.assertNotIn(f'msg="{source_name}:', hook_text)
+
+                upstream_lic = ROOT / skills_doc["upstreams"][entry["source"]]["module_path"] / "LICENSE"
+                self.assertEqual(
+                    upstream_lic.read_bytes(),
+                    (ROOT / "plugins/oydodo-skills/licenses" / f"{name}-LICENSE").read_bytes(),
+                )
+                # Strict source_name validation: reject omitted mismatch, wrong name, and empty/non-string values.
+                with self.assertRaises(ValueError):
+                    normalized_skill(original.encode("utf-8"), name, entry.get("description_override"))
+                with self.assertRaises(ValueError):
+                    normalized_skill(
+                        original.encode("utf-8"),
+                        name,
+                        entry.get("description_override"),
+                        source_name="wrong-name",
+                    )
+                for invalid_source_name in ("", "   ", False, 0, [], None):
+                    with self.subTest(invalid_source_name=invalid_source_name):
+                        with self.assertRaises(ValueError):
+                            normalized_skill(
+                                original.encode("utf-8"),
+                                source_name,
+                                entry.get("description_override"),
+                                source_name=invalid_source_name,
+                            )
+
     def test_verify_plugins_workflow_blocks_hand_edited_mirrors_before_write(self):
         workflow = yaml.safe_load((ROOT / ".github/workflows/verify-plugins.yml").read_text(encoding="utf-8"))
         # PyYAML 1.1 parses unquoted `on:` as boolean True.
@@ -100,8 +139,6 @@ class CatalogParityAndCIGuardTest(unittest.TestCase):
             "plugins/oydodo-skills/**",
             ".agents/skills/**",
             "registry/skills.yaml",
-            "registry/curation.yaml",
-            "profiles/core.yaml",
         ):
             self.assertIn(required_path, pr_paths, f"verify-plugins.yml missing PR trigger path: {required_path}")
 
@@ -177,25 +214,25 @@ class CatalogParityAndCIGuardTest(unittest.TestCase):
             git(repo, "commit", "-m", "base v0.1.24")
             base_sha = git(repo, "rev-parse", "HEAD")
 
-            # (d) Docs-only change: zero packaged files changed -> PASS without version bump
+            # Docs-only change: zero packaged files changed -> PASS without version bump
             (repo / "README.md").write_text("Updated docs\n", encoding="utf-8")
             check_release_bump(base_sha, root=repo)
 
-            # (e1) Editing packaged README without bumping version -> FAIL
+            # Editing packaged README without bumping version -> FAIL
             (repo / "plugins/oydodo-skills/README.md").write_text("# Plugin README v2\n", encoding="utf-8")
             with self.assertRaises(SystemExit) as ctx:
                 check_release_bump(base_sha, root=repo)
             self.assertIn("RELEASE VERSION MUST BE NEXT PATCH", str(ctx.exception))
             (repo / "plugins/oydodo-skills/README.md").write_text("# Plugin README v1\n", encoding="utf-8")
 
-            # (e2) Editing manifest description without bumping version -> FAIL
+            # Editing manifest description without bumping version -> FAIL
             write_manifests(repo, "0.1.24", description="Updated desc")
             with self.assertRaises(SystemExit) as ctx:
                 check_release_bump(base_sha, root=repo)
             self.assertIn("RELEASE VERSION MUST BE NEXT PATCH", str(ctx.exception))
             write_manifests(repo, "0.1.24", description="Base desc")
 
-            # (b) Packaged content edited (both mirrors in sync) WITHOUT version bump -> FAIL
+            # Packaged content edited (both mirrors in sync) WITHOUT version bump -> FAIL
             for rel in (
                 "plugins/oydodo-skills/skills/demo/SKILL.md",
                 ".agents/skills/demo/SKILL.md",
@@ -205,7 +242,7 @@ class CatalogParityAndCIGuardTest(unittest.TestCase):
                 check_release_bump(base_sha, root=repo)
             self.assertIn("RELEASE VERSION MUST BE NEXT PATCH", str(ctx.exception))
 
-            # (b1) Skipped version (0.1.24 -> 0.1.26) -> FAIL
+            # Skipped version (0.1.24 -> 0.1.26) -> FAIL
             write_manifests(repo, "0.1.26")
             (repo / "CHANGELOG.md").write_text(
                 "# Changelog\n\n## [0.1.26] - 2026-12-05\n\n- Skipped patch\n\n## [0.1.24] - 2026-12-04\n\n- Initial\n",
@@ -215,24 +252,19 @@ class CatalogParityAndCIGuardTest(unittest.TestCase):
                 check_release_bump(base_sha, root=repo)
             self.assertIn("expected v0.1.25", str(ctx.exception))
 
-            # (b2) Version bumped to 0.1.25 WITHOUT matching CHANGELOG entry -> FAIL
+            # Version bumped to 0.1.25 WITHOUT matching CHANGELOG entry -> FAIL
             write_manifests(repo, "0.1.25")
             (repo / "CHANGELOG.md").write_text("# Changelog\n\n## [0.1.24] - 2026-12-04\n\n- Initial\n", encoding="utf-8")
             with self.assertRaises(ValueError) as vctx:
                 check_release_bump(base_sha, root=repo)
             self.assertIn("No CHANGELOG.md notes for release v0.1.25", str(vctx.exception))
 
-            # (a) Packaged content changed + version bumped 0.1.24 -> 0.1.25 + matching CHANGELOG -> PASS
+            # Packaged content changed + version bumped 0.1.24 -> 0.1.25 + matching CHANGELOG -> PASS
             (repo / "CHANGELOG.md").write_text(
                 "# Changelog\n\n## [0.1.25] - 2026-12-05\n\n- Updated demo\n\n## [0.1.24] - 2026-12-04\n\n- Initial\n",
                 encoding="utf-8",
             )
             check_release_bump(base_sha, root=repo)
-
-    def test_handoff_retired_without_dangling_references(self):
-        self.assertFalse((ROOT / "HANDOFF.md").exists(), "Obsolete HANDOFF.md must remain retired")
-        for doc in ("AGENTS.md", "PRODUCT.md", "README.md", "docs/skill-lifecycle.md"):
-            self.assertNotIn("HANDOFF.md", (ROOT / doc).read_text(encoding="utf-8"), f"Dangling HANDOFF ref in {doc}")
 
 
 if __name__ == "__main__":

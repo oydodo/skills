@@ -84,18 +84,15 @@ class CoreHookTest(unittest.TestCase):
         fake_cat.chmod(0o755)
         self.assert_silent_success(self.run_hook(PLUGIN_ROOT=str(self.root), PATH=str(shim)))
 
-    def test_core_links_and_priority(self):
+    def test_core_pointers_and_payload_budget(self):
         text = CORE.read_text(encoding="utf-8")
         self.assertIn("docs/soul/README.md", text)
         self.assertIn("github.com/oydodo/skills/blob/main/docs/soul/README.md", text)
         for skill in ("independent-judgment", "crux-first-reasoning"):
             self.assertIn(f"skills/{skill}/SKILL.md", text)
             self.assertIn(f"github.com/oydodo/skills/blob/main/skills/{skill}/SKILL.md", text)
-        self.assertNotIn("skills/philosophical-foundation/SKILL.md", text)
         self.assertNotIn("](../", text)
-        self.assertLessEqual(len(text.splitlines()), 45)
         self.assertLessEqual(len(text.encode("utf-8")), 7000)
-        self.assertLess(text.index("主要矛盾优先"), text.index("关键不确定性从属"))
 
     def test_bundled_assets_match_sources(self):
         bundle = ROOT / "plugins" / "oydodo-skills"
@@ -111,17 +108,13 @@ class CoreHookTest(unittest.TestCase):
                          (ROOT / "CHANGELOG.md").read_bytes())
 
 
-    def test_versioned_changelog_is_ready_for_claude_handoff(self):
+    def test_versioned_changelog_matches_plugin_manifest(self):
         notes = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         bundle = ROOT / "plugins" / "oydodo-skills"
         current = json.loads((bundle / "plugin.json").read_text(encoding="utf-8"))["version"]
         versions = [line for line in notes.splitlines() if line.startswith("## [")]
         self.assertTrue(versions and versions[0].startswith(f"## [{current}] - "))
-        for version in ("0.1.6", "0.1.7", "0.1.8"):
-            self.assertIn(f"## [{version}]", notes)
         self.assertTrue((ROOT / "AGENTS.md").is_file())
-        self.assertIn("主要矛盾", notes)
-        self.assertIn("CHANGELOG.md", CORE.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

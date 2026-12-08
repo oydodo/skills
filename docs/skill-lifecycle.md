@@ -14,9 +14,9 @@
 
 ## 2. 新增 Skill：统一七步
 
-1. **筛选**：记录用户场景、与现有 Skill 的区别、正例/反例触发、能力依赖和许可。是否精选以 `registry/curation.yaml` 为准。
+1. **筛选**：记录用户场景、与现有 Skill 的区别、正例/反例触发、能力依赖和许可。是否精选以 `registry/skills.yaml` 为准，取舍理由记入 `registry/pruning.md`。
 2. **确定唯一来源**：自研/工具适配编辑 `skills/<name>/`；上游 Skill 使用 `git submodule add -b <branch> <url> upstream/<repo>`，选定并**固定具体提交**。仅通过 `.gitmodules` 声明分支不代表持续跟踪。
-3. **登记**：在 `registry/skills.yaml` 添加一个精选条目（名称、来源、路径、分类、能力层）；必要时设置 `description_override`。更新 `registry/curation.yaml` 和 `profiles/core.yaml` 的相关条目，避免触发范围冲突。
+3. **登记**：在 `registry/skills.yaml` 添加一个精选条目（名称、来源、路径、分类、能力层）；必要时设置 `description_override`，并核对既有条目的触发描述以避免触发范围冲突。
 4. **说明与许可**：更新 README、分发文档及受影响的 Plugin/Marketplace 描述和数量；上游 Skill 保留许可证、版本与 pinned commit；外部工具适配说明它**不会**自动安装二进制、MCP 服务或索引。
 5. **测试**：至少验证 `SKILL.md`、元数据、资源、许可、正负触发用例与三端打包（原生 `.agents`、ChatGPT、Claude）。需要 Node、浏览器、CLI 或 MCP 的能力，应另外记录真实运行验收，不能用构建成功代替。
 6. **版本记录**：先在根目录 `CHANGELOG.md` 创建**下一补丁版本**的说明（为什么引入、来源和固定版本、能力边界、未验证内容）；Plugin 版本与生成目录由构建脚本同步（规则见 [AGENTS.md](../AGENTS.md)）。
