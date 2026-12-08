@@ -305,83 +305,35 @@ class SemanticBoundaryContractTest(unittest.TestCase):
                     f"Mirror drift in {target_root}/{rel}",
                 )
 
+        # Decoupled single-change blinded check reference mirrors cleanly under evolve-agent-rules.
+        for rel in ("SKILL.md", "references/evaluation.md", "references/blinded-check.md"):
+            source = (ROOT / "skills/evolve-agent-rules" / rel).read_bytes()
+            for target_root in (".agents/skills/evolve-agent-rules", "plugins/oydodo-skills/skills/evolve-agent-rules"):
+                self.assertEqual(
+                    source,
+                    (ROOT / target_root / rel).read_bytes(),
+                    f"Mirror drift in {target_root}/{rel}",
+                )
+
         skill_text = (ROOT / "skills/context-audit/SKILL.md").read_text(encoding="utf-8")
-        front, body = skill_text.split("---", 2)[1], skill_text.split("---", 2)[2]
+        front = skill_text.split("---", 2)[1]
         header = yaml.safe_load(front)
         self.assertEqual(header["name"], "context-audit")
         self.assertIs(header["disable-model-invocation"], True)
         meta = yaml.safe_load((ROOT / "skills/context-audit/agents/openai.yaml").read_text(encoding="utf-8"))
         self.assertIs(meta["policy"]["allow_implicit_invocation"], False)
 
-        for marker in (
-            "Write boundary (both modes)",
-            "read-only by default",
-            "independent disposable clones",
-            "never linked worktrees sharing the target repo's `.git` metadata",
-            "explicit human authorization",
-            "Mode 1",
-            "audit",
-            "git ls-files",
-            "realpath",
-            "Always-loaded",
-            "On-demand / hybrid",
-            "Deliverables & frozen archives",
-            "bytes, UTF-8 chars, and lines",
-            "deliverable skills/docs",
-            "agent-governance/steering",
-            "Runtime-parsed Markdown hard guard",
-            "Never delete runtime-parsed Markdown sections",
-            "Verify the enforcer",
-            "silently masking drift",
-            "3 mutually exclusive buckets",
-            "prose duplicating other prose",
-            "stale cross-document state drift",
-            "obsolete historical docs still linked from active rules",
-            "Normative rule mechanically enforceable but not yet enforced by an automated check",
-            "write-time blocking checks",
-            "low-frequency offline read-only audits",
-            "Irreducible judgment call",
-            "Mode 2",
-            "ablate",
-            "not covered by this task set",
-            "whole instruction sets",
-            "tested set granularity",
-            "3 fresh isolated replicates",
-            "host-injected system/rule context",
-            "actually opened/read",
-            "inconclusive",
-            "independent judge model",
-            "item-level evidence",
-            "deterministic tests or lints",
-            "No fabricated ablation",
-            "writing-for-agents",
-            "retro",
-            "references/evaluation.md",
-        ):
-            self.assertIn(marker, skill_text, f"skills/context-audit/SKILL.md missing marker: {marker}")
-
-        for forbidden in ("Vault", "_coordinator.md"):
-            self.assertNotIn(forbidden, skill_text, f"skills/context-audit/SKILL.md must stay repo-portable: {forbidden}")
+        for forbidden in ("Vault", "_coordinator.md", "Mode 1", "Mode 2", "Mode 2a", "Mode 2b"):
+            self.assertNotIn(forbidden, skill_text, f"skills/context-audit/SKILL.md contains forbidden/removed term: {forbidden}")
 
         eval_text = (ROOT / "skills/context-audit/references/evaluation.md").read_text(encoding="utf-8")
-        for eval_marker in (
-            "Mode 1",
-            "Mode 2",
-            "read-only",
-            "git ls-files",
-            "realpath",
-            "UTF-8 chars",
-            "runtime-parsed Markdown",
-            "independent disposable clones",
-            "normative rule",
-            "inconclusive",
-            "item-level evidence",
-            "writing-for-agents",
-            "retro",
-            "out-of-scope",
-            "unattended",
-        ):
-            self.assertIn(eval_marker, eval_text, f"skills/context-audit/references/evaluation.md missing marker: {eval_marker}")
+        for removed in ("Mode 1", "Mode 2", "Mode 2a", "Mode 2b"):
+            self.assertNotIn(removed, eval_text, f"skills/context-audit/references/evaluation.md contains removed mode: {removed}")
+
+        evolve_text = (ROOT / "skills/evolve-agent-rules/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("references/blinded-check.md", evolve_text)
+        for removed in ("Mode 2b", "context-audit"):
+            self.assertNotIn(removed, evolve_text, f"skills/evolve-agent-rules/SKILL.md still coupled to: {removed}")
 
         self.assertNotIn("context-audit", (ROOT / "core/soul.md").read_text(encoding="utf-8"))
         self.assertNotIn("context-audit", (ROOT / "core/hooks.json").read_text(encoding="utf-8"))

@@ -10,7 +10,7 @@ description: "Dynamically compose 2+ capability layers or stages across the 23-s
 ## 3-Tier Suite Map (23 Skills: Gap → Skill → Handoff Output)
 
 - **Tier 3 · Meta-Composer (this skill):** `skill-composer` — multi-layer gap → minimal stage chain → atomic handoff.
-- **Tier 2 · Middle Hard Pipeline:** `evolve-agent-rules` — agent-instruction behavioral change → Light Path or Full 5-Step Pipeline → Human Decision Gate (delegates craft to `writing-for-agents` & eval to `context-audit`).
+- **Tier 2 · Middle Hard Pipeline:** `evolve-agent-rules` — agent-instruction behavioral change → Light Path or Full 5-Step Pipeline → Human Decision Gate (delegates craft to `writing-for-agents` & visuals to `inline-visual`; loads `references/blinded-check.md` on demand for authorized high-reach verification).
 - **Tier 1 · Atomic Building Blocks (21):**
   - *Judgment & Framing:*
     - Unchecked premise / dubious directive → `independent-judgment` → evidence-backed pushback or scoped go-ahead.
@@ -29,7 +29,7 @@ description: "Dynamically compose 2+ capability layers or stages across the 23-s
   - *Agent Quality:*
     - Agent-doc craft / audit → `writing-for-agents` → sharpened triggers, disclosure & completion bounds.
     - Explicit session retrospective → `retro` *(manual-only)* → evidence-backed env/rule improvements.
-    - Explicit repo prose audit / blinded ablation → `context-audit` *(manual/scheduled)* → read-only scorecard or blinded verdict.
+    - Explicit repo context / check audit → `context-audit` *(manual/scheduled)* → read-only 3-bucket action list.
   - *Writing & Presentation:*
     - "What X is" definition / README lead → `crux-first-writing` → essence-first core prose (runs before style skills).
     - Sharp English/Chinese essay or critique → `direct-prose` → stance-clear plain prose.
