@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "oydodo-skills",
-  "version": "0.1.35",
+  "version": "0.1.36",
   "description": "Twelve self-maintained skills plus an always-on Soul for sound judgment, first-principles and crux-first reasoning, requirements interviews, fog-clearing exploration, primary-source research, optional CodeGraph repository navigation, explicit repo context audits, control-plane rule governance, dynamic skill composition, lightweight inline visuals, crux-first writing, and direct prose.",
   "author": {
     "name": "oydodo",

@@ -17,4 +17,4 @@ DO NOT edit here. Edit registry/skills.yaml, maintained skills, or any pinned su
 | inline-visual | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | direct-prose | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 
-All bundled skills are maintained in this repository (per-skill upstream notices, if any, stay inside each skill directory). No MCP servers are installed. An optional fail-open SessionStart hook loads the core principles on supported local Agent runtimes.
+All bundled skills are maintained in this repository (per-skill upstream notices, if any, stay inside each skill directory). No MCP servers are installed. Optional fail-open SessionStart and SubagentStart hooks load the core principles on supported local Agent runtimes.

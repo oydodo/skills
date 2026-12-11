@@ -166,13 +166,19 @@ def rewrite_renamed_support_file(content: bytes, relfile: Path, source_name: str
     return text.encode("utf-8")
 
 
-def copy_core(stage: Path) -> None:
-    """Package one canonical Soul plus its fail-open SessionStart hook."""
-    rules = ROOT / "core" / "soul.md"
-    hooks = ROOT / "core" / "hooks.json"
+def copy_core(stage: Path, *, root: Path = ROOT) -> None:
+    """Package one canonical Soul plus its fail-open SessionStart and SubagentStart hooks."""
+    rules = root / "core" / "soul.md"
+    hooks = root / "core" / "hooks.json"
     if any(not p.is_file() or p.is_symlink() for p in (rules, hooks)):
         raise ValueError("Missing or unsafe core/soul.md or core/hooks.json")
-    content = rules.read_text(encoding="utf-8")
+    raw = rules.read_bytes()
+    if b"\x00" in raw:
+        raise ValueError("Always-on soul must not contain NUL bytes")
+    try:
+        content = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("Always-on soul must be valid UTF-8") from exc
     for pointer in (
         "docs/soul/README.md",
         "skills/independent-judgment/SKILL.md",
@@ -181,14 +187,19 @@ def copy_core(stage: Path) -> None:
         if pointer not in content:
             raise ValueError(f"Always-on soul is missing reference: {pointer}")
     payload = json.loads(hooks.read_text(encoding="utf-8"))
-    groups = payload.get("hooks", {}).get("SessionStart", [])
-    if len(groups) != 1 or len(groups[0].get("hooks", [])) != 1:
-        raise ValueError("Expected one fail-open SessionStart command hook")
-    handler = groups[0]["hooks"][0]
-    command = handler.get("command")
-    if (handler.get("type") != "command" or not isinstance(command, str)
-            or "core/soul.md" not in command or "exit 0" not in command):
-        raise ValueError("Core Hook must read the packaged soul and fail open")
+    for event in ("SessionStart", "SubagentStart"):
+        groups = payload.get("hooks", {}).get(event, [])
+        if len(groups) != 1 or len(groups[0].get("hooks", [])) != 1:
+            raise ValueError(f"Expected one fail-open {event} command hook")
+        handler = groups[0]["hooks"][0]
+        command = handler.get("command")
+        if (handler.get("type") != "command" or not isinstance(command, str)
+                or "core/soul.md" not in command or "exit 0" not in command):
+            raise ValueError(f"Core {event} Hook must read the packaged soul and fail open")
+        if event == "SubagentStart" and (
+            "hookSpecificOutput" not in command or "additionalContext" not in command
+        ):
+            raise ValueError("SubagentStart Hook must emit hookSpecificOutput.additionalContext JSON")
     for source, relative in ((rules, "core/soul.md"), (hooks, "hooks/hooks.json")):
         dest = stage / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -302,8 +313,8 @@ def make_tree(stage: Path) -> list[str]:
         + "\n".join(origin)
         + "\n\n"
         + license_note
-        + "No MCP servers are installed. An optional fail-open SessionStart hook "
-        "loads the core principles on supported local Agent runtimes.\n"
+        + "No MCP servers are installed. Optional fail-open SessionStart and SubagentStart hooks "
+        "load the core principles on supported local Agent runtimes.\n"
     )
     (stage / "SOURCES.md").write_text(provenance, encoding="utf-8")
     return [e["name"] for e in entries]

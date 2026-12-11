@@ -6,6 +6,22 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.36] - 2026-12-11
+
+### Added — 为 `core/hooks.json` 补充 fail-open `SubagentStart` Hook，向子 Agent 统一注入 `core/soul.md`
+
+- 情景：`SessionStart` Hook 仅覆盖主线程启动/恢复/清除/压缩/分叉，不向派生出的子 Agent 传递上下文；在 Claude Code 中，内置 `Explore`/`Plan`/`web-fetch` 子 Agent 及声明 `omitClaudeMd: true` 的自定义子 Agent 还会显式跳过 `CLAUDE.md`，导致子 Agent 在未加载 Soul 的状态下工作。经一手查证 Claude Code 官方 Hooks 文档（`code.claude.com/docs/en/hooks.md`）、Codex 官方 Hooks 文档（`developers.openai.com/codex/hooks.md`）及上游实现协议，确认 Claude Code `SubagentStart` 不接收裸纯文本 stdout，必须输出 `{"hookSpecificOutput":{"hookEventName":"SubagentStart","additionalContext":"..."}}` JSON，而 Codex 同时兼容该 JSON 格式。本次改动基于 `v0.1.35`（12 项自维护主包、全仓零 Git submodule）增量补充，服务 [PRODUCT.md](PRODUCT.md)“一个来源，多端分发”与“保留已有 Plugin Hook、不造跨端 Hook 适配层”的取舍，仅在现有 `core/hooks.json` 内补充标准事件，**零改动 `core/soul.md`、`skills/` 与 `registry/`**。
+- **更新 [`core/hooks.json`](core/hooks.json)**：
+  - 保留原有 `SessionStart` 纯文本 Hook 行为，并为 `SessionStart` 与 `SubagentStart` 统一加固 `trap '' PIPE;` 及最终输出 `2>/dev/null || :`，防止消费端提前关闭 stdout 管道触发 `SIGPIPE`（`-13`）。
+  - 新增无 `matcher`（覆盖全部子 Agent 类型）、3 秒超时、零外部运行时依赖（仅依赖 POSIX `/bin/sh` 与标准 `awk`）的 `SubagentStart` 内联命令，从 `${CLAUDE_PLUGIN_ROOT}` / `${PLUGIN_ROOT}` 读取唯一源头 `core/soul.md`。
+  - 通过 `{ awk '...' < "$file"; } 2>/dev/null` 重定向规避含 `=` 或 `-` 路径陷阱且不读取 Hook `stdin`（防管道挂起）；在受构建期校验的合法无 NUL UTF-8 文本前提下，使用跨 BWK awk / GNU gawk / mawk 可移植的 `gsub(/\\/, "&&")` 与控制字符转义/清理构造合法单行 JSON；先捕获至变量再原子输出，任意缺环境变量、缺文件、空文件/纯换行、目录、不可读、`awk` 缺失/报错或 stdout 管道关闭均静默退出 `0`（绝不吐出残缺 JSON 或阻断子 Agent 启动）。
+- **同步构建校验、打包检查、单测与文档**：
+  - 更新 [`scripts/build_plugins.py`](scripts/build_plugins.py) 与 [`scripts/package_plugins.py`](scripts/package_plugins.py)，构建与打包阶段同步校验 `SessionStart` 与 `SubagentStart` 契约、`core/soul.md` 为合法 UTF-8 且不含 NUL（`\x00`）字节，并更新生成 `SOURCES.md` 说明。
+  - 扩充 [`tests/test_core_hook.py`](tests/test_core_hook.py)，覆盖 `SubagentStart` 在 `CLAUDE_PLUGIN_ROOT` 与 `PLUGIN_ROOT` 下的合法 JSON 解析、特殊字符与控制字符转义、含 `=` 与空格路径、缺失环境变量/缺文件/空文件/纯换行/目录/不可读/`awk` 缺失与半截报错 fail-open、提前关闭 stdout 管道（`SIGPIPE`）返回 `0`，以及构建期拒绝非法 UTF-8 / NUL 字节。
+  - 更新 [`docs/distribution.md`](docs/distribution.md)、[`core/README.md`](core/README.md)、[`README.md`](README.md) 与 [`tests/README.md`](tests/README.md)，说明 `SubagentStart` 协议、各端支持范围、Codex `/hooks` 信任刷新与 `additionalContextLimit` 阈值，以及避免与全局 `CLAUDE.md` / `~/.codex/AGENTS.md` 双重注入的边界。
+  - 通过 `scripts/build_plugins.py --write` 重建 12 项自维护主包的 `plugins/oydodo-skills/`（`v0.1.35` → `v0.1.36`）与 `.agents/` 镜像。
+- 未验证：本次发版验证聚焦本地 POSIX shell 命令执行与单测、构建、镜像一致性校验（`--check`）、版本递增门禁（`--check-release-bump`）与三端 ZIP 打包；Claude Code / Codex 实机子 Agent 注入、Codex `/hooks` 信任流程、受控单改动盲检（`evolve-agent-rules` F4）及 Web Marketplace 同步均未实测（`unverified`）。
+
 ## [0.1.35] - 2026-12-11
 
 ### Changed — 拆分“纯自维护主包（12 项 + 常驻 Soul）”与“外部原生安装声明清单（`registry/external.yaml`）”，实现全仓零 Git Submodule
