@@ -1,0 +1,213 @@
+# Declarative external plugin & skill manifest (NOT bundled into oydodo-skills).
+# Local Agents and maintainers use this file to install, verify, or remove external
+# upstream plugins/skills natively on each client—strictly AFTER explicit user confirmation.
+version: 1
+
+execution_gate:
+  requires_user_confirmation: true
+  auto_install: false
+  rule: >-
+    This manifest is declarative only. Never bundle these entries into .agents/ or
+    plugins/oydodo-skills/, and never execute any install, update, or removal command
+    in ~/.claude, ~/.codex, ~/.agents, ~/.pi, or a user repository without first
+    showing the exact target commands and receiving explicit user confirmation.
+
+entries:
+  # ---------------------------------------------------------------------------
+  # Group 1: Core external plugins & selected upstream skills
+  # ---------------------------------------------------------------------------
+  - id: ponytail
+    group: core_external
+    status: active
+    repo: DietrichGebert/ponytail
+    url: https://github.com/DietrichGebert/ponytail
+    license: MIT
+    install_mode: native_plugin
+    preserve_upstream_default_mode: true
+    skills:
+      - name: ponytail
+        upstream_path: skills/ponytail
+    why_not_bundled: >-
+      Upstream ships a full multi-surface native plugin (Node.js lifecycle hooks,
+      Pi extension, slash commands, and task ledger). Re-bundling only skills/ponytail
+      via a Git submodule stripped native capabilities and duplicated upstream maintenance.
+    behavior_notes: >-
+      Install as the full upstream native plugin and preserve upstream's default
+      always-on behavior. Do NOT configure or recommend overriding its default mode.
+    install_commands:
+      claude_code:
+        - "claude plugin marketplace add DietrichGebert/ponytail"
+        - "claude plugin install ponytail@ponytail"
+      codex:
+        - "codex plugin marketplace add DietrichGebert/ponytail"
+        - "codex plugin add ponytail@ponytail"
+        - "# Then open `codex` -> `/hooks` to review and trust its lifecycle hooks."
+      pi:
+        - "pi install git:github.com/DietrichGebert/ponytail"
+    verify_commands:
+      claude_code:
+        - "claude plugin list"
+      codex:
+        - "codex plugin list"
+      pi:
+        - "pi list"
+
+  - id: visual-explainer
+    group: core_external
+    status: active
+    repo: nicobailon/visual-explainer
+    url: https://github.com/nicobailon/visual-explainer
+    license: MIT
+    install_mode: native_plugin
+    skills:
+      - name: visual-explainer
+        upstream_path: plugins/visual-explainer
+    why_not_bundled: >-
+      Upstream ships a rich standalone HTML rendering kit, slash prompts, Pi extension,
+      and optional local stdio MCP / PPTX / video utilities that evolve quickly upstream.
+      Installing natively keeps upstream tooling intact without bloating the self-maintained bundle.
+    behavior_notes: >-
+      Handles L2 standalone full-page HTML visual reports and slide decks; everyday
+      inline visuals remain handled by self-maintained inline-visual.
+    install_commands:
+      claude_code:
+        - "claude plugin marketplace add nicobailon/visual-explainer"
+        - "claude plugin install visual-explainer@visual-explainer-marketplace"
+      pi:
+        - "pi install git:github.com/nicobailon/visual-explainer"
+      codex_or_agents:
+        - "npx skills@latest add nicobailon/visual-explainer --skill visual-explainer -g"
+    verify_commands:
+      claude_code:
+        - "claude plugin list"
+      pi:
+        - "pi list"
+      codex_or_agents:
+        - "ls -la ~/.agents/skills/visual-explainer/SKILL.md ~/.codex/skills/visual-explainer/SKILL.md 2>/dev/null"
+
+  - id: mattpocock-selected
+    group: core_external
+    status: active
+    repo: mattpocock/skills
+    url: https://github.com/mattpocock/skills
+    license: MIT
+    install_mode: selected_skills
+    forbid_full_repo_install: true
+    skills:
+      - name: grilling
+        upstream_path: skills/productivity/grilling
+      - name: domain-modeling
+        upstream_path: skills/engineering/domain-modeling
+      - name: prototype
+        upstream_path: skills/engineering/prototype
+      - name: diagnosing-bugs
+        upstream_path: skills/engineering/diagnosing-bugs
+      - name: writing-for-agents
+        upstream_path: skills/productivity/writing-for-agents
+      - name: retro
+        upstream_path: skills/engineering/retro
+        manual_only: true
+    why_not_bundled: >-
+      These 6 skills are maintained upstream in mattpocock/skills without custom body
+      forks. Installing only the 6 selected skills via skills CLI avoids vendoring
+      third-party submodules while excluding the rest of the 30+ skill repository
+      (such as wayfinder, tdd, or code-review).
+    behavior_notes: >-
+      STRICTLY install ONLY the 6 listed skills—never install the full mattpocock-skills
+      plugin or pass --all. Preserve retro as an explicit manual-only skill
+      (disable-model-invocation: true).
+    install_commands:
+      claude_code:
+        - "npx skills@latest add mattpocock/skills -a claude-code -g --skill grilling --skill domain-modeling --skill prototype --skill diagnosing-bugs --skill writing-for-agents --skill retro"
+      codex:
+        - "npx skills@latest add mattpocock/skills -a codex -g --skill grilling --skill domain-modeling --skill prototype --skill diagnosing-bugs --skill writing-for-agents --skill retro"
+      pi:
+        - "npx skills@latest add mattpocock/skills -a pi -g --skill grilling --skill domain-modeling --skill prototype --skill diagnosing-bugs --skill writing-for-agents --skill retro"
+    verify_commands:
+      claude_code:
+        - "ls -d ~/.claude/skills/{grilling,domain-modeling,prototype,diagnosing-bugs,writing-for-agents,retro}/SKILL.md"
+      codex:
+        - "ls -d ~/.codex/skills/{grilling,domain-modeling,prototype,diagnosing-bugs,writing-for-agents,retro}/SKILL.md"
+      pi:
+        - "ls -d ~/.agents/skills/{grilling,domain-modeling,prototype,diagnosing-bugs,writing-for-agents,retro}/SKILL.md"
+
+  # ---------------------------------------------------------------------------
+  # Group 2: Writing external skills (active, native / selective install)
+  # ---------------------------------------------------------------------------
+  - id: technical-writing
+    group: writing_external
+    status: active
+    repo: luoling8192/technical-writing
+    url: https://github.com/luoling8192/technical-writing
+    license: MIT
+    install_mode: selected_skills
+    skills:
+      - name: technical-writing
+        upstream_path: .
+    why_not_bundled: >-
+      Third-party Chinese internal engineering writing skill maintained upstream;
+      installed natively rather than re-bundled into the self-maintained main package.
+    install_commands:
+      generic_skills_cli:
+        - "npx skills@latest add luoling8192/technical-writing -g"
+    verify_commands:
+      generic_skills_cli:
+        - "ls -la ~/.agents/skills/technical-writing/SKILL.md ~/.claude/skills/technical-writing/SKILL.md 2>/dev/null"
+
+  - id: technical-documentation
+    group: writing_external
+    status: active
+    repo: wondelai/skills
+    url: https://github.com/wondelai/skills
+    license: MIT
+    install_mode: selected_skills
+    forbid_full_repo_install: true
+    skills:
+      - name: technical-documentation
+        upstream_path: technical-documentation
+    why_not_bundled: >-
+      Single skill inside a large multi-domain upstream repository (wondelai/skills);
+      installed selectively (never with --all) rather than vendoring a submodule.
+    install_commands:
+      generic_skills_cli:
+        - "npx skills@latest add wondelai/skills --skill technical-documentation -g"
+    verify_commands:
+      generic_skills_cli:
+        - "ls -la ~/.agents/skills/technical-documentation/SKILL.md ~/.claude/skills/technical-documentation/SKILL.md 2>/dev/null"
+
+  - id: technical-language
+    group: writing_external
+    status: active
+    repo: jjsnack/technical-language-skill
+    url: https://github.com/jjsnack/technical-language-skill
+    license: GPL-3.0
+    install_mode: selected_skills
+    skills:
+      - name: technical-language
+        legacy_alias: technical-english
+        upstream_path: .
+    why_not_bundled: >-
+      Third-party GPL-3.0 ASD-STE100 English prose skill maintained upstream (with
+      optional local linter and advisory hook); installed natively under its upstream
+      name technical-language rather than re-bundled into oydodo-skills.
+    install_commands:
+      manual_git_install:
+        - "git clone --depth 1 https://github.com/jjsnack/technical-language-skill.git /tmp/technical-language-skill"
+        - "cp -R /tmp/technical-language-skill ~/.agents/skills/technical-language"
+        - "# Or copy/symlink into ~/.claude/skills/technical-language as needed; delete /tmp/technical-language-skill after review."
+    verify_commands:
+      manual_git_install:
+        - "ls -la ~/.agents/skills/technical-language/SKILL.md ~/.claude/skills/technical-language/SKILL.md 2>/dev/null"
+
+# -----------------------------------------------------------------------------
+# Plain reference links only (not installed by default, no Git submodules)
+# -----------------------------------------------------------------------------
+references:
+  - id: deepseek-harness
+    repo: deepseek-ai/deepseek-harness
+    url: https://github.com/deepseek-ai/deepseek-harness/tree/master/.agents/skills
+    scope: project-specific-reference
+    note: >-
+      DSH project-specific skills reference only. Previously tracked as an uncurated
+      sparse Git submodule; converted to a plain reference link so this repository
+      stays 100% submodule-free. Never bundled into oydodo-skills.

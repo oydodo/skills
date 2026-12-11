@@ -1,70 +1,65 @@
 # Skill 生命周期：统一添加、升级与发布 SOP
 
-**目标**：所有 Agent 按同一入口管理 Skill；允许不同来源使用不同实现，但不能每次临时改变分发流程。本文是维护规范；版本记录见根目录 [CHANGELOG.md](../CHANGELOG.md)，在本仓库干活的总规矩见 [AGENTS.md](../AGENTS.md)。
+**目标**：所有 Agent 按同一入口管理 Skill；主包 `oydodo-skills` 只打包本仓库自维护 Skill 与常驻 `core/soul.md`，外部原生插件与专项 Skill 通过声明式清单 [`registry/external.yaml`](../registry/external.yaml) 按端原生安装。本文是维护规范；版本记录见根目录 [CHANGELOG.md](../CHANGELOG.md)，在本仓库干活的总规矩见 [AGENTS.md](../AGENTS.md)。
 
 ## 1. 先判定来源类型
 
 | 类型 | 适用条件 | 唯一维护源 | 示例 |
 | --- | --- | --- | --- |
-| 自研 Skill | 规则和正文由本仓库维护 | `skills/<name>/`，注册为 `source: maintained` | `crux-first-reasoning` |
-| 原样引入的上游 Skill | 上游已有可用的 `SKILL.md` 及配套资源、许可清晰 | `upstream/<repo>` Git submodule 的**固定 commit**；`registry/skills.yaml` 指向选定子目录 | `grilling`、`visual-explainer` |
-| 外部工具适配 Skill | 上游提供 CLI/MCP/软件，但没有直接可分发的同名 Skill，或需要本项目独立的工具使用说明 | `skills/<name>/`，注册为 `source: maintained`；在 references 中记录工具版本、安装和权限边界 | `codegraph` |
+| 自研 Skill | 规则和正文由本仓库维护 | `skills/<name>/`，注册于 `registry/skills.yaml`（`source: maintained`） | `crux-first-reasoning` |
+| 外部工具适配 Skill | 上游提供 CLI/MCP/软件，但需要本项目独立的使用与边界说明 | `skills/<name>/`，注册于 `registry/skills.yaml`（`source: maintained`）；在 references 中记录工具版本、安装和权限边界 | `codegraph` |
+| 外部原生插件 / 指定上游 Skill | 上游已有完整原生插件、渲染器或稳定独立 Skill，无需本仓分叉正文 | 声明于 [`registry/external.yaml`](../registry/external.yaml)（不打入主包、不建 Git submodule）；经用户确认后由本机按端原生安装 | `ponytail`、`visual-explainer`、`mattpocock/skills` 指定 6 项 |
 
-**不允许混用**：不能因为图省事把上游 Skill 复制进 `skills/` 再手工维护；也不能把工具适配说明假装成已安装的可执行工具。对上游 Skill 的微调优先使用 `description_override` 调整触发元数据，保持正文原样。确需改正文时，应明确转为 fork / maintained 并说明原因，而不是悄悄打补丁。
+**不允许混用**：不能把上游已有原生分发的第三方 Skill 悄悄复制到 `skills/` 手工维护，也不能把 `registry/external.yaml` 中的外部项作为主包的强前置依赖。确需基于开源许可分叉为本仓自维护 Skill 时（例如此前的 `interview-me`、`research`），应保留上游许可证与归属说明，并明确转为 `source: maintained`；本仓库保持零 Git submodule，DSH 等项目专属上游仅以普通参考链接记录在 `registry/external.yaml` 的 `references` 段与 `registry/other-sources.md`。
 
 ## 2. 新增 Skill：统一七步
 
+### A. 新增自维护 Skill（进入主包 `oydodo-skills`）
+
 1. **筛选**：记录用户场景、与现有 Skill 的区别、正例/反例触发、能力依赖和许可。是否精选以 `registry/skills.yaml` 为准，取舍理由记入 `registry/pruning.md`。
-2. **确定唯一来源**：自研/工具适配编辑 `skills/<name>/`；上游 Skill 使用 `git submodule add -b <branch> <url> upstream/<repo>`，选定并**固定具体提交**。仅通过 `.gitmodules` 声明分支不代表持续跟踪。
-3. **登记**：在 `registry/skills.yaml` 添加一个精选条目（名称、来源、路径、分类、能力层）；必要时设置 `description_override`，并核对既有条目的触发描述以避免触发范围冲突。
-4. **说明与许可**：更新 README、分发文档及受影响的 Plugin/Marketplace 描述和数量；上游 Skill 保留许可证、版本与 pinned commit；外部工具适配说明它**不会**自动安装二进制、MCP 服务或索引。
-5. **测试**：至少验证 `SKILL.md`、元数据、资源、许可、正负触发用例与三端打包（原生 `.agents`、ChatGPT、Claude）。需要 Node、浏览器、CLI 或 MCP 的能力，应另外记录真实运行验收，不能用构建成功代替。
-6. **版本记录**：先在根目录 `CHANGELOG.md` 创建**下一补丁版本**的说明（为什么引入、来源和固定版本、能力边界、未验证内容）；Plugin 版本与生成目录由构建脚本同步（规则见 [AGENTS.md](../AGENTS.md)）。
-7. **发布**：提交 PR → 通过 `Verify Plugin Build` → 合并 `main` → `Build and Publish Skill Plugins` 自动重建、递增版本、提交生成文件、发布三份 ZIP（包括通用 `.agents`）和 Release。再分别验证 ChatGPT / Claude 的 Marketplace 同步及实际触发。
+2. **确定唯一来源**：在 `skills/<name>/` 编写 `SKILL.md`、`agents/openai.yaml` 及 `references/evaluation.md`；外部工具适配需明确声明**不会**自动安装二进制、MCP 服务或索引。
+3. **登记**：在 `registry/skills.yaml` 添加一个 `source: maintained` 条目（名称、路径、分类、能力层），确认不与 `registry/external.yaml` 重名。
+4. **说明与清单**：更新 README、分发文档、Plugin/Marketplace 描述和数量。
+5. **测试**：验证 `SKILL.md`、元数据、资源、跨端显式触发政策、`registry/external.yaml` 互斥校验与三端打包（原生 `.agents`、ChatGPT、Claude）。需要 Node、浏览器、CLI 或 MCP 的能力，应另外记录真实运行验收，不能用构建成功代替。
+6. **版本记录**：先在根目录 `CHANGELOG.md` 创建**下一补丁版本**的说明（为什么引入、能力边界、未验证内容）；Plugin 版本与生成目录由构建脚本同步（规则见 [AGENTS.md](../AGENTS.md)）。
+7. **发布**：提交 PR → 通过 `Verify Plugin Build` → 合并 `main` → `Build and Publish Skills (Agents + Plugins)` 自动重建、递增版本、提交生成文件、发布三份 ZIP（包括通用 `.agents`）和 Release。再分别验证 ChatGPT / Claude 的 Marketplace 同步及实际触发。
 
-## 3. 升级与移除：仍走同一条发布链
+### B. 新增或调整外部插件 / Skill（仅登记 `registry/external.yaml`）
 
-- **升级上游 Skill**：先读上游 diff、变更日志、许可证和依赖变化，再更新 submodule **gitlink**（如 `git -C upstream/<repo> fetch`、`git -C upstream/<repo> checkout <reviewed-commit>`，随后 `git add upstream/<repo>`）。若同一个 submodule 供多个 Skill 使用，要检查全部受影响条目。更新测试、`CHANGELOG.md`，走 PR/CI/发布。不要无审查地运行 `git submodule update --remote` 并直接推送生产。
-- **升级自维护 Skill**：修改 `skills/<name>/`，按相同测试、Changelog、PR/CI/发布流程。
-- **移除 Skill**：从 `registry/skills.yaml` 移除精选条目，更新盘点记录、描述、测试与 Changelog。仅当无人使用某个上游仓库时才删除对应 submodule；构建会移除生成包中的该 Skill。
-- **仅改仓库文档**：如果未改变打包内容，可以不创建 Plugin 版本；如修改 `CHANGELOG.md` 或任何被打包来源，构建会将其视为内容变更，要求下一版本记录。
+1. 在 `registry/external.yaml` 记录仓库地址、许可证、安装形态（`native_plugin` vs `selected_skills`）、严格白名单（若为 `selected_skills` 须禁止整仓全装）、按端安装命令与只读验证命令、不打入主包的理由，以及执行闸门（须经用户确认后再安装）。
+2. 确保不与 `registry/skills.yaml` 重名，运行 `python3 -m unittest discover -s tests -p 'test_*.py' -v` 通过 `tests/test_external_registry.py` 校验。
+3. 仅改 `registry/external.yaml`（不改变主包生成内容）时不需要递增 Plugin 版本号。
 
-### 每周上游升级检测（已配置）
+## 3. 升级与移除
 
-由 [`.github/dependabot.yml`](../.github/dependabot.yml) 启用 GitHub 原生 **Dependabot / `gitsubmodule`**，每周一 **09:00（Asia/Taipei）** 检查更新；不需要额外定时脚本、第三方 Bot 或长期 Token。仅监控 `registry/skills.yaml` 当前精选的六个上游 submodule；未精选的 `upstream/deepseek-harness` 不自动更新。通过 `tests/test_upstream_monitor.py` 防止两份清单漂移。
+- **升级自维护 Skill**：修改 `skills/<name>/`，按控制面变更治理（`evolve-agent-rules`）、测试、Changelog、PR/CI/发布流程推进。
+- **移除主包 Skill**：从 `registry/skills.yaml` 移除条目（必要时移入 `registry/external.yaml`），更新盘点记录、描述、测试与 Changelog；构建会同步移除生成包中的对应目录。
+- **仅改仓库文档或 `registry/external.yaml`**：如果未改变打包内容，可以不创建 Plugin 版本；如修改 `CHANGELOG.md` 或任何被打包来源，构建会将其视为内容变更，要求下一版本记录。
 
-- Dependabot 在上游固定 commit 过期时提出**独立 PR**，更新父仓库记录的 gitlink；**不自动合并**，也不直接覆盖 `skills/`。
-- **先审查变更，后合并**：查看从旧 SHA 到新 SHA 的选中 Skill 子目录、许可证与依赖（同一上游仓库可能供应多个 Skill），并核对 `SKILL.md` 的触发语义。需要时可运行 `git -C upstream/<repo> diff <old-sha> <new-sha> -- <selected-skill-path>`。
-- 此更新模式以 `.gitmodules` 的分支为候选来源，**追踪新提交，不等于只追踪稳定 Release tag**。例如 Visual Explainer 原来是 v0.14.0 的固定提交，检测到 main 新提交后仍需人工核对其正式发布版本、许可证和兼容性；不应仅因 SHA 更新就宣称升级到新版本号。
-- 当前发布流程的 **CHANGELOG 是硬门禁**：若新 gitlink 导致 Plugin 生成内容变化，Dependabot 的原始 PR 将因缺少下一版本的 Changelog 条目而无法通过 CI。审查者应补写版本说明、更新旧版本硬编码的测试断言（例如 Visual Explainer 的固定 SHA）并在 PR 中验证通过；这是刻意保留的审查环节，不是自动检测失效。
-- 通过 PR 并合并 `main` 后，现有 `publish-plugins.yml` 才执行生成、版本递增、三份 ZIP 和 Release。最后仍需独立确认两个 Web Marketplace 的同步与实际触发。建议在 GitHub Rulesets 中要求 PR 审查和 `Verify Plugin Build` 检查通过，避免跳过 Changelog 门禁。
-- **不监控的来源**：`skills/` 中自维护的十二个 Skill——两个判断核心（`independent-judgment`、`crux-first-reasoning`）、需求访谈 Skill `interview-me`、轻探路 Skill `scout`、调研 Skill `research`、写作 Skill `crux-first-writing` 与 `direct-prose`、面向人的轻量内联图 Skill `inline-visual`、`codegraph` 工具适配 Skill、显式调用上下文审计 Skill `context-audit`、中层控制面变更治理硬流程 `evolve-agent-rules` 及顶层动态元编排 Skill `skill-composer`（以及 `core/soul.md` 常驻 Soul），均由本仓库直接维护；CodeGraph CLI 的新版本属于另一个工具升级决策，不等于 Submodule 更新。
+### 零 Submodule 与监控契约
 
-**首次启用**：上述 Dependabot 配置需合并到默认分支 `main` 才会运行；配置生效后由 GitHub 管理定时检查，不依赖已打开的 ChatGPT/Claude 对话。请在仓库 **Insights → Dependency graph → Dependabot** 或 **Settings → Code security and analysis** 核实更新功能与任务日志（界面名称可能调整）。
+- 当前主包 12 项全部为 `source: maintained`，仓库内所有 Git submodule（含原 6 个精选上游与未精选参照 `deepseek-harness`）均已移除并清除 `.gitmodules`；因此仓库**不再保留 `.github/dependabot.yml`**，避免维护无意义的空监控。
+- 由 [`tests/test_upstream_monitor.py`](../tests/test_upstream_monitor.py) 强制执行该契约：当 `registry/skills.yaml` 仅含 `maintained` 来源时，断言仓库 index 不含任何 `160000` gitlink、`.gitmodules` 与 `.github/dependabot.yml` 均不存在且 `build_plugins.py --list-submodules` 输出为空；若未来确需重新引入固定提交的精选第三方 submodule，则必须同步恢复 `.github/dependabot.yml` 并令其精确匹配精选集合（且禁止 `auto-merge`）。
 
-## 4. 固定版本、Submodule 与自动更新的精确定义
+## 4. 构建流与分发边界
 
 ```text
-upstream repository (可随时发布新提交)
-    -> upstream/<repo> (Git submodule，父仓库固定 gitlink commit)
-    -> registry/skills.yaml (决定精选哪个 Skill，并覆盖触发元数据)
-    -> scripts/build_plugins.py (同时生成 .agents/skills/ 与 plugins/oydodo-skills/skills/)
-    -> GitHub Actions / Release (生成原生 Agents、Claude 与 ChatGPT ZIP)
+skills/ + core/{soul.md,hooks.json} + registry/skills.yaml + CHANGELOG.md
+    -> scripts/build_plugins.py (同时生成 .agents/ 与 plugins/oydodo-skills/)
+    -> GitHub Actions / Release (生成原生 Agents、Claude 与 ChatGPT 三份 ZIP)
     -> 各客户端 Marketplace 同步 / 用户安装 / 真实触发（独立验收）
+
+registry/external.yaml (声明式外部清单，不经过 build_plugins.py)
+    -> 人工确认闸门 -> 本机按端原生安装与校验（Claude / Codex / Pi / .agents）
 ```
 
-- `git submodule update --init` **只检出父仓库固定的 commit**，不会自动升级到上游最新版。
-- 上游更新 **不会**自行变成 `skills/` 或 Plugin 的内容；`.github/dependabot.yml` 每周检查 6 个精选 submodule 的新提交并提交待审查 PR（不自动合并），始终走“定期发现 → 提交 PR → CI（含 CHANGELOG 门禁）→ 人工审查合并”的受控路径。
-- `main` 中精选来源变化后，GitHub Actions **自动构建与发布**；构建机器人不能替代 Marketplace 同步或客户端触发验收。
-- 只有 `skills/` 的自维护内容随本仓库编辑而变化；第三方正文位于 `upstream/` 并通过编译复制进生成包。**Codex/Pi/DSH 使用仓库 `.agents/skills` 原生目录优先**，不要与同名 Plugin Skill 同时启用。
+- `main` 中自维护精选来源变化后，GitHub Actions **自动构建与发布**；构建机器人不能替代 Marketplace 同步或客户端触发验收。
+- **Codex/Pi/DSH 使用仓库 `.agents/skills` 原生目录优先**，不要与同名 Plugin Skill 同时启用。
 
 ## 5. 最小本地复现
 
 ```bash
 python3 -m pip install PyYAML==6.0.2
-python3 scripts/build_plugins.py --list-submodules | while IFS= read -r module; do
-  git submodule update --init --depth 1 -- "$module"
-done
 python3 scripts/build_plugins.py --write
 python3 scripts/build_plugins.py --check
 python3 -m unittest discover -s tests -p 'test_*.py' -v
@@ -77,10 +72,10 @@ python3 scripts/package_plugins.py --platform all
 
 | 层级 | 完成标准 |
 | --- | --- |
-| 来源 | 选定 Skill、许可证和 gitlink / 自研正文已提交 |
+| 来源 | 自维护 Skill 正文、注册表与外部声明清单已提交 |
 | 构建 | PR 校验、通用 `.agents` 与双 Plugin ZIP 内容及版本一致 |
 | 发布 | GitHub Release/tag 和三份 ZIP 已存在 |
-| 同步 | 目标 ChatGPT / Claude 账户确实显示新版本 |
-| 行为 | 实际任务的正例触发、负例不误触发、文件/工具能力可用 |
+| 同步 | 目标 ChatGPT / Claude / Codex / Pi 环境确实同步到新版本 |
+| 行为 | 实际任务的正例触发、负例不误触发、无外部 Skill 时的就地降级能力可用 |
 
 **任一层通过不代表后续层也通过。** 尤其不要根据 Marketplace 页面残留的旧错误提示推断 GitHub 当前构建失败。

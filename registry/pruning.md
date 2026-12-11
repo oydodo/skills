@@ -1,20 +1,21 @@
 # 精选与剪枝
 
-**当前精选 23 个独立 Skill + 1 份常驻 Soul**：原 `philosophical-foundation` 已退役为常驻 Soul（[`core/soul.md`](../core/soul.md)），按需判断核心保留 `independent-judgment` 与 `crux-first-reasoning` 两项；套件采用三层积木组合结构（21 个原子积木 + 1 个中层控制面硬流程 `evolve-agent-rules` + 1 个顶层动态元编排 `skill-composer`），所有能力仍按实际任务独立触发。原版第三方 Skill 通过固定 commit 的 Submodule 分发，不直接修改指令正文；构建保留用户主动触发标志。
+**当前主包精选 12 个自维护独立 Skill + 1 份常驻 Soul**（另以 [`registry/external.yaml`](external.yaml) 声明外部原生插件与指定上游 Skill，不打入主包）：原 `philosophical-foundation` 已退役为常驻 Soul（[`core/soul.md`](../core/soul.md)），按需判断核心保留 `independent-judgment` 与 `crux-first-reasoning` 两项；主包采用三层积木组合结构（10 个自维护原子积木 + 1 个中层控制面硬流程 `evolve-agent-rules` + 1 个顶层动态元编排 `skill-composer`），所有能力仍按实际任务独立触发；对已外移的第三方 Skill 保持软交接（本机已安装时交接，未安装时按核心原则就地完成）。
 
 | 状态 | 数量 | 说明 |
 | --- | ---: | --- |
 | 常驻 Soul | 1 | `core/soul.md`（非按需 Skill；三源融合：毛泽东《矛盾论》《实践论》、老子《道德经》、霍兰德《涌现》） |
-| 精选 Skill | 23 | 编排 1 / 判断 1 / 认知 4 / 探路调研原型 3 / 编码与故障 3 / Agent 质量与治理 4 / 可视化 2 / 技术表达 5 |
-| 第三方精选 | 11 | 来自 6 个受控 Git Submodule，其中 Matt 的 6 项 Skill 来自同一个 Submodule |
-| 自维护精选 | 12 | 两个判断核心 + `interview-me` + `scout` + `research` + `crux-first-writing` + `direct-prose` + `inline-visual` + `codegraph` 工具适配 + `context-audit` + `evolve-agent-rules` + `skill-composer` |
-| Matt 未选中 | 24 | 如 wayfinder、code-review、tdd、implement-spec；避免无需求地引入完整工程编排或前置式盘问 |
-| DSH 项目专用 | 19 | 不进入通用精选 |
+| 主包精选 Skill（纯自维护） | 12 | 编排 1（`skill-composer`）/ 治理 1（`evolve-agent-rules`）/ 判断 1 / 认知 2 / 探路调研 2 / 代码图谱 1 / 上下文审计 1 / 写作 2 / 轻量内联图 1 |
+| 外部声明清单（`registry/external.yaml`） | 6 项来源（11 个 Skill，均为 `active`） | 不打入主包，经用户确认后原生安装：核心外部 3 项（`DietrichGebert/ponytail` 全量原生插件、`nicobailon/visual-explainer` 原生插件/Skill、`mattpocock/skills` 严格 6 项）+ 写作外部 3 项（`technical-writing`、`technical-documentation`、`technical-language`） |
+| Matt 未选中 | 24 | 如 wayfinder、code-review、tdd、implement-spec；避免无需求地引入完整工程编排或前置式盘问（外部清单严禁整仓全装） |
+| DSH 项目专用 | 19 | 已移除 Git submodule，仅以普通参考链接保留在 `registry/external.yaml` `references` 段与 `registry/other-sources.md`，不进入主包 |
 | 其他未选中 | 10 | 按真实任务与效果再考虑 |
 | 自维护暂停 | 2 | codex-appserver-doctor、remote-html-preview |
 | Codas 排除 | 12 | 含 10 个 `codas-*`、`code-explainer` 及历史项目内 `codas/codegraph`（区别于开源 `codegraph` 适配），不与通用精选混合 |
 
 ## 本轮取舍与保留边界
+
+- **拆分自维护主包（12 项 + `core/soul.md`）与外部声明清单（[`registry/external.yaml`](external.yaml)），实现全仓零 Submodule**：从 `registry/skills.yaml` 移除全部 11 项第三方 Skill（`ponytail`、`grilling`、`domain-modeling`、`prototype`、`diagnosing-bugs`、`writing-for-agents`、`retro`、`visual-explainer`、`technical-writing`、`technical-documentation`、`technical-english`），干净移除全部 7 个 Git submodule（6 个第三方精选上游 + `upstream/deepseek-harness`）、`.gitmodules`、`scripts/checkout-dsh-skills.sh` 与空监控 `.github/dependabot.yml`；`deepseek-harness` 改为普通参考链接保留在 `registry/external.yaml` `references` 段与 `registry/other-sources.md`。原因：`ponytail` 与 `visual-explainer` 在上游提供完整的原生插件/钩子/扩展/渲染器，用 submodule 只静态转包 `SKILL.md` 会削弱原生能力并增加重复维护成本；`mattpocock/skills` 指定 6 项与 3 个写作上游同样无需在本仓静态转包。外移后在 `registry/external.yaml` 全部以正式 `active` 条目明确来源、安装形态、按端命令、校验命令与人工确认闸门（`ponytail` 保持上游默认常驻行为、不配置 `defaultMode: off`；`mattpocock/skills` 严格仅装 6 项、严禁整仓全装），并将 12 项自维护 Skill 对外部 Skill 的引用全部降级为“本机已装则交接、未装则按核心原则就地完成”。
 
 - 新增中层控制面治理硬流程 **`evolve-agent-rules`**（21 → 22，归入 `agent-quality` 能力层，条件自动触发，以零样式纯拓扑 Mermaid 骨架明确机械域 vs 认知域边界）与顶层轻量动态元编排 **`skill-composer`**（22 → 23，归入 `composition` 能力层，条件自动触发），同步增强 **`context-audit`** Mode 2（新增全 Mode 2 强制 Negative Control 与去考试化提示词规范，并新增面向单改动验证的轻量 **Mode 2b** 盲检），并微调上游 **`writing-for-agents`** 的 `description_override`（正文零改动）：明确区分单篇指令写作工艺（`writing-for-agents`）与端到端控制面行为变更治理（`evolve-agent-rules`），以及纯多轮探路（`scout`）/单技能任务与真正跨 2+ 能力层的动态组合（`skill-composer`）。全套坚持“绝不内联原子 Skill 正文、绝不物化为重型编排引擎、不为认知目标造行数/子串代理测试、AI 绝不自合并控制面变更”的硬边界。
 - 新增自维护跨语种直白写作 Skill **`direct-prose`**（20 → 21，归入 `writing` 能力层，模型可主动触发），并将上游受控技术英语 Skill 从原名重命名为 **`technical-english`**（继续固定 `upstream/technical-language-skill` 正文不改，仅在 `registry/skills.yaml` 声明 `source_name` 与收紧 `description_override`），同步收紧 `technical-writing` 触发边界：`direct-prose` 承接需要鲜明立场与平实直白论证的中英文观点文、方法论长文、问题剖析、公开分享稿、演讲稿与决策备忘录，严格保留原文证据与确信度并严禁历史角色扮演或喊口号；`technical-english` 聚焦刻意剥离个人声音的 ASD-STE100 受控技术英语（含待翻译英文源稿）；`technical-writing` 聚焦平稳、克制的内部中文工程设计文档、RFC、评审稿与架构说明。同步扩展 `crux-first-reasoning` 触发与第 2 步以覆盖“第一性原理 / 由表及里”拆解，并将其锚定在当前阶段主次约束与翻转条件上，防止沦为盲目推倒重写。
@@ -30,6 +31,6 @@
 - `retro`：基于会话证据优化指令、工具和检查。**只由用户主动调用**；上游依赖的 `writing-for-agents` 已一并精选。
 - `code-review`、`tdd`、`codebase-design` 等继续保留为候选；其中的方法论可借鉴，但不因此自动绑定完整 Matt 工程流程。
 
-**停用原则**：先通过正例与负例检验二十三个 Skill 与常驻 Soul 的路由和实际行为，再做可逆剪枝。精选与 Plugin 分发并未改变旧版本机 80 项安装快照；不得声称客户端当前仅加载这二十三项。
+**停用原则**：先通过正例与负例检验主包十二个自维护 Skill 与常驻 Soul（以及按需安装的外部 Skill）的路由和实际行为，再做可逆剪枝。精选与 Plugin 分发并未改变旧版本机 80 项安装快照；不得声称客户端当前仅加载这十二项。
 
-[精选清单](skills.yaml) · [本机盘点快照](installed-snapshot.md) · [其他来源核实](other-sources.md) · [路由测试](../tests/core-routing.md) · [统一更新 SOP](../docs/skill-lifecycle.md)
+[主包精选清单](skills.yaml) · [外部原生安装清单](external.yaml) · [本机盘点快照](installed-snapshot.md) · [其他来源核实](other-sources.md) · [路由测试](../tests/core-routing.md) · [统一更新 SOP](../docs/skill-lifecycle.md)

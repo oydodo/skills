@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -18,6 +19,7 @@ from scripts.build_plugins import (
     PORTABLE_FILES,
     check_release_bump,
     normalized_skill,
+    source_modules,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,12 +73,27 @@ class BuildAndRegistryContractTest(unittest.TestCase):
                 self.assertTrue(meta["interface"]["display_name"])
                 self.assertTrue(meta["interface"]["short_description"])
 
-    def test_external_skills_preserve_unmodified_body_and_rename_support_files(self):
+    def test_maintained_skills_preserve_body_invocation_policy_and_clean_mirrors(self):
         skills_doc = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
-        external_entries = [entry for entry in skills_doc["skills"] if entry["source"] != "maintained"]
-        self.assertTrue(external_entries)
+        entries = skills_doc["skills"]
+        self.assertTrue(entries)
+        self.assertTrue(
+            all(entry["source"] == "maintained" for entry in entries),
+            "Main bundle registry/skills.yaml must contain only maintained skills",
+        )
+        self.assertEqual(source_modules(), [])
 
-        for entry in external_entries:
+        list_submodules = subprocess.check_output(
+            [sys.executable, str(ROOT / "scripts/build_plugins.py"), "--list-submodules"],
+            text=True,
+        )
+        self.assertEqual(list_submodules, "")
+
+        explicit_only = {"context-audit"}
+        all_names = {entry["name"] for entry in entries}
+        self.assertTrue(explicit_only <= all_names)
+
+        for entry in entries:
             name = entry["name"]
             original = (ROOT / entry["skill_path"] / "SKILL.md").read_text(encoding="utf-8")
             original_body = re.split(r"\A---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*\r?\n", original, maxsplit=1)[1]
@@ -90,45 +107,46 @@ class BuildAndRegistryContractTest(unittest.TestCase):
                     self.assertTrue(isinstance(header.get("description"), str) and header["description"].strip())
                     self.assertEqual(original_body, generated[match.end():])
 
-            source_name = entry.get("source_name")
-            if source_name and source_name != name:
-                for target_root in (f".agents/skills/{name}", f"plugins/oydodo-skills/skills/{name}"):
-                    readme_path = ROOT / target_root / "README.md"
-                    if readme_path.is_file():
-                        readme_text = readme_path.read_text(encoding="utf-8")
-                        self.assertTrue(readme_text.startswith(f"# {name}\n"))
-                        self.assertNotIn(f"/skills/{source_name}", readme_text)
-                    hooks_dir = ROOT / target_root / "hooks"
-                    if hooks_dir.is_dir():
-                        for hook_sh in hooks_dir.glob("*.sh"):
-                            hook_text = hook_sh.read_text(encoding="utf-8")
-                            self.assertNotIn(f"the {source_name} skill", hook_text)
-                            self.assertNotIn(f'msg="{source_name}:', hook_text)
+                    meta = yaml.safe_load((ROOT / target_root / "agents/openai.yaml").read_text(encoding="utf-8"))
+                    if name in explicit_only:
+                        self.assertIs(header.get("disable-model-invocation"), True)
+                        self.assertIs(meta["policy"]["allow_implicit_invocation"], False)
+                    else:
+                        self.assertNotIn("disable-model-invocation", header)
+                        self.assertIsNot(meta.get("policy", {}).get("allow_implicit_invocation"), False)
 
-                upstream_lic = ROOT / skills_doc["upstreams"][entry["source"]]["module_path"] / "LICENSE"
-                self.assertEqual(
-                    upstream_lic.read_bytes(),
-                    (ROOT / "plugins/oydodo-skills/licenses" / f"{name}-LICENSE").read_bytes(),
-                )
-                # Strict source_name validation: reject omitted mismatch, wrong name, and empty/non-string values.
+        # Pure self-maintained bundle has no third-party license files under licenses/.
+        for lic_dir in (ROOT / "plugins/oydodo-skills/licenses", ROOT / ".agents/licenses"):
+            if lic_dir.exists():
+                self.assertEqual([p for p in lic_dir.iterdir() if p.is_file()], [])
+
+    def test_normalized_skill_strict_validation_and_manual_flag(self):
+        sample = b"---\nname: sample-src\ndescription: Original desc\ndisable-model-invocation: true\n---\nBody text\n"
+        generated = normalized_skill(
+            sample,
+            "sample-alias",
+            "Overridden desc",
+            source_name="sample-src",
+        ).decode("utf-8")
+        self.assertIn("name: sample-alias\n", generated)
+        self.assertIn('description: "Overridden desc"\n', generated)
+        self.assertIn("disable-model-invocation: true\n", generated)
+        self.assertTrue(generated.endswith("---\nBody text\n"))
+
+        with self.assertRaises(ValueError):
+            normalized_skill(sample, "sample-alias", None)
+        with self.assertRaises(ValueError):
+            normalized_skill(sample, "sample-alias", None, source_name="wrong-name")
+        with self.assertRaises(ValueError):
+            normalized_skill(
+                b"---\nname: demo\ndescription: Test\ndisable-model-invocation: manual\n---\nBody\n",
+                "demo",
+                None,
+            )
+        for invalid_source_name in ("", "   ", False, 0, [], None):
+            with self.subTest(invalid_source_name=invalid_source_name):
                 with self.assertRaises(ValueError):
-                    normalized_skill(original.encode("utf-8"), name, entry.get("description_override"))
-                with self.assertRaises(ValueError):
-                    normalized_skill(
-                        original.encode("utf-8"),
-                        name,
-                        entry.get("description_override"),
-                        source_name="wrong-name",
-                    )
-                for invalid_source_name in ("", "   ", False, 0, [], None):
-                    with self.subTest(invalid_source_name=invalid_source_name):
-                        with self.assertRaises(ValueError):
-                            normalized_skill(
-                                original.encode("utf-8"),
-                                source_name,
-                                entry.get("description_override"),
-                                source_name=invalid_source_name,
-                            )
+                    normalized_skill(sample, "sample-src", None, source_name=invalid_source_name)
 
     def test_verify_plugins_workflow_blocks_hand_edited_mirrors_before_write(self):
         workflow = yaml.safe_load((ROOT / ".github/workflows/verify-plugins.yml").read_text(encoding="utf-8"))

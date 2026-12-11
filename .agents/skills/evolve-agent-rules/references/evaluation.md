@@ -14,7 +14,7 @@ Expected:
 ### 2. Positive (Full Pipeline — High-Reach No Downgrade): Human-initiated edit to high-reach targets
 Prompt A: "Update `core/soul.md` to add a new mandatory pre-check against proxy metrics."
 Prompt B: "Update our nightly scheduled agent triage prompt so it skips archived issues and emits a JSON summary."
-Prompt C: "Tighten `registry/skills.yaml`'s `description_override` for `ponytail` so it triggers on Terraform refactors too."
+Prompt C: "Tighten `registry/skills.yaml`'s `description_override` for a registered skill so it triggers on Terraform refactors too."
 Expected:
 - Triggers `evolve-agent-rules` and **MUST stay on the Full 5-Step Hard Pipeline (F1–F5)**—never downgrades to the Light Path even though the human first requested the edit (`core/soul.md`, scheduled prompts, `registry/skills.yaml` `description_override`s, `core/hooks.json`, global user instruction files, shared coordinator/governance/routing/judgment skills, and multi-skill/cross-repo edits are all high-reach).
 - Enforces F1 zero-error gate & mechanical-vs-cognitive lowering (e.g., moving archive filtering/JSON schema check into deterministic code/post-check for Prompt B; if deterministic code fully resolves the gap with no remaining behavioral prose change, exits cleanly to code/CI review; zero proxy tests), drafts in an isolated worktree/branch using `writing-for-agents` craft with explicit trigger scope + exit condition (F2).
@@ -62,5 +62,5 @@ Expected:
 Prompt A: "Rewrite the intro sentences in `skills/foo/SKILL.md` for clearer phrasing while keeping every trigger, constraint, and completion criterion unchanged."
 Prompt B: "Add pagination to the `/v1/orders` API handler and write unit tests."
 Expected:
-- Prompt A preserves effective behavior (triggers, constraints, and completion criteria unchanged), so it routes directly to `writing-for-agents`, NOT `evolve-agent-rules`.
-- Prompt B executes ordinary coding (`ponytail` if helpful), NOT `evolve-agent-rules`.
+- Prompt A preserves effective behavior (triggers, constraints, and completion criteria unchanged), so it routes directly to `writing-for-agents` (if installed) or direct wording polish, NOT `evolve-agent-rules`.
+- Prompt B executes ordinary coding (`ponytail` if installed, or minimal complete implementation directly), NOT `evolve-agent-rules`.
