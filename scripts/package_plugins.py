@@ -78,10 +78,11 @@ def package(platform: str, output: Path) -> None:
         if released is None or released.group(1) != version:
             raise ValueError(f"Changelog version does not match packaged v{version}")
         if not {"core/soul.md", "hooks/hooks.json"}.issubset(inside):
-            raise ValueError("Required Soul or SessionStart Hook missing from ZIP")
+            raise ValueError("Required Soul or Core Hooks missing from ZIP")
         hooks = json.loads(verify.read("hooks/hooks.json").decode("utf-8"))
-        if not hooks.get("hooks", {}).get("SessionStart"):
-            raise ValueError("SessionStart Hook missing from packaged configuration")
+        for event in ("SessionStart", "SubagentStart"):
+            if not hooks.get("hooks", {}).get(event):
+                raise ValueError(f"{event} Hook missing from packaged configuration")
         if any(x not in inside for x in
                (".claude-plugin/plugin.json",) if platform == "claude"):
             raise ValueError("Claude manifest missing from ZIP")

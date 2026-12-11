@@ -62,7 +62,7 @@ flowchart TB
 
 ### 常驻 Soul 与两个判断核心如何配合
 
-[`core/soul.md`](core/soul.md) 承载通用的认识论、实践校验、涌现视角与语义/机制边界（不包含个人输出风格等本机偏好）；它通过 Plugin `SessionStart` Hook（本地）或全局指令文件挂载（`.agents/SOUL.md` / `core/soul.md`）生效，不强制编排任何 Skill。
+[`core/soul.md`](core/soul.md) 承载通用的认识论、实践校验、涌现视角与语义/机制边界（不包含个人输出风格等本机偏好）；它通过 Plugin `SessionStart` / `SubagentStart` Hook（本地）或全局指令文件挂载（`.agents/SOUL.md` / `core/soul.md`）生效，不强制编排任何 Skill。
 
 [**independent-judgment**](skills/independent-judgment/SKILL.md) 适用于有实质判断的任务，包括用户明确要求执行、但所指定的方法可能违背其目标的情况。它负责识别事实错误、证据缺口、推理跳跃和价值分歧，并在必要时提出更合适的替代方案；它不要求每次都反驳用户。
 
@@ -112,7 +112,7 @@ flowchart TB
 
 | 位置 | 作用 |
 | --- | --- |
-| [`core/`](core/) | 单源常驻 Soul（[`core/soul.md`](core/soul.md)）及 Plugin 可选 fail-open `SessionStart` Hook（[`core/hooks.json`](core/hooks.json)） |
+| [`core/`](core/) | 单源常驻 Soul（[`core/soul.md`](core/soul.md)）及 Plugin 可选 fail-open `SessionStart` / `SubagentStart` Hook（[`core/hooks.json`](core/hooks.json)） |
 | [`docs/soul/`](docs/soul/README.md) | Soul 三大思想源流（《矛盾论》《实践论》《道德经》、霍兰德《涌现》与语义边界）按需深度参考 |
 | [`skills/`](skills/) | 12 个自维护 Skill 的源码与评估用例 |
 | [`registry/skills.yaml`](registry/skills.yaml) | 主包 12 个自维护精选 Skill 的唯一注册表 |
@@ -140,7 +140,7 @@ flowchart TB
 
 ## 一次安装 12 个自维护 Skill：ChatGPT / Claude Plugin
 
-**本地 Agent 常驻 Soul（可选 Hook）**：[`core/soul.md`](core/soul.md) 维护三源融合的精炼常驻底色，并附深度思想源流与两个判断 Skill 的相对路径及 GitHub 链接。发布工具将其与 [`core/hooks.json`](core/hooks.json) 一起打包；在支持 SessionStart Hook 的 Codex/Claude Code 本地运行时，安装 Plugin 并按需信任 Hook 后，于启动、恢复、清除、压缩或分叉时注入。缺失规则文件时静默跳过，不阻断会话。**Web Plugin 不执行本地 Hook，需要开局注入时可手动将 `core/soul.md` 贴入 Project / Custom Instructions。**
+**本地 Agent 常驻 Soul（可选 Hook）**：[`core/soul.md`](core/soul.md) 维护三源融合的精炼常驻底色，并附深度思想源流与两个判断 Skill 的相对路径及 GitHub 链接。发布工具将其与 [`core/hooks.json`](core/hooks.json) 一起打包；在支持 `SessionStart` / `SubagentStart` Hook 的 Codex/Claude Code 本地运行时，安装 Plugin 并按需信任 Hook 后，于主会话启动/恢复/清除/压缩/分叉以及子 Agent 启动时注入（`SubagentStart` 输出 Claude Code 与 Codex 共用的 `hookSpecificOutput.additionalContext` JSON）。缺失规则文件时静默跳过，不阻断会话或子 Agent 启动。**Web Plugin 不执行本地 Hook，需要开局注入时可手动将 `core/soul.md` 贴入 Project / Custom Instructions。**
 
 ChatGPT 的单个 Skill 上传入口不能直接识别包含多个 Skill 的仓库；为保留独立触发并免去手工逐个上传，本仓库提供 [oydodo Skills Plugin](plugins/oydodo-skills/README.md)：一个 Plugin 内打包 **12 个独立的自维护 Skill**（加一份常驻 Soul），通过 [GitHub Marketplace](.agents/plugins/marketplace.json) 分发，不合并成“万能 Skill”。
 

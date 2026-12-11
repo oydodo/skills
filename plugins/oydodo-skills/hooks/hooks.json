@@ -1,5 +1,5 @@
 {
-  "description": "Advisory, fail-open Oydodo Soul for local Agent sessions.",
+  "description": "Advisory, fail-open Oydodo Soul for local Agent sessions and subagents.",
   "hooks": {
     "SessionStart": [
       {
@@ -7,7 +7,18 @@
         "hooks": [
           {
             "type": "command",
-            "command": "root=\"${CLAUDE_PLUGIN_ROOT:-${PLUGIN_ROOT:-}}\"; if [ -n \"$root\" ]; then file=\"$root/core/soul.md\"; if [ -f \"$file\" ] && [ -r \"$file\" ]; then payload=$(cat \"$file\" 2>/dev/null) || payload=; if [ -n \"$payload\" ]; then printf '%s\\n' \"$payload\"; fi; fi; fi; exit 0",
+            "command": "trap '' PIPE; root=\"${CLAUDE_PLUGIN_ROOT:-${PLUGIN_ROOT:-}}\"; if [ -n \"$root\" ]; then file=\"$root/core/soul.md\"; if [ -f \"$file\" ] && [ -r \"$file\" ]; then payload=$(cat \"$file\" 2>/dev/null) || payload=; if [ -n \"$payload\" ]; then printf '%s\\n' \"$payload\" 2>/dev/null || :; fi; fi; fi; exit 0",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "trap '' PIPE; root=\"${CLAUDE_PLUGIN_ROOT:-${PLUGIN_ROOT:-}}\"; if [ -n \"$root\" ]; then file=\"$root/core/soul.md\"; if [ -f \"$file\" ] && [ -r \"$file\" ]; then out=$({ awk 'BEGIN{b=\"\";n=0;ok=0} {if($0!=\"\")ok=1;gsub(/\\\\/,\"&&\");gsub(/\"/,\"\\\\\\\"\");gsub(/\\r/,\"\\\\r\");gsub(/\\t/,\"\\\\t\");gsub(/\\b/,\"\\\\b\");gsub(/\\f/,\"\\\\f\");gsub(/[\\001-\\037]/,\"\");b=b (n?\"\\\\n\":\"\") $0; n=1} END{if(ok) printf \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"SubagentStart\\\",\\\"additionalContext\\\":\\\"%s\\\"}}\\n\", b}' < \"$file\"; } 2>/dev/null) || out=; if [ -n \"$out\" ]; then printf '%s\\n' \"$out\" 2>/dev/null || :; fi; fi; fi; exit 0",
             "timeout": 3
           }
         ]

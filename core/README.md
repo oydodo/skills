@@ -1,9 +1,9 @@
 # 常驻 Soul 与最小判断核心
 
-本目录维护唯一常驻 **Soul** 正文及 Plugin 侧可选的本地 `SessionStart` Hook。
+本目录维护唯一常驻 **Soul** 正文及 Plugin 侧可选的本地 `SessionStart` / `SubagentStart` Hook。
 
 - **[`soul.md`](soul.md)**：单源常驻认识与行动底色，融汇三项思想源流——**毛泽东《矛盾论》《实践论》**、**老子《道德经》**、**约翰·霍兰德《涌现：从混沌到有序》**（含语义与机制边界及四类伪涌现护栏）。深度思想源流与原典按需查阅 [`docs/soul/README.md`](../docs/soul/README.md)。
-- **[`hooks.json`](hooks.json)**：定义可选、失败放行（fail-open）的 `SessionStart` 注入命令，仅供支持 Plugin Hook 的本地运行时读取 `core/soul.md`。
+- **[`hooks.json`](hooks.json)**：定义可选、失败放行（fail-open，含 `trap '' PIPE` 忽略管道关闭）的 `SessionStart`（纯文本）与 `SubagentStart`（`hookSpecificOutput.additionalContext` JSON）注入命令，仅供支持 Plugin Hook 的本地运行时读取经构建校验的无 NUL 合法 UTF-8 `core/soul.md`。
 
 **与两个按需判断 Skill 的分工**（详见 [skills/README.md](../skills/README.md)）：
 - [independent-judgment](../skills/independent-judgment/SKILL.md)：证据独立、认识诚实与建设性质疑，广泛适用于需要判断的任务，**不是强制分析步骤**。
