@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "oydodo-skills",
-  "version": "0.1.34",
-  "description": "Twenty-three curated skills plus an always-on Soul for sound judgment, first-principles and crux-first reasoning, domain modeling, fog-clearing exploration, CodeGraph repository navigation, primary-source research, prototyping, lean coding, hard-bug diagnosis, agent-instruction quality, manual session retros, explicit repo context audits, lightweight inline visuals, standalone visual reporting, direct prose writing, and technical documentation.",
+  "version": "0.1.35",
+  "description": "Twelve self-maintained skills plus an always-on Soul for sound judgment, first-principles and crux-first reasoning, requirements interviews, fog-clearing exploration, primary-source research, optional CodeGraph repository navigation, explicit repo context audits, control-plane rule governance, dynamic skill composition, lightweight inline visuals, crux-first writing, and direct prose.",
   "author": {
     "name": "oydodo",
     "url": "https://github.com/oydodo"
@@ -20,7 +20,7 @@
       "interface": {
         "displayName": "oydodo Skills",
         "shortDescription": "Reasoning, coding and writing",
-        "longDescription": "Always-on Soul (core/soul.md); independent judgment; first-principles and crux-first reasoning; grilling; domain modeling; lightweight fog-clearing exploration (scout); optional local CodeGraph exploration; primary-source research with both-sides evidence; lightweight prototyping; lightweight inline visuals for humans (inline-visual); figure-first visual reports and architecture diagrams (visual-explainer); requirements interviews; coding simplicity; hard-bug diagnosis; writing-for-agents; user-invoked retro; explicit-only repo context audit & blinded ablation (context-audit); crux-first writing; sharp English/Chinese essays and critiques (direct-prose); and three technical writing skills (technical-writing, technical-documentation, technical-english).",
+        "longDescription": "Always-on Soul (core/soul.md) plus twelve self-maintained skills: independent judgment; first-principles and crux-first reasoning; requirements interviews (interview-me); lightweight fog-clearing exploration (scout); primary-source research with both-sides evidence (research); optional local CodeGraph repository navigation (codegraph); explicit-only static repo context audit (context-audit); two-track agent control-plane governance (evolve-agent-rules); dynamic multi-layer skill composition (skill-composer); lightweight inline visuals for humans (inline-visual); essence-first definitions and docs (crux-first-writing); and sharp English/Chinese plain prose (direct-prose). External plugins and upstream skills are tracked separately in registry/external.yaml.",
         "developerName": "oydodo",
         "category": "Productivity",
         "defaultPrompt": [

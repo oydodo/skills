@@ -8,7 +8,7 @@
     {
       "name": "oydodo-skills",
       "source": "./plugins/oydodo-skills",
-      "description": "Twenty-three independent skills for reasoning, dynamic composition, control-plane governance, exploration, engineering, context auditing, inline and standalone visual explanations, direct prose writing, and technical communication."
+      "description": "Twelve self-maintained independent skills plus an always-on Soul for reasoning, dynamic composition, control-plane governance, exploration, primary-source research, CodeGraph navigation, static context auditing, inline visuals, crux-first writing, and direct prose."
     }
   ]
 }

@@ -1,6 +1,6 @@
 ---
 name: interview-me
-description: "Clarify the user's actual goal through a focused one-question-at-a-time interview only when a critical requirement is missing or the user explicitly requests an interview. Do not use for generic critique or stress-testing an already-defined plan; use grilling for that."
+description: "Clarify the user's actual goal through a focused one-question-at-a-time interview only when a critical requirement is missing or the user explicitly requests an interview. Do not use for generic critique or stress-testing an already-defined plan (hand off to an installed grilling skill if available, or critique the draft plan directly)."
 ---
 
 # Interview Me
@@ -11,7 +11,7 @@ What people ask for and what they actually want are different things. They ask f
 
 The cheapest moment to find this gap is before any plan, spec, or code exists. Once you've started building, switching costs are real, and the user will rationalize the wrong thing into a "good enough" thing. The misfit gets locked in.
 
-This skill closes the gap before it costs anything. Other skills assume you already know roughly what you want: `scout` explores a foggy problem space and narrows the path, `research` verifies primary-source facts, `prototype` tests UI or state feel, and `grilling` stress-tests a plan after you've drafted one. Interview-me is the part before all of those, where you ask one question at a time, with your best guess attached, until you can predict what the user is going to say before they say it.
+This skill closes the gap before it costs anything. Other skills assume you already know roughly what you want: `scout` explores a foggy problem space and narrows the path, `research` verifies primary-source facts, while optional external skills (if installed locally) such as `prototype` test UI or state feel and `grilling` stress-test a drafted plan (otherwise handle probes or plan critique directly). Interview-me is the part before all of those, where you ask one question at a time, with your best guess attached, until you can predict what the user is going to say before they say it.
 
 ## When to Use
 
@@ -26,7 +26,7 @@ Apply this skill when:
 **When NOT to use:**
 
 - The ask is unambiguous and self-contained ("rename this variable", "fix this typo")
-- The user wants generic critique or to stress-test an already-defined plan or decision — use `grilling` instead
+- The user wants generic critique or to stress-test an already-defined plan or decision — hand off to an installed `grilling` skill if available, or stress-test the draft directly
 - The user has explicitly asked for speed over verification
 - Pure information requests ("how does X work?", "what does this code do?")
 - Mechanical operations (renames, formats, file moves)
@@ -127,7 +127,7 @@ If they correct you, fold the correction in and restate. Loop until you get an e
 When the user confirms the statement of intent with an explicit "yes":
 
 1. **Deliver the confirmed Statement of Intent.**
-2. **Offer downstream paths** (offer to save it to a flat repo note at `docs/notes/YYYY-MM-DD-<slug>.md`, explore remaining foggy scope with `scout`, verify facts with `research`, build a throwaway probe with `prototype`, stress-test a draft plan with `grilling`, or proceed directly to implementation).
+2. **Offer downstream paths** (offer to save it to a flat repo note at `docs/notes/YYYY-MM-DD-<slug>.md`, explore remaining foggy scope with `scout`, verify facts with `research`, build a throwaway probe via an installed `prototype` skill or directly, stress-test a draft plan via an installed `grilling` skill or directly, or proceed directly to implementation).
 3. **STOP YOUR TURN IMMEDIATELY.** Do NOT invoke tools or start downstream work in this turn. Hand control back to the user to choose the next step.
 
 ### The 95% Confidence Stop
@@ -192,8 +192,8 @@ After the user confirms the statement of intent and Step 6 ends the turn, follow
 
 - **`scout`**: downstream or companion. When the confirmed intent still sits inside a foggy problem space that needs multi-turn exploration and scope narrowing, hand off to `scout` with the confirmed intent as its `Destination` and `Out of scope`.
 - **`research`**: orthogonal or downstream. `interview-me` clarifies what the user wants; `research` verifies primary-source facts, APIs, or external tools and persists cited findings. They don't compete.
-- **`prototype`**: downstream. When the confirmed intent leaves an open design-feel question (UI or state logic), hand off to `prototype` for a throwaway probe.
-- **`grilling`**: opposite end of the timeline. `interview-me` is pre-decision intent extraction; `grilling` relentlessly stress-tests an already-drafted plan or decision. Both catch divergence, but at different moments.
+- **`prototype` *(optional external skill)***: downstream. When the confirmed intent leaves an open design-feel question (UI or state logic), hand off to `prototype` if installed locally; otherwise build a minimal throwaway probe directly.
+- **`grilling` *(optional external skill)***: opposite end of the timeline. `interview-me` is pre-decision intent extraction; `grilling` relentlessly stress-tests an already-drafted plan or decision. Hand off when installed locally; otherwise challenge the draft plan's assumptions directly.
 
 ## Common Rationalizations
 
@@ -234,6 +234,6 @@ After applying interview-me:
 - [ ] The user confirmed the restate with an explicit yes (not "whatever you think," not "sounds good," not silence)
 - [ ] At the stop point, the agent could predict reactions to the next three questions it would ask
 - [ ] Upon receiving explicit confirmation, stopped the turn immediately without invoking tools or starting downstream work
-- [ ] Any handoff to a downstream skill (`scout`, `research`, `prototype`, `grilling`) was framed in terms of the confirmed intent, not the original underspecified ask
+- [ ] Any handoff to a downstream skill (`scout`, `research`, or an optional installed external skill such as `prototype` or `grilling`) was framed in terms of the confirmed intent, not the original underspecified ask
 
 For evaluation cases, see `references/evaluation.md`. Adapted from `addyosmani/agent-skills@aeac41d` `interview-me` (MIT; see `LICENSE`).

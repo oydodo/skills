@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Build both platform plugins from the single curated Skill registry.
 
-Source of truth: registry/skills.yaml + skills/ + core/{soul.md,hooks.json} + CHANGELOG.md + pinned upstream submodules.
-Generated outputs: plugins/oydodo-skills/{skills,licenses,core,hooks,SOURCES.md,CHANGELOG.md}
-                   and .agents/{skills,licenses,SOUL.md,SOURCES.md,CHANGELOG.md}.
+Source of truth: registry/skills.yaml + skills/ + core/{soul.md,hooks.json} + CHANGELOG.md (+ any pinned upstream submodules).
+Generated outputs: plugins/oydodo-skills/{skills,core,hooks,SOURCES.md,CHANGELOG.md} (plus licenses/ if third-party skills exist)
+                   and .agents/{skills,SOUL.md,SOURCES.md,CHANGELOG.md} (plus licenses/ if third-party skills exist).
 Only generated contents change; platform-specific manifests keep their identities.
 """
 from __future__ import annotations
@@ -57,6 +57,7 @@ def catalog() -> tuple[dict, list[dict]]:
     names = [entry["name"] for entry in entries]
     if not names or len(names) != len(set(names)):
         raise ValueError("Skill registry must contain distinct named entries")
+    upstreams = data.get("upstreams") or {}
     for item in entries:
         if not re.fullmatch(r"[a-z][a-z0-9-]*", item["name"]):
             raise ValueError(f"Invalid skill name: {item['name']}")
@@ -64,7 +65,7 @@ def catalog() -> tuple[dict, list[dict]]:
             sn = item["source_name"]
             if not isinstance(sn, str) or not sn.strip() or not re.fullmatch(r"[a-z][a-z0-9-]*", sn):
                 raise ValueError(f"Invalid source_name for {item['name']}: {sn!r}")
-        if item["source"] != "maintained" and item["source"] not in data["upstreams"]:
+        if item["source"] != "maintained" and item["source"] not in upstreams:
             raise ValueError(f"Unrecognized source for {item['name']}")
     return data, entries
 
@@ -286,15 +287,22 @@ def make_tree(stage: Path) -> list[str]:
         parts.append("body unmodified" if parts else "Body unmodified")
         note = "; ".join(parts)
         origin.append(f"| {name} | [{entry['source']}]({url}) | {pin} | {note} |")
+    has_third_party = any(entry["source"] != "maintained" for entry in entries)
+    license_note = (
+        "Third-party licenses are included under licenses/. "
+        if has_third_party
+        else "All bundled skills are maintained in this repository (per-skill upstream notices, if any, stay inside each skill directory). "
+    )
     provenance = (
         "# Source provenance (generated)\n\n"
-        "DO NOT edit here. Edit registry/skills.yaml, maintained skills, or the pinned "
+        "DO NOT edit here. Edit registry/skills.yaml, maintained skills, or any pinned "
         "submodule commits; the publish workflow regenerates this file.\n\n"
         "| Skill | Source | Pinned source | Packaging note |\n"
         "| --- | --- | --- | --- |\n"
         + "\n".join(origin)
-        + "\n\nThird-party licenses are included under licenses/. "
-        "No MCP servers are installed. An optional fail-open SessionStart hook "
+        + "\n\n"
+        + license_note
+        + "No MCP servers are installed. An optional fail-open SessionStart hook "
         "loads the core principles on supported local Agent runtimes.\n"
     )
     (stage / "SOURCES.md").write_text(provenance, encoding="utf-8")
@@ -448,7 +456,8 @@ def sync(check: bool) -> None:
                 )
             for name in GENERATED_DIRS:
                 shutil.rmtree(BUNDLE / name, ignore_errors=True)
-                shutil.copytree(staging / name, BUNDLE / name)
+                if (staging / name).is_dir():
+                    shutil.copytree(staging / name, BUNDLE / name)
             for name in GENERATED_FILES:
                 shutil.copy2(staging / name, BUNDLE / name)
             for path, info in manifests:
@@ -484,7 +493,9 @@ def main() -> None:
                        help="Verify version and CHANGELOG bumped vs BASE_REF when packaged content changed")
     args = parser.parse_args()
     if args.list_submodules:
-        print("\n".join(source_modules()))
+        modules = source_modules()
+        if modules:
+            print("\n".join(modules))
     elif args.release_notes:
         print(release_notes_for(args.release_notes), end="")
     elif args.check_release_bump:

@@ -18,6 +18,7 @@ else:
                                signature, versions)
 
 FILE_PARTS = ("skills", "licenses", "core", "hooks")
+OPTIONAL_DIRS = {"licenses"}
 COMMON_FILES = ("README.md", "SOURCES.md", "CHANGELOG.md")
 PLATFORM_FILES = {
     "claude": (".claude-plugin",),
@@ -40,8 +41,12 @@ def package(platform: str, output: Path) -> None:
     contents = []
     for folder in (*FILE_PARTS, *PLATFORM_FILES[platform]):
         path = BUNDLE / folder
+        if path.is_symlink():
+            raise ValueError(f"Plugin references a symlinked path: {path}")
         if path.is_dir():
             contents.extend(p for p in path.rglob("*") if p.is_file())
+        elif folder in OPTIONAL_DIRS and not path.exists():
+            continue
         else:
             contents.append(path)
     contents.extend(BUNDLE / name for name in COMMON_FILES)
@@ -104,7 +109,11 @@ def package_agents(output: Path) -> None:
     contents = []
     for name in PORTABLE_DIRS:
         folder = PORTABLE / name
-        if not folder.is_dir() or folder.is_symlink():
+        if folder.is_symlink():
+            raise ValueError(f"Missing or unsafe portable directory: {folder}")
+        if name in OPTIONAL_DIRS and not folder.exists():
+            continue
+        if not folder.is_dir():
             raise ValueError(f"Missing or unsafe portable directory: {folder}")
         contents.extend(p for p in folder.rglob("*") if p.is_file() or p.is_symlink())
     contents.extend(PORTABLE / name for name in PORTABLE_FILES)

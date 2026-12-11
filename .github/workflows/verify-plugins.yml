@@ -8,6 +8,7 @@ on:
       - "CHANGELOG.md"
       - "skills/**"
       - "registry/skills.yaml"
+      - "registry/external.yaml"
       - "package.json"
       - "upstream/**"
       - ".gitmodules"
@@ -47,6 +48,7 @@ jobs:
         run: |
           python3 scripts/build_plugins.py --list-submodules > /tmp/oydodo-modules.txt
           while IFS= read -r module; do
+            [ -n "$module" ] || continue
             git submodule update --init --depth 1 -- "$module"
           done < /tmp/oydodo-modules.txt
       - name: Validate Python syntax

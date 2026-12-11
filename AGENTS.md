@@ -11,8 +11,8 @@
 
 ## 只改源头
 
-- 源头是 `skills/`、`registry/skills.yaml`、`core/soul.md`、`core/hooks.json`、`docs/soul/`、`upstream/` 的固定提交和 `CHANGELOG.md`。`plugins/oydodo-skills/` 和 `.agents/` 下的 `skills`、`licenses`、`SOUL.md`、`SOURCES.md`、`CHANGELOG.md` 都由 [构建脚本](scripts/README.md) 生成。情景：构建会整个覆盖这些目录，手改会丢失，`--check` 也会报不一致（CHANGELOG 0.1.13）。
-- `upstream/` 是第三方仓库的固定版本，不在这里改它们的正文；要调整触发描述用 `registry/skills.yaml` 的 `description_override`。
+- 源头是 `skills/`、`registry/skills.yaml`、`registry/external.yaml`、`core/soul.md`、`core/hooks.json`、`docs/soul/` 和 `CHANGELOG.md`。`plugins/oydodo-skills/` 和 `.agents/` 下的 `skills`、`SOUL.md`、`SOURCES.md`、`CHANGELOG.md`（以及若存在第三方项时的 `licenses`）都由 [构建脚本](scripts/README.md) 生成。情景：构建会整个覆盖这些目录，手改会丢失，`--check` 也会报不一致（CHANGELOG 0.1.13）。
+- `registry/external.yaml` 是外部原生插件与专项 Skill 的声明式清单，不打入 `.agents/` 或 `plugins/oydodo-skills/`；本地 Agent 或维护者在执行任何本机安装/升级命令前，必须先获得用户明确确认。`upstream/deepseek-harness` 仅保留作未精选的 DSH 项目参照，不进入主包也不自动更新。
 - 新增、升级、移除 Skill 按 [Skill 生命周期](docs/skill-lifecycle.md) 走。
 
 ## 说“做好了”之前

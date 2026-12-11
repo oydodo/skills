@@ -16,7 +16,7 @@ description: "Use the open-source colbymchenry/CodeGraph CLI or MCP to investiga
    - `codegraph impact <symbol>` — potential change radius.
    - `codegraph query "<symbol-or-query>"` — symbol discovery.
    - `git diff --name-only | codegraph affected --stdin` — candidate affected tests (only when meaningful for the diff).
-4. **Verify, don't reify the index.** Confirm decisive file paths, line ranges, contracts, dynamic behavior and test coverage in real source and/or executable checks. A static graph can miss runtime dispatch, generated code or unsupported files, and an index can be stale; report such limits. Avoid treating graph edges as authoritative architecture or a proven root cause; once structural call paths are mapped, hand off to `diagnosing-bugs` when the remaining gap is reproducing a difficult runtime failure signal.
+4. **Verify, don't reify the index.** Confirm decisive file paths, line ranges, contracts, dynamic behavior and test coverage in real source and/or executable checks. A static graph can miss runtime dispatch, generated code or unsupported files, and an index can be stale; report such limits. Avoid treating graph edges as authoritative architecture or a proven root cause; once structural call paths are mapped, if the remaining gap is reproducing a difficult runtime failure signal, hand off to an installed `diagnosing-bugs` skill when available, or build a minimal reproducible failure check directly.
 5. **Deliver actionable context.** Explain the observed route/call chain, the likely binding point or impact surface, supporting source locations, what is still uncertain, and the smallest sensible verification. Prefer concise evidence over a full repository dump.
 
 ## Setup is a separate, consented operation
@@ -27,6 +27,6 @@ CodeGraph is **not installed by this Skill**. If the user asks to install or con
 
 - The CodeGraph MCP tool and its usage guidance come from the **separately installed** CodeGraph server. The Plugin's Skill metadata is not an MCP server and does not grant remote or local code access on its own.
 - Never invent a graph, project index, tool output or completed installation. If tooling is missing or a client is Web-only, provide a normal code-analysis response with the available tools, or state which local step requires user action.
-- `domain-modeling` concerns conceptual/domain design; this Skill inspects **existing code relationships**. `crux-first-reasoning` handles complex decisions and dominant constraints. `ponytail` handles implementation simplification. Combine only when the actual task requires them; do not make CodeGraph a global prerequisite.
+- Conceptual domain design (or an installed `domain-modeling` skill) is distinct from inspecting **existing code relationships** here. `crux-first-reasoning` handles complex decisions and dominant constraints. Implementation simplification stays minimal and complete (handing off to an installed `ponytail` skill/plugin if available, or applying `core/soul.md`'s lean-implementation discipline directly). Combine only when the actual task requires them; do not make CodeGraph a global prerequisite.
 - Upstream source, pinned CLI version, license and command reference: [references/upstream.md](references/upstream.md).
 - Positive/negative routing checks: [references/evaluation.md](references/evaluation.md).

@@ -39,7 +39,7 @@ class PortableAgentsTest(unittest.TestCase):
 
     def test_cross_harness_invocation_policy_and_resources(self):
         expected = {entry["name"] for entry in catalog()[1]}
-        manual_only = {"retro", "context-audit"}
+        manual_only = {"context-audit"}
         for name in sorted(manual_only):
             with self.subTest(manual=name):
                 meta = yaml.safe_load(
@@ -60,10 +60,9 @@ class PortableAgentsTest(unittest.TestCase):
                 front = (PORTABLE / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
                 self.assertNotIn("disable-model-invocation: true", front.split("---", 2)[1])
                 self.assertIsNot(meta.get("policy", {}).get("allow_implicit_invocation"), False)
-        self.assertTrue((PORTABLE / "skills/diagnosing-bugs/scripts/hitl-loop.template.sh").is_file())
-        self.assertTrue((PORTABLE / "skills/writing-for-agents/SKILL-MECHANICS.md").is_file())
-        self.assertIn("MIT License",
-                      (PORTABLE / "licenses/retro-LICENSE").read_text(encoding="utf-8"))
+        self.assertTrue((PORTABLE / "skills/codegraph/references/upstream.md").is_file())
+        self.assertTrue((PORTABLE / "skills/evolve-agent-rules/references/blinded-check.md").is_file())
+        self.assertTrue((PORTABLE / "skills/interview-me/LICENSE").is_file())
 
     def test_portable_zip_install_layout_and_reproducibility(self):
         version, _ = versions()
@@ -88,9 +87,8 @@ class PortableAgentsTest(unittest.TestCase):
                 self.assertIn(f"## [{version}]", z.read(".agents/CHANGELOG.md").decode())
                 external = {entry["name"] for entry in catalog()[1]
                             if entry["source"] != "maintained"}
-                for name in external:
-                    self.assertIn(f".agents/licenses/{name}-LICENSE", files)
-                self.assertTrue(external)
+                self.assertFalse(external, "Main portable bundle must be self-maintained only")
+                self.assertFalse(any(p.startswith(".agents/licenses/") for p in files))
                 self.assertIn(".agents/skills/interview-me/LICENSE", files)
                 self.assertEqual(
                     z.read(".agents/skills/interview-me/LICENSE"),
@@ -105,6 +103,7 @@ class PortableAgentsTest(unittest.TestCase):
             rogue_skill.parent.mkdir(parents=True)
             rogue_skill.write_text("---\nname: unregistered\ndescription: rogue\n---\n", encoding="utf-8")
             rogue_license = temp_portable / "licenses" / "unregistered-LICENSE"
+            rogue_license.parent.mkdir(parents=True, exist_ok=True)
             rogue_license.write_text("rogue license", encoding="utf-8")
             marketplace_before = (temp_portable / "plugins" / "marketplace.json").read_bytes()
 

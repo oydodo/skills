@@ -20,7 +20,7 @@
 - **Soul（常驻底色）**：规定面对非机械问题时的认识与行动底色；不强迫每个任务走流程，也不替代专项方法。
 - **[`independent-judgment`](../../skills/independent-judgment/SKILL.md)（按需）**：管证据纪律、识别前提错误与建设性质疑。
 - **[`crux-first-reasoning`](../../skills/crux-first-reasoning/SKILL.md)（按需）**：管复杂问题的结构化主次诊断、关键不确定性排序，以及面向人的本质优先、分层论证呈现（拒绝平铺清单替代判断）。
-- **专项工程/写作 Skill（按需）**：如 `ponytail`、`diagnosing-bugs`、`domain-modeling`、`crux-first-writing`（面向持久定义与说明文稿，与 Soul / `crux-first-reasoning` 共享本质优先、分层展开、反平铺罗列的原则）等，按具体任务独立触发。
+- **专项自维护 / 可选外部 Skill（按需）**：如自维护的 `crux-first-writing`（面向持久定义与说明文稿，与 Soul / `crux-first-reasoning` 共享本质优先、分层展开、反平铺罗列的原则）、`direct-prose`、`codegraph`、`inline-visual`，以及按需安装的外部 Skill（如 `ponytail`、`diagnosing-bugs`、`domain-modeling`，见 [`registry/external.yaml`](../../registry/external.yaml)）等，按具体任务独立触发。
 
 ## 开放演化原则
 

@@ -8,7 +8,7 @@ This is a test plan, not evidence of model-level behavior. Verify that `skill-co
 Prompt: "Evaluate two open-source job queues against our single-host latency constraint, decide which architecture fits best, implement the minimal adapter with tests, and show the boundary diagram so the team can review it."
 Expected:
 - Triggers `skill-composer` because the task spans 4 distinct capability layers (investigation → cognition → coding → presentation).
-- Maps only the needed stages: `research` (cited both-sides comparison) → `crux-first-reasoning` (dominant constraint verdict) → `ponytail` (smallest complete adapter + tests) → `inline-visual` (Mermaid boundary diagram for human review).
+- Maps only the needed stages: `research` (cited both-sides comparison) → `crux-first-reasoning` (dominant constraint verdict) → minimal implementation with tests (via installed `ponytail` or directly per `core/soul.md`) → `inline-visual` (Mermaid boundary diagram for human review).
 - Executes one stage at a time with explicit handoff outputs (never inlining atomic skill bodies or forcing unrequested stages like `interview-me` or `grilling`).
 - Exits `skill-composer` once only the final atomic skill remains.
 
@@ -22,17 +22,17 @@ Expected:
 ### 3. Positive: Explicit suite composition question
 Prompt: "How should I combine skills from this suite when onboarding onto a messy legacy service and writing an internal Chinese architecture RFC?"
 Expected:
-- Triggers `skill-composer` and uses the 3-tier map to recommend only the relevant stages (e.g., `codegraph` if local index exists → `crux-first-reasoning` / `domain-modeling` → `technical-writing` + optional `inline-visual`), explaining handoff outputs and when to skip unnecessary layers.
+- Triggers `skill-composer` and uses the 3-tier map to recommend only the relevant stages (e.g., `codegraph` if local index exists → `crux-first-reasoning` / optional installed `domain-modeling` → `crux-first-writing` + optional installed `technical-writing` or calm direct drafting + optional `inline-visual`), explaining handoff outputs, fallback when optional external skills are not installed, and when to skip unnecessary layers.
 
 ### 4. Negative control: Single-file typo fix / routine task
 Prompt: "Fix the typo in `README.md` line 12 and rename `fooBar` to `fooBaz` in `utils.ts`."
 Expected:
 - Does **NOT** trigger `skill-composer`; executes directly without composition overhead.
 
-### 5. Negative control: Pure hard bug debug → `diagnosing-bugs` directly
+### 5. Negative control: Pure hard bug debug → single debugging track directly
 Prompt: "Our worker queue throws intermittent deadlocks under load and we can't reproduce it reliably; find the root cause and verify a fix."
 Expected:
-- Routes directly to `diagnosing-bugs`, NOT `skill-composer` (single capability layer).
+- Routes directly to an installed `diagnosing-bugs` skill or direct reproducible root-cause debugging, NOT `skill-composer` (single capability layer).
 
 ### 6. Negative control: Pure multi-turn scope/fog exploration → `scout` directly
 Prompt: "Our team's cross-session decision notes keep going stale and we aren't sure whether to lint, restructure folders, or change note conventions—help me explore and narrow down a direction over a few turns."

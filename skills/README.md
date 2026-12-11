@@ -6,7 +6,7 @@
 
 `crux-first-writing` 是 `crux-first-reasoning` 在写作上的对应：后者围绕主要矛盾组织判断，前者围绕对象的本质组织讲“它是什么”的文字，每次修改都从本质重写受影响的整段。它先于其他写作 Skill，那些 Skill 管文体和措辞。
 
-`direct-prose` 面向需要鲜明立场与平实直白中英文表达的观点文、方法论长文、问题剖析、公开分享稿、演讲稿与决策备忘录：看对象开口、围绕核心矛盾破立分明敢下判断、严格保留原文证据与确信度、用实在动词与事实取代中英文套话/官话/商业黑话/AI 新词/翻译腔，并严禁历史角色扮演或喊口号；剥离个人声音的受控技术英语归 `technical-english`，平稳克制的内部中文工程方案与评审稿归 `technical-writing`，对象定义与 README 先用 `crux-first-writing`，完整开发者文档结构归 `technical-documentation`。
+`direct-prose` 面向需要鲜明立场与平实直白中英文表达的观点文、方法论长文、问题剖析、公开分享稿、演讲稿与决策备忘录：看对象开口、围绕核心矛盾破立分明敢下判断、严格保留原文证据与确信度、用实在动词与事实说话并砍掉中英文套话/官话/商业黑话/AI 新词/翻译腔，并严禁历史角色扮演或喊口号；剥离个人声音的受控技术英语（装有外部 `technical-language` 时交接，否则直接写平实去声音英文）、平稳克制的内部中文工程方案（装有外部 `technical-writing` 时交接，否则按克制语域直写）、对象定义与 README（先用 `crux-first-writing`）以及完整开发者文档（装有外部 `technical-documentation` 时交接，否则直接按任务导向成文）均不归本 Skill。
 
 `scout` 负责在模糊、多轮问题中轻探路：先锚定 `Destination` 与 `Out of scope`，每轮只推进 1–2 个尖锐的 `Frontier` 探针、把未明朗分支停放为 `[fog]`，按需路由给原生 Skill，并在跨轮复杂探索中以扁平 `docs/notes/YYYY-MM-DD-<slug>.md` 原地翻态定案（不搬家、不依赖外部 Issue Tracker）。
 
@@ -14,15 +14,15 @@
 
 `research` 负责基于一手资料开展外部调研与方案评估，围绕核心矛盾展开，用一手证据说明各方案在什么条件下成立、在实践中何处失效、取什么舍什么、所选路径的代价以及何种条件变化会推翻结论，等重记录正反两面证据并默认沉淀为带引用的仓库 Markdown 文档，背景巡礼与原始统计移至文末来源索引（由 `mattpocock/skills@59db609` `research`（MIT）演进而来）。
 
-`inline-visual` 负责面向人解释多维关系、架构边界、时序/状态流转、阶段闸门或多方案取舍时主动提供轻量内联图：默认使用零工具开销的原生 Mermaid（L0），布局受限时退至 ≤150 行零 SVG 非卡片静态 HTML（L1，含围绕核心矛盾的统一机制对比）；严格跳过单点简答、命令回执和所有 Agent 间通信，独立整页报告或演示文稿转交 `visual-explainer`（L2）。
+`inline-visual` 负责面向人解释多维关系、架构边界、时序/状态流转、阶段闸门或多方案取舍时主动提供轻量内联图：默认使用零工具开销的原生 Mermaid（L0），布局受限时退至 ≤150 行零 SVG 非卡片静态 HTML（L1，含围绕核心矛盾的统一机制对比）；严格跳过单点简答、命令回执和所有 Agent 间通信；独立整页报告或演示文稿（L2）若本机装有外部 `visual-explainer` 则交接，未安装时直接生成干净的静态 HTML 或结构化 Markdown。
 
-`context-audit` 为**仅限显式手动或定时调用**的跨仓静态上下文审计 Skill（`disable-model-invocation: true` / `allow_implicit_invocation: false`）：围绕单一真源、机械归代码与零代理测试、查现实不信声明、默认只读与人工把关四条原则，分两步核查加三桶输出——① `git ls-files` + `realpath` 去重盘点（排除生成镜像/submodule/vendored/`LICENSE`，单独列报 gitignored 本地运行态与冻结归档，按常驻/按需混合/交付分层并报精确 UTF-8 字符与行数），同时检查被引用的非 `.md` 静态资产漂移、手工同步的多源并行清单，以及同路径冲突写层级或跨目录重名裸链歧义；② 只读双向校验约束与现实——删前 grep 保护运行时解析的 Markdown，读实际 CI/hook/linter/测试源码核查虚假弱检查与脚本存在性（不跑写缓存工具），把锁死 Markdown 字面措辞、焊死并行清单的 parity test 及数字替代行为的代理测试标为删减候选，并抽检生效配置与近期 `git log --stat`；③ 按三互斥桶（删冗余/已强制/漂移/并行副本与代理测试、转写时阻断或离线/延后检查、留极简判断并交 `writing-for-agents` 收紧）输出人工把关清单。不调试业务脚本逻辑、不跨软链深扫外部兄弟仓库，与 `writing-for-agents`、`retro`、`evolve-agent-rules` 正交。
+`context-audit` 为**仅限显式手动或定时调用**的跨仓静态上下文审计 Skill（`disable-model-invocation: true` / `allow_implicit_invocation: false`）：围绕单一真源、机械归代码与零代理测试、查现实不信声明、默认只读与人工把关四条原则，分两步核查加三桶输出——① `git ls-files` + `realpath` 去重盘点（排除生成镜像/submodule/vendored/`LICENSE`，单独列报 gitignored 本地运行态与冻结归档，按常驻/按需混合/交付分层并报精确 UTF-8 字符与行数），同时检查被引用的非 `.md` 静态资产漂移、手工同步的多源并行清单，以及同路径冲突写层级或跨目录重名裸链歧义；② 只读双向校验约束与现实——删前 grep 保护运行时解析的 Markdown，读实际 CI/hook/linter/测试源码核查虚假弱检查与脚本存在性（不跑写缓存工具），把锁死 Markdown 字面措辞、焊死并行清单的 parity test 及数字替代行为的代理测试标为删减候选，并抽检生效配置与近期 `git log --stat`；③ 按三互斥桶（删冗余/已强制/漂移/并行副本与代理测试、转写时阻断或离线/延后检查、留极简判断并按需交已装外部 `writing-for-agents` 或就地收紧）输出人工把关清单。不调试业务脚本逻辑、不跨软链深扫外部兄弟仓库，与单篇写作润色、单会话复盘及 `evolve-agent-rules` 正交。
 
-`evolve-agent-rules` 为中层控制面变更治理流程（零样式纯拓扑 Mermaid 骨架 + 双轨精简规则，条件自动触发）：仅在创建或修改 `AGENTS.md`、`SKILL.md`、`core/soul.md`、Hook、注册表 `description_override` 或定时/后台 Agent 提示词的行为规则时生效（跳过纯错别字/断链修复、普通业务代码改动与有效行为不变的纯措辞润色）。按来源归属（谁率先发起，跨批准与委派保留）与最终 diff 有效影响面分流双轨（边界不清默认走完整流程，机械规则彻底下沉代码/CI 且无剩余行为散文时干净退出）：① **交互轻路径（L1–L4）**（人类当前会话率先发起且最终 diff 仅触及单个仓内/普通 `SKILL.md` 或单仓 `AGENTS.md`）：分诊（禁代理测试）→ 隔离分支起草 + `writing-for-agents` → 仅在用户要求或有实质取舍/层次疑虑时运行 1 轮快速跨供应商审查（未要求则跳过单改动盲检）→ 作为同一 **Human Decision Gate** 精简纯文本形态的净 diff + 3 行取舍/风险摘要（含 1 项成比例行为核查或明确标 `unverified`）待人工拍板；② **完整 5 步硬流程（F1–F5）**（无人值守/Agent 率先提议，或即便人工发起但触及 `core/soul.md`、全局用户指令、共享协调/治理/路由/判断 Skill、`core/hooks.json`、`registry/skills.yaml` 覆盖、定时/后台提示词或跨 Skill/跨仓改动）：零错门禁与代码下沉分诊 → 隔离起草 + `writing-for-agents` → 强制去框定跨供应商红队审查（含第 0 项前提/层次掀底与反事实探针）→ 按最高风险分支分级验证（高影响面在显式授权后按按需参考 `references/blinded-check.md` 执行单改动盲检并如实记 verdict）→ 委托 `inline-visual` 呈现“先拆台后立论”的可视化 Human Decision Gate。双轨共守禁自降级、禁认知代理测试、绝不混入业务 PR、委托不内联且 AI 绝不自合并/自推送/自发布/自解锁。
+`evolve-agent-rules` 为中层控制面变更治理流程（零样式纯拓扑 Mermaid 骨架 + 双轨精简规则，条件自动触发）：仅在创建或修改 `AGENTS.md`、`SKILL.md`、`core/soul.md`、Hook、注册表 `description_override` 或定时/后台 Agent 提示词的行为规则时生效（跳过纯错别字/断链修复、普通业务代码改动与有效行为不变的纯措辞润色）。按来源归属（谁率先发起，跨批准与委派保留）与最终 diff 有效影响面分流双轨（边界不清默认走完整流程，机械规则彻底下沉代码/CI 且无剩余行为散文时干净退出）：① **交互轻路径（L1–L4）**（人类当前会话率先发起且最终 diff 仅触及单个仓内/普通 `SKILL.md` 或单仓 `AGENTS.md`）：分诊（禁代理测试）→ 隔离分支起草与指令写作工艺（装有外部 `writing-for-agents` 时交接，否则就地按工艺原则打磨）→ 仅在用户要求或有实质取舍/层次疑虑时运行 1 轮快速跨供应商审查（未要求则跳过单改动盲检）→ 纯文本精简 Human Decision Gate 待人工拍板；② **完整 5 步硬流程（F1–F5）**（无人值守/Agent 率先提议，或即便人工发起但触及高影响面目标）：零错门禁与代码下沉分诊 → 隔离起草与指令写作工艺 → 强制去框定跨供应商红队审查 → 按最高风险分支分级验证（高影响面在显式授权后按按需参考 `references/blinded-check.md` 执行单改动盲检并如实记 verdict）→ 委托 `inline-visual` 呈现“先拆台后立论”的可视化 Human Decision Gate。双轨共守禁自降级、禁认知代理测试、绝不混入业务 PR、委托不内联且 AI 绝不自合并/自推送/自发布/自解锁。
 
-`skill-composer` 为顶层轻量动态元编排 Skill（条件自动触发）：维护全套 23 个 Skill 的三层拓扑（Tier 1 21 个原子积木 + Tier 2 `evolve-agent-rules` + Tier 3 自身），仅在任务真正跨越 ≥2 个能力层或用户询问如何组合套件时启动（映射真实缺口 → 逐段执行并显式交接/遵守人工闸门 → 仅剩单技能时立即退出），绝不内联原子 Skill 正文或物化为重型编排引擎，与 `scout`（纯多轮探路）、单技能和简单任务划清边界。
+`skill-composer` 为顶层轻量动态元编排 Skill（条件自动触发）：维护主包 12 个自维护 Skill 的三层拓扑（Tier 1 10 个原子积木 + Tier 2 `evolve-agent-rules` + Tier 3 自身）以及对 `registry/external.yaml` 外部 Skill 的可选软交接（未装则按核心原则就地完成），仅在任务真正跨越 ≥2 个能力层或用户询问如何组合套件时启动（映射真实缺口 → 逐段执行并显式交接/遵守人工闸门 → 仅剩单技能时立即退出），绝不内联原子 Skill 正文或物化为重型编排引擎，与 `scout`（纯多轮探路）、单技能和简单任务划清边界。
 
-第三方 Skill 在 `upstream/` 以固定提交引入；`.agents/skills/` 和 `plugins/oydodo-skills/skills/` 为构建生成产物（源头与生成目录规矩见 [AGENTS.md](../AGENTS.md)）。
+外部第三方插件与指定上游 Skill 不再放进 `upstream/` 打包，统一声明在 [`registry/external.yaml`](../registry/external.yaml)；`.agents/skills/` 和 `plugins/oydodo-skills/skills/` 为构建生成产物（源头与生成目录规矩见 [AGENTS.md](../AGENTS.md)）。
 
 ## 常驻 Soul 与两个判断核心各管各的
 

@@ -1,43 +1,35 @@
 ---
 name: skill-composer
-description: "Dynamically compose 2+ capability layers or stages across the 23-skill suite when a request genuinely spans multiple distinct gaps (e.g., clarify -> research -> judge -> implement -> present, or crosses into a hard middle pipeline like evolve-agent-rules), or when the user explicitly asks how to combine or sequence skills. Skip clear small tasks, routine single-step coding/writing/lookups, single-skill tasks (invoke that atomic skill directly), standalone control-plane edits (invoke evolve-agent-rules directly), and pure multi-turn fog exploration (invoke scout directly)."
+description: "Dynamically compose 2+ capability layers or stages across the 12 self-maintained skills (plus any optionally installed external skills) when a request genuinely spans multiple distinct gaps (e.g., clarify -> research -> judge -> implement -> present, or crosses into a hard middle pipeline like evolve-agent-rules), or when the user explicitly asks how to combine or sequence skills. Skip clear small tasks, routine single-step coding/writing/lookups, single-skill tasks (invoke that atomic skill directly), standalone control-plane edits (invoke evolve-agent-rules directly), and pure multi-turn fog exploration (invoke scout directly)."
 ---
 
 # Skill Composer
 
 **Goal:** Assemble the smallest sequence of existing skills needed to close a multi-stage gap—one stage at a time with explicit handoffs—and exit composition the moment one atomic skill can finish the job.
 
-## 3-Tier Suite Map (23 Skills: Gap → Skill → Handoff Output)
+## 3-Tier Suite Map (12 Maintained Skills + Optional External Handoffs)
 
 - **Tier 3 · Meta-Composer (this skill):** `skill-composer` — multi-layer gap → minimal stage chain → atomic handoff.
-- **Tier 2 · Middle Hard Pipeline:** `evolve-agent-rules` — agent-instruction behavioral change → Light Path or Full 5-Step Pipeline → Human Decision Gate (delegates craft to `writing-for-agents` & visuals to `inline-visual`; loads `references/blinded-check.md` on demand for authorized high-reach verification).
-- **Tier 1 · Atomic Building Blocks (21):**
+- **Tier 2 · Middle Hard Pipeline:** `evolve-agent-rules` — agent-instruction behavioral change → Light Path or Full 5-Step Pipeline → Human Decision Gate (delegates instruction craft to `writing-for-agents` if installed, otherwise applies craft directly; delegates visuals to `inline-visual`; loads `references/blinded-check.md` on demand for authorized high-reach verification).
+- **Tier 1 · Maintained Atomic Building Blocks (10):**
   - *Judgment & Framing:*
     - Unchecked premise / dubious directive → `independent-judgment` → evidence-backed pushback or scoped go-ahead.
     - Dominant constraint / root-cause tradeoff → `crux-first-reasoning` → crux verdict + flip conditions.
     - Missing critical user intent → `interview-me` → confirmed intent statement (ends turn).
-    - Stress-test an existing plan → `grilling` → exposed gaps & settled decisions.
-    - Tangled terms / model boundaries → `domain-modeling` → Glossary / ADR / crisp domain terms.
   - *Investigation:*
     - Multi-turn ambiguous fog → `scout` → anchored path or settled `docs/notes/` verdict.
     - External facts / tool evaluation → `research` → cited both-sides Markdown note.
-    - Unclear UI or state-machine feel → `prototype` → throwaway probe + takeaway.
-  - *Coding & Debugging:*
-    - Implementation / refactor simplicity → `ponytail` → smallest complete code + tests.
+  - *Coding & Structure:*
     - Cross-file call graph / blast radius → `codegraph` → structural impact map (when local tool/index exists).
-    - Hard / intermittent failure → `diagnosing-bugs` → reproducible red→green root-cause fix.
   - *Agent Quality:*
-    - Agent-doc craft / audit → `writing-for-agents` → sharpened triggers, disclosure & completion bounds.
-    - Explicit session retrospective → `retro` *(manual-only)* → evidence-backed env/rule improvements.
     - Explicit repo context / check audit → `context-audit` *(manual/scheduled)* → read-only 3-bucket action list.
   - *Writing & Presentation:*
     - "What X is" definition / README lead → `crux-first-writing` → essence-first core prose (runs before style skills).
     - Sharp English/Chinese essay or critique → `direct-prose` → stance-clear plain prose.
-    - Calm internal Chinese design doc / RFC → `technical-writing` → evidence-backed internal doc.
-    - Developer docs / API / migration guide → `technical-documentation` → task-oriented developer docs.
-    - Controlled voice-stripped English copy → `technical-english` → ASD-STE100 technical English.
     - Human-facing inline architecture/comparison → `inline-visual` → Mermaid (L0) or compact HTML (L1) + key call.
-    - Explicit standalone visual report / deck → `visual-explainer` → self-contained HTML report/slides (L2).
+- **Optional External Skills *(only if installed locally; see `registry/external.yaml` — never a prerequisite)*:**
+  - When installed on the host, hand off narrowly to: `grilling` (stress-test a draft plan), `domain-modeling` (Glossary/ADR domain boundaries), `prototype` (throwaway UI/state probe), `ponytail` (smallest complete code + tests), `diagnosing-bugs` (reproducible red→green root-cause fix), `writing-for-agents` (agent-doc craft), `retro` *(manual-only)* (session retrospective), `visual-explainer` (standalone full-page HTML report/deck, L2), or external writing skills (`technical-writing`, `technical-documentation`, `technical-language`).
+  - **Fallback when not installed:** Close that stage directly in place using `core/soul.md` and the core principles (minimal complete implementation + tests, reproducible debugging, direct critique/prototyping, crisp instruction craft, or plain-language writing); never block on or auto-install external skills.
 
 ## 3-Step Dynamic Composition Protocol
 
@@ -50,6 +42,6 @@ description: "Dynamically compose 2+ capability layers or stages across the 23-s
 - **Never inline atomic skill instructions:** Invoke skills by name; keep every skill's rules in its own `SKILL.md`.
 - **Never materialize into a heavy orchestration engine:** No custom state machine, ticket tracker, or mandatory ceremony; respect `core/soul.md` emergence discipline.
 - **Clean boundary with `scout` & simple tasks:** Pure multi-turn fog clearing with an unsettled destination belongs to `scout`; single-skill, standalone `evolve-agent-rules`, or routine tasks bypass `skill-composer` entirely.
-- **Complete when:** Only genuinely needed stages ran sequentially with verified handoff artifacts, any behavioral control-plane change (excluding pure typo/broken-link fixes) routed through `evolve-agent-rules` with human gating, manual-only skills (`retro`, `context-audit`) were never silently auto-fired, and composition exited once down to one atomic skill.
+- **Complete when:** Only genuinely needed stages ran sequentially with verified handoff artifacts (degrading cleanly in place for any optional external skill not installed), any behavioral control-plane change (excluding pure typo/broken-link fixes) routed through `evolve-agent-rules` with human gating, manual-only skills (`context-audit`, and `retro` if installed) were never silently auto-fired, and composition exited once down to one atomic skill.
 
 For evaluation cases, see `references/evaluation.md`.

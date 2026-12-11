@@ -56,6 +56,7 @@ jobs:
         run: |
           python3 scripts/build_plugins.py --list-submodules > /tmp/oydodo-modules.txt
           while IFS= read -r module; do
+            [ -n "$module" ] || continue
             git submodule update --init --depth 1 -- "$module"
           done < /tmp/oydodo-modules.txt
 
@@ -79,14 +80,19 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- .agents/skills .agents/licenses \
+          git add -A -- .agents/skills \
             .agents/SOUL.md .agents/SOURCES.md .agents/CHANGELOG.md \
-            plugins/oydodo-skills/skills plugins/oydodo-skills/licenses \
+            plugins/oydodo-skills/skills \
             plugins/oydodo-skills/SOURCES.md plugins/oydodo-skills/core \
             plugins/oydodo-skills/hooks plugins/oydodo-skills/CHANGELOG.md \
             plugins/oydodo-skills/plugin.json \
             plugins/oydodo-skills/.codex-plugin/plugin.json \
             plugins/oydodo-skills/.claude-plugin/plugin.json
+          for opt_dir in .agents/licenses plugins/oydodo-skills/licenses; do
+            if [ -e "$opt_dir" ] || [ -n "$(git ls-files -- "$opt_dir")" ]; then
+              git add -A -- "$opt_dir"
+            fi
+          done
           if git diff --cached --quiet; then
             echo "Generated content already synchronized."
           else
