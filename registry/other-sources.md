@@ -32,3 +32,4 @@
 - **历史版本或从命令包装的 Skill**（`explore-recipes`、`code-annotator`）：不能简单把当前主分支 submodule 中的路径当作可用 Skill；需要保留历史 commit 或维护本地最小包装，避免断链。
 - **没有公开对应版本的定制 Skill**（`codex-appserver-doctor`、`remote-html-preview`）：仅在明确安全边界与敏感信息审查后，考虑作为自研 Skill 维护。
 - 已排除的 `code-explainer` 与 `i-have-adhd` 不上传、不加入本仓库正式登记表或候选接入清单。
+- **项目专属参考链接（零 Submodule）**：[deepseek-ai/deepseek-harness `.agents/skills`](https://github.com/deepseek-ai/deepseek-harness/tree/master/.agents/skills)（19 项 DSH 专属 Skill）已从 Git submodule 移除，仅作普通参考链接登记于本文件与 [`registry/external.yaml`](external.yaml) `references` 段，不进入主包。

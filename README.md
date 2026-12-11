@@ -95,8 +95,10 @@ flowchart TB
   - `DietrichGebert/ponytail`：全量原生插件（保留上游默认常驻行为，包含原生生命周期 Hook、命令与 Pi 扩展）。
   - `nicobailon/visual-explainer`：上游原生插件/Skill（负责 L2 独立整页 HTML 报告与演示文稿）。
   - `mattpocock/skills`：**仅限 6 个指定 Skill**（`grilling`、`domain-modeling`、`prototype`、`diagnosing-bugs`、`writing-for-agents`、`retro`），严禁整仓全装。
-- **原写作上游（`pending_decision`，待维护者确认保留或删除）**：
+- **写作外部项（`active`）**：
   - `luoling8192/technical-writing`（`technical-writing`）、`wondelai/skills`（仅 `technical-documentation`）、`jjsnack/technical-language-skill`（`technical-language`，原主包别名 `technical-english`）。
+- **外部参照链接（`references`）**：
+  - `deepseek-ai/deepseek-harness` 的 `.agents/skills/` 仅作普通参考链接保留，不再保留任何 Git submodule。
 
 未安装外部清单中的任何一项，都不影响 12 项自维护主包独立运行。
 
@@ -104,7 +106,7 @@ flowchart TB
 
 这套组织方式希望产生三个效果：减少不必要的 Skill 触发和流程负担；让用户提出错误前提时，Agent 能保持独立判断；让复杂分析优先关注真正影响选择的因素，同时保持交付物对读者友好。
 
-**这些是设计目标，不是已经验证的性能结论。** 目前主包维护 **1 份常驻 Soul**（[`core/soul.md`](core/soul.md)）+ **12 个自维护精选 Skill**（零打包第三方 Submodule；`upstream/deepseek-harness` 仅保留作未精选的 DSH 项目参照），另以 [`registry/external.yaml`](registry/external.yaml) 声明外部原生安装入口。Skill 的版本管理不意味着它已在各客户端自动安装或每次被调用。后续检验以真实日常协作结果为主——看人工纠偏负担是否下降、老错是否不再重演，以及能否在基于证据独立质疑的同时不拖慢简单任务；同任务有/无对比和路由测试只作辅助诊断与防回归工具，不能代替日常结果。
+**这些是设计目标，不是已经验证的性能结论。** 目前主包维护 **1 份常驻 Soul**（[`core/soul.md`](core/soul.md)）+ **12 个自维护精选 Skill**（全仓零 Git submodule），另以 [`registry/external.yaml`](registry/external.yaml) 声明外部原生安装入口与普通参考链接。Skill 的版本管理不意味着它已在各客户端自动安装或每次被调用。后续检验以真实日常协作结果为主——看人工纠偏负担是否下降、老错是否不再重演，以及能否在基于证据独立质疑的同时不拖慢简单任务；同任务有/无对比和路由测试只作辅助诊断与防回归工具，不能代替日常结果。
 
 ## 仓库中的文件分别做什么
 
@@ -114,8 +116,7 @@ flowchart TB
 | [`docs/soul/`](docs/soul/README.md) | Soul 三大思想源流（《矛盾论》《实践论》《道德经》、霍兰德《涌现》与语义边界）按需深度参考 |
 | [`skills/`](skills/) | 12 个自维护 Skill 的源码与评估用例 |
 | [`registry/skills.yaml`](registry/skills.yaml) | 主包 12 个自维护精选 Skill 的唯一注册表 |
-| [`registry/external.yaml`](registry/external.yaml) | 外部原生插件与指定第三方 Skill 的声明式清单（不打入主包；须经用户确认后安装） |
-| [`upstream/`](upstream/) | 仅保留未精选的 DSH 项目参照（`upstream/deepseek-harness`，不打入主包） |
+| [`registry/external.yaml`](registry/external.yaml) | 外部原生插件、指定第三方 Skill 与参考链接的声明式清单（不打入主包；须经用户确认后安装） |
 | [`.agents/`](.agents/) | **Codex / Pi / DSH 原生扫描的优先入口**（含 `skills/`、`SOUL.md`、`SOURCES.md`、`CHANGELOG.md`），由构建脚本生成 |
 | [`CHANGELOG.md`](CHANGELOG.md) | 每一版改了什么、为什么改；自动打包进 Plugin |
 | [`AGENTS.md`](AGENTS.md) | 在本仓库干活的现行规矩，新会话的 Agent 先读 |

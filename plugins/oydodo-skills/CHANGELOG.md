@@ -8,22 +8,22 @@
 
 ## [0.1.35] - 2026-12-11
 
-### Changed — 拆分“纯自维护主包（12 项 + 常驻 Soul）”与“外部原生安装声明清单（`registry/external.yaml`）”，移除 6 个第三方 Submodule 与空监控
+### Changed — 拆分“纯自维护主包（12 项 + 常驻 Soul）”与“外部原生安装声明清单（`registry/external.yaml`）”，实现全仓零 Git Submodule
 
-- 情景：此前 `oydodo-skills` 主包将 12 项自维护 Skill 与 11 项第三方上游 Skill（来自 6 个 Git submodule）打进同一安装包。实践表明，像 `DietrichGebert/ponytail` 和 `nicobailon/visual-explainer` 这类上游已提供完整原生插件、生命周期 Hook、Pi 扩展、斜杠命令或渲染工具链，在本仓只用 submodule 静态转包 `SKILL.md` 反而削弱原生能力、增加许可镜像与每周 Dependabot 升级摩擦；`mattpocock/skills` 指定 6 项与原 3 个写作上游同样属于外部上游正文，无需随自维护主包二次打包。本次改造服务 [PRODUCT.md](PRODUCT.md)“少而精，自维护与外部分离”与“一个来源，多端分发”方向，按**自维护主包 vs 外部声明清单**清晰切分，**零改动 `core/soul.md` 与 `core/hooks.json`**，并按 `evolve-agent-rules` 完整 5 步治理要求停在人工决策闸门前等待批准。
-- **主包精简为纯自维护 12 项 + 常驻 `core/soul.md`**：
+- 情景：此前 `oydodo-skills` 主包将 12 项自维护 Skill 与 11 项第三方上游 Skill（来自 6 个 Git submodule）打进同一安装包，并额外保留未精选参照 `upstream/deepseek-harness`。实践表明，像 `DietrichGebert/ponytail` 和 `nicobailon/visual-explainer` 这类上游已提供完整原生插件、生命周期 Hook、Pi 扩展、斜杠命令或渲染工具链，在本仓只用 submodule 静态转包 `SKILL.md` 反而削弱原生能力、增加许可镜像与每周 Dependabot 升级摩擦；`mattpocock/skills` 指定 6 项与 3 个写作上游同样属于外部上游正文，无需随自维护主包二次打包。本次改造服务 [PRODUCT.md](PRODUCT.md)“少而精，自维护与外部分离”与“一个来源，多端分发”方向，按**自维护主包 vs 外部声明清单**彻底切分并实现全仓零 submodule，**零改动 `core/soul.md` 与 `core/hooks.json`**。
+- **主包精简为纯自维护 12 项 + 常驻 `core/soul.md`（全仓零 Submodule）**：
   - 更新 [`registry/skills.yaml`](registry/skills.yaml)（v27）：仅保留 12 项 `source: maintained` 自维护 Skill（`independent-judgment`、`interview-me`、`crux-first-reasoning`、`crux-first-writing`、`scout`、`research`、`codegraph`、`context-audit`、`evolve-agent-rules`、`skill-composer`、`inline-visual`、`direct-prose`），主包 Skill 总数 **23 → 12**（显式专用项仅保留 `context-audit`）。
-  - 移除全部 11 项第三方 Skill 打包条目及其对应的 6 个第三方 Git submodule（`upstream/ponytail`、`upstream/mattpocock-skills`、`upstream/visual-explainer`、`upstream/technical-writing`、`upstream/wondelai-skills`、`upstream/technical-language-skill`），并移除 `.gitmodules` 对应条目与 gitlink；保留 `upstream/deepseek-harness` 作为未精选 DSH 项目参照（不进入主包、不自动更新）。
-  - 因不再存在任何精选第三方 submodule，移除无意义的空监控 `.github/dependabot.yml`，并由 `tests/test_upstream_monitor.py` 强制守护“零精选 submodule 时不留空监控、恢复精选 submodule 时必须同步恢复受控监控”的机械契约。
-- **新建声明式外部清单 [`registry/external.yaml`](registry/external.yaml)**（不打入主包；显式声明 `requires_user_confirmation: true` / `auto_install: false` 执行闸门）：
-  - **核心外部项（`active`）**：`DietrichGebert/ponytail`（全量原生插件，明确保留上游默认常驻行为、不配置或建议关闭默认模式）、`nicobailon/visual-explainer`（上游原生插件/Skill）、`mattpocock/skills`（严格白名单 6 项：`grilling`、`domain-modeling`、`prototype`、`diagnosing-bugs`、`writing-for-agents`、`retro`，显式禁止整仓全装）。
-  - **原写作上游（`pending_decision`）**：独立分组标注 `luoling8192/technical-writing`（`technical-writing`）、`wondelai/skills`（仅 `technical-documentation`）、`jjsnack/technical-language-skill`（上游原名 `technical-language`，原主包别名 `technical-english`，GPL-3.0），待维护者在人工闸门确认保留或顺手删除。
+  - 干净移除全部 7 个 Git submodule（6 个第三方精选上游 + `upstream/deepseek-harness`）、`.gitmodules`、`scripts/checkout-dsh-skills.sh` 以及无意义的空监控 `.github/dependabot.yml`；`deepseek-harness` 改为普通参考链接记录于 `registry/external.yaml` `references` 段与 `registry/other-sources.md`。由 `tests/test_upstream_monitor.py` 强制守护全仓零 `160000` gitlink 与零空监控契约。
+- **新建声明式外部清单 [`registry/external.yaml`](registry/external.yaml)**（不打入主包；显式声明 `requires_user_confirmation: true` / `auto_install: false` 执行闸门，6 项来源均为正式 `active` 条目）：
+  - **核心外部项（`core_external`）**：`DietrichGebert/ponytail`（全量原生插件，明确保留上游默认常驻行为、不配置或建议关闭默认模式）、`nicobailon/visual-explainer`（上游原生插件/Skill）、`mattpocock/skills`（严格白名单 6 项：`grilling`、`domain-modeling`、`prototype`、`diagnosing-bugs`、`writing-for-agents`、`retro`，显式禁止整仓全装）。
+  - **写作外部项（`writing_external`）**：`luoling8192/technical-writing`（`technical-writing`）、`wondelai/skills`（仅 `technical-documentation`，禁 `--all`）、`jjsnack/technical-language-skill`（上游原名 `technical-language`，原主包别名 `technical-english`，GPL-3.0）。
+  - **外部参照链接（`references`）**：`deepseek-ai/deepseek-harness`（仅作 DSH 项目参照链接，不建 submodule、不打包）。
 - **降级自维护 Skill 对外部 Skill 的硬引用**：
   - 检查全部 12 个自维护 `skills/*/SKILL.md`（实际更新 `interview-me`、`crux-first-writing`、`scout`、`codegraph`、`context-audit`、`evolve-agent-rules`、`skill-composer`、`inline-visual`、`direct-prose` 9 项及受影响评估说明；`independent-judgment`、`crux-first-reasoning`、`research` 无外部硬引用），将已外移 Skill 引用统一降级为“本机已安装时交接，未安装则按核心原则就地完成”，确保外部清单不成为主包强前置依赖。
 - **适配构建、打包、CI、文档与测试**：
   - 适配 [`scripts/build_plugins.py`](scripts/build_plugins.py)（无精选 submodule 时 `--list-submodules` 输出空串、无第三方项时跳过 `licenses/` 拷贝并更新 `SOURCES.md` 声明）、[`scripts/package_plugins.py`](scripts/package_plugins.py)（将 `licenses/` 视为仅在含第三方项时存在的可选目录）与 `.github/workflows/{verify-plugins,publish-plugins}.yml`（空 submodule 守卫、可选 `licenses/` 暂存守卫及 `registry/external.yaml` PR 触发路径）。
-  - 同步更新 `PRODUCT.md`、`AGENTS.md`、`README.md`、`docs/distribution.md`、`docs/skill-lifecycle.md`、`registry/pruning.md`、`registry/other-sources.md`、`skills/README.md`、`docs/soul/README.md`、`plugins/oydodo-skills/{README.md,plugin.json,.claude-plugin/plugin.json,.codex-plugin/plugin.json}`、`.claude-plugin/marketplace.json`、`tests/{README.md,core-routing.md}`；移除已外移上游专测 `tests/test_matt_quality_skills.py` 与 `tests/test_visual_explainer.py`，更新 `tests/test_build_plugins.py`、`tests/test_portable_agents.py`、`tests/test_upstream_monitor.py`，并新增 [`tests/test_external_registry.py`](tests/test_external_registry.py) 校验外部清单结构、用户确认闸门、与 `registry/skills.yaml` 零重名及已外移项彻底清除。
-- 未验证：本次仅在独立 worktree 内完成本地构建（`--write`）、一致性检查（`--check`）、全量单元测试与三端 ZIP 打包；尚未合并 `main`、未推送远端、未发布 GitHub Release、未同步四端或 Web Marketplace、未修改任何本机用户目录；且未运行独立跨供应商红队审查（worker 无子代理边界）与授权单改动盲检，行为层面（含未安装外部 Skill 时的就地降级路由与真实客户端触发）保持 **`unverified`**。
+  - 同步更新 `PRODUCT.md`、`AGENTS.md`、`README.md`、`docs/distribution.md`、`docs/skill-lifecycle.md`、`registry/pruning.md`、`registry/other-sources.md`、`skills/README.md`、`docs/soul/README.md`、`plugins/oydodo-skills/{README.md,plugin.json,.claude-plugin/plugin.json,.codex-plugin/plugin.json}`、`.claude-plugin/marketplace.json`、`tests/{README.md,core-routing.md}`；移除已外移上游专测 `tests/test_matt_quality_skills.py` 与 `tests/test_visual_explainer.py`，更新 `tests/test_build_plugins.py`、`tests/test_portable_agents.py`、`tests/test_upstream_monitor.py`，并新增 [`tests/test_external_registry.py`](tests/test_external_registry.py) 校验外部清单结构、用户确认闸门、与 `registry/skills.yaml` 零重名、已外移项彻底清除及外部参考链接。
+- 未验证：本次发版验证聚焦构建、一致性检查、版本递增门禁、全量单测与三端 ZIP 打包；网页端 Marketplace 自动同步 cadence 与各客户端真实会话下的就地降级/自动触发行为仍待实际对话观测（`unverified`）。
 
 ## [0.1.34] - 2026-12-08
 

@@ -10,7 +10,7 @@
 | 外部工具适配 Skill | 上游提供 CLI/MCP/软件，但需要本项目独立的使用与边界说明 | `skills/<name>/`，注册于 `registry/skills.yaml`（`source: maintained`）；在 references 中记录工具版本、安装和权限边界 | `codegraph` |
 | 外部原生插件 / 指定上游 Skill | 上游已有完整原生插件、渲染器或稳定独立 Skill，无需本仓分叉正文 | 声明于 [`registry/external.yaml`](../registry/external.yaml)（不打入主包、不建 Git submodule）；经用户确认后由本机按端原生安装 | `ponytail`、`visual-explainer`、`mattpocock/skills` 指定 6 项 |
 
-**不允许混用**：不能把上游已有原生分发的第三方 Skill 悄悄复制到 `skills/` 手工维护，也不能把 `registry/external.yaml` 中的外部项作为主包的强前置依赖。确需基于开源许可分叉为本仓自维护 Skill 时（例如此前的 `interview-me`、`research`），应保留上游许可证与归属说明，并明确转为 `source: maintained`；未精选的 `upstream/deepseek-harness` 仅保留作 DSH 项目参照，不进入主包。
+**不允许混用**：不能把上游已有原生分发的第三方 Skill 悄悄复制到 `skills/` 手工维护，也不能把 `registry/external.yaml` 中的外部项作为主包的强前置依赖。确需基于开源许可分叉为本仓自维护 Skill 时（例如此前的 `interview-me`、`research`），应保留上游许可证与归属说明，并明确转为 `source: maintained`；本仓库保持零 Git submodule，DSH 等项目专属上游仅以普通参考链接记录在 `registry/external.yaml` 的 `references` 段与 `registry/other-sources.md`。
 
 ## 2. 新增 Skill：统一七步
 
@@ -36,10 +36,10 @@
 - **移除主包 Skill**：从 `registry/skills.yaml` 移除条目（必要时移入 `registry/external.yaml`），更新盘点记录、描述、测试与 Changelog；构建会同步移除生成包中的对应目录。
 - **仅改仓库文档或 `registry/external.yaml`**：如果未改变打包内容，可以不创建 Plugin 版本；如修改 `CHANGELOG.md` 或任何被打包来源，构建会将其视为内容变更，要求下一版本记录。
 
-### 上游 Submodule 监控契约（无精选 Submodule 时关闭空监控）
+### 零 Submodule 与监控契约
 
-- 当前主包 12 项全部为 `source: maintained`，所有 6 个原第三方精选 Git submodule 已移除并迁入 `registry/external.yaml` 原生安装；因此仓库**不再保留 `.github/dependabot.yml`**，避免维护无意义的空监控或意外触发对未精选参照 `upstream/deepseek-harness` 的自动升级 PR。
-- 由 [`tests/test_upstream_monitor.py`](../tests/test_upstream_monitor.py) 强制执行该契约：当 `registry/skills.yaml` 不含任何非 `maintained` 来源时，断言 `.github/dependabot.yml` 不存在且 `build_plugins.py --list-submodules` 输出为空；若未来确需重新引入固定提交的精选第三方 submodule，则必须同步恢复 `.github/dependabot.yml` 并令其精确匹配精选集合（且禁止 `auto-merge`）。
+- 当前主包 12 项全部为 `source: maintained`，仓库内所有 Git submodule（含原 6 个精选上游与未精选参照 `deepseek-harness`）均已移除并清除 `.gitmodules`；因此仓库**不再保留 `.github/dependabot.yml`**，避免维护无意义的空监控。
+- 由 [`tests/test_upstream_monitor.py`](../tests/test_upstream_monitor.py) 强制执行该契约：当 `registry/skills.yaml` 仅含 `maintained` 来源时，断言仓库 index 不含任何 `160000` gitlink、`.gitmodules` 与 `.github/dependabot.yml` 均不存在且 `build_plugins.py --list-submodules` 输出为空；若未来确需重新引入固定提交的精选第三方 submodule，则必须同步恢复 `.github/dependabot.yml` 并令其精确匹配精选集合（且禁止 `auto-merge`）。
 
 ## 4. 构建流与分发边界
 

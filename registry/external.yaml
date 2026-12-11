@@ -132,15 +132,11 @@ entries:
         - "ls -d ~/.agents/skills/{grilling,domain-modeling,prototype,diagnosing-bugs,writing-for-agents,retro}/SKILL.md"
 
   # ---------------------------------------------------------------------------
-  # Group 2: Former writing upstreams (PENDING MAINTAINER KEEP / DROP DECISION)
+  # Group 2: Writing external skills (active, native / selective install)
   # ---------------------------------------------------------------------------
   - id: technical-writing
-    group: writing_upstreams_pending_decision
-    status: pending_decision
-    decision_note: >-
-      Pending maintainer confirmation at Human Decision Gate: keep in external.yaml
-      for calm internal Chinese RFCs/design docs, or drop if self-maintained
-      crux-first-writing + direct-prose already covers daily needs.
+    group: writing_external
+    status: active
     repo: luoling8192/technical-writing
     url: https://github.com/luoling8192/technical-writing
     license: MIT
@@ -150,7 +146,7 @@ entries:
         upstream_path: .
     why_not_bundled: >-
       Third-party Chinese internal engineering writing skill maintained upstream;
-      separated from the self-maintained bundle pending keep/drop confirmation.
+      installed natively rather than re-bundled into the self-maintained main package.
     install_commands:
       generic_skills_cli:
         - "npx skills@latest add luoling8192/technical-writing -g"
@@ -159,11 +155,8 @@ entries:
         - "ls -la ~/.agents/skills/technical-writing/SKILL.md ~/.claude/skills/technical-writing/SKILL.md 2>/dev/null"
 
   - id: technical-documentation
-    group: writing_upstreams_pending_decision
-    status: pending_decision
-    decision_note: >-
-      Pending maintainer confirmation at Human Decision Gate: keep in external.yaml
-      for full developer documentation structure, or drop.
+    group: writing_external
+    status: active
     repo: wondelai/skills
     url: https://github.com/wondelai/skills
     license: MIT
@@ -174,7 +167,7 @@ entries:
         upstream_path: technical-documentation
     why_not_bundled: >-
       Single skill inside a large multi-domain upstream repository (wondelai/skills);
-      must never be installed with --all, and separated pending keep/drop confirmation.
+      installed selectively (never with --all) rather than vendoring a submodule.
     install_commands:
       generic_skills_cli:
         - "npx skills@latest add wondelai/skills --skill technical-documentation -g"
@@ -183,13 +176,8 @@ entries:
         - "ls -la ~/.agents/skills/technical-documentation/SKILL.md ~/.claude/skills/technical-documentation/SKILL.md 2>/dev/null"
 
   - id: technical-language
-    group: writing_upstreams_pending_decision
-    status: pending_decision
-    decision_note: >-
-      Pending maintainer confirmation at Human Decision Gate: keep in external.yaml
-      for controlled voice-stripped ASD-STE100 English copy, or drop. (Previously
-      renamed to technical-english inside oydodo-skills; native upstream name is
-      technical-language.)
+    group: writing_external
+    status: active
     repo: jjsnack/technical-language-skill
     url: https://github.com/jjsnack/technical-language-skill
     license: GPL-3.0
@@ -200,8 +188,8 @@ entries:
         upstream_path: .
     why_not_bundled: >-
       Third-party GPL-3.0 ASD-STE100 English prose skill maintained upstream (with
-      optional local linter and advisory hook); separated from the self-maintained
-      bundle pending keep/drop confirmation.
+      optional local linter and advisory hook); installed natively under its upstream
+      name technical-language rather than re-bundled into oydodo-skills.
     install_commands:
       manual_git_install:
         - "git clone --depth 1 https://github.com/jjsnack/technical-language-skill.git /tmp/technical-language-skill"
@@ -210,3 +198,16 @@ entries:
     verify_commands:
       manual_git_install:
         - "ls -la ~/.agents/skills/technical-language/SKILL.md ~/.claude/skills/technical-language/SKILL.md 2>/dev/null"
+
+# -----------------------------------------------------------------------------
+# Plain reference links only (not installed by default, no Git submodules)
+# -----------------------------------------------------------------------------
+references:
+  - id: deepseek-harness
+    repo: deepseek-ai/deepseek-harness
+    url: https://github.com/deepseek-ai/deepseek-harness/tree/master/.agents/skills
+    scope: project-specific-reference
+    note: >-
+      DSH project-specific skills reference only. Previously tracked as an uncurated
+      sparse Git submodule; converted to a plain reference link so this repository
+      stays 100% submodule-free. Never bundled into oydodo-skills.

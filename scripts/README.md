@@ -4,7 +4,6 @@
 
 - `build_plugins.py`：`--write` 生成产物，`--check` 核对产物和源头是否一致（对 `.agents/skills/` 与按需生成的 `.agents/licenses/` 做全目录核验并保留 `.agents/plugins/`），`--check-release-bump <BASE_REF>` 核对打包内容相对基线有变化时版本已递增且 `CHANGELOG.md` 存在对应条目，`--list-submodules` 列出要初始化的精选上游（纯自维护主包时输出为空），`--release-notes` 取出某一版的 CHANGELOG 说明。
 - `package_plugins.py`：打包通用 `.agents`、ChatGPT、Claude 三份 ZIP。`package_claude_plugin.py` 是只打 Claude 包的旧入口。
-- `checkout-dsh-skills.sh`：只检出 DSH 上游里的 `.agents/skills`。
 
 ## 版本门禁
 

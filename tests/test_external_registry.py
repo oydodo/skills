@@ -65,8 +65,9 @@ class ExternalRegistryContractTest(unittest.TestCase):
                 self.assertNotIn(entry_id, seen_ids, f"Duplicate external entry id: {entry_id}")
                 seen_ids.add(entry_id)
 
-                self.assertIn(entry.get("group"), {"core_external", "writing_upstreams_pending_decision"})
-                self.assertIn(entry.get("status"), {"active", "pending_decision"})
+                self.assertIn(entry.get("group"), {"core_external", "writing_external"})
+                self.assertEqual(entry.get("status"), "active")
+                self.assertNotIn("decision_note", entry)
                 self.assertTrue(isinstance(entry.get("repo"), str) and "/" in entry["repo"])
                 self.assertTrue(isinstance(entry.get("url"), str) and entry["url"].startswith("https://"))
                 self.assertTrue(isinstance(entry.get("license"), str) and entry["license"].strip())
@@ -152,14 +153,19 @@ class ExternalRegistryContractTest(unittest.TestCase):
                 self.assertNotIn("plugin install", cmd)
                 self.assertNotIn("plugin add", cmd)
 
-        # 3 former writing upstreams are explicitly flagged as pending maintainer decision
+        # 3 writing upstreams are active entries in writing_external
         writing_ids = {"technical-writing", "technical-documentation", "technical-language"}
         self.assertTrue(writing_ids <= set(by_id))
         for wid in writing_ids:
             entry = by_id[wid]
-            self.assertEqual(entry["group"], "writing_upstreams_pending_decision")
-            self.assertEqual(entry["status"], "pending_decision")
-            self.assertTrue(isinstance(entry.get("decision_note"), str) and entry["decision_note"].strip())
+            self.assertEqual(entry["group"], "writing_external")
+            self.assertEqual(entry["status"], "active")
+            self.assertNotIn("decision_note", entry)
+
+        # Plain reference links (e.g. deepseek-harness) stay outside git submodules
+        refs = {ref["id"]: ref for ref in ext_doc.get("references", [])}
+        self.assertIn("deepseek-harness", refs)
+        self.assertTrue(refs["deepseek-harness"]["url"].startswith("https://github.com/deepseek-ai/deepseek-harness"))
 
 
 if __name__ == "__main__":

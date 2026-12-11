@@ -1,16 +1,8 @@
-# Self-maintained main bundle registry only (12 maintained Skills).
+# Self-maintained main bundle registry only (12 maintained Skills, zero submodules).
 # Always-on Soul lives in core/soul.md (not an on-demand Skill).
-# External third-party plugins and skills are declared separately in registry/external.yaml
-# for user-confirmed native installation and are never bundled into oydodo-skills.
+# External third-party plugins, selected skills, and external repo references
+# are declared separately in registry/external.yaml and are never bundled here.
 version: 27
-upstreams:
-  # Uncurated project-specific reference only (never packaged into oydodo-skills).
-  deepseek-harness:
-    url: https://github.com/deepseek-ai/deepseek-harness
-    module_path: upstream/deepseek-harness
-    sparse_path: .agents/skills
-    init_script: scripts/checkout-dsh-skills.sh
-    branch: master
 skills:
   - name: independent-judgment
     source: maintained

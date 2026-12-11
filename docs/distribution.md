@@ -71,7 +71,7 @@ For Claude, the build preserves `disable-model-invocation: true` in `SKILL.md` f
 
 ## External plugins and skills (`registry/external.yaml`)
 
-Third-party plugins and upstream skills (`DietrichGebert/ponytail`, `nicobailon/visual-explainer`, 6 selected skills from `mattpocock/skills`, and the 3 former writing upstreams pending maintainer keep/drop decision) are managed via [`registry/external.yaml`](../registry/external.yaml) instead of Git submodules:
+Third-party plugins and upstream skills (`DietrichGebert/ponytail`, `nicobailon/visual-explainer`, 6 selected skills from `mattpocock/skills`, and the 3 writing upstreams `technical-writing`, `technical-documentation`, `technical-language`) are managed via [`registry/external.yaml`](../registry/external.yaml) instead of Git submodules (this repository has zero Git submodules):
 
 - **Native upstream features stay intact:** `ponytail` (full native plugin, preserving its upstream default always-on mode) and `visual-explainer` (native plugin/renderer/Pi package) keep their upstream hooks, extensions, and update channels.
 - **Selective installation only where needed:** `mattpocock/skills` strictly lists 6 skills (`grilling`, `domain-modeling`, `prototype`, `diagnosing-bugs`, `writing-for-agents`, `retro`) and forbids full-repo installs (`--all` or full-repo plugin install).
