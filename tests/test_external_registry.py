@@ -167,6 +167,51 @@ class ExternalRegistryContractTest(unittest.TestCase):
         self.assertIn("deepseek-harness", refs)
         self.assertTrue(refs["deepseek-harness"]["url"].startswith("https://github.com/deepseek-ai/deepseek-harness"))
 
+    def test_external_tools_directory_skill_boundary(self):
+        main_doc, ext_doc = self.load_registries()
+        main_by_name = {item["name"]: item for item in main_doc["skills"]}
+
+        # external-tools must be a self-maintained directory skill in registry/skills.yaml.
+        self.assertIn("external-tools", main_by_name)
+        entry = main_by_name["external-tools"]
+        self.assertEqual(entry["source"], "maintained")
+        self.assertEqual(entry["skill_path"], "skills/external-tools")
+
+        src_dir = ROOT / "skills/external-tools"
+        for rel in ("SKILL.md", "agents/openai.yaml", "references/evaluation.md"):
+            self.assertTrue((src_dir / rel).is_file(), f"Missing {src_dir / rel}")
+
+        for mirror in (ROOT / ".agents/skills/external-tools", ROOT / "plugins/oydodo-skills/skills/external-tools"):
+            self.assertTrue((mirror / "SKILL.md").is_file(), f"Missing mirrored SKILL.md in {mirror}")
+            self.assertTrue((mirror / "agents/openai.yaml").is_file(), f"Missing mirrored openai.yaml in {mirror}")
+            self.assertEqual(
+                (mirror / "references/evaluation.md").read_bytes(),
+                (src_dir / "references/evaluation.md").read_bytes(),
+            )
+
+        # Default-uninstalled heavy external software (e.g. craft-anything) belongs in
+        # skills/external-tools/, NOT in registry/external.yaml entries or references.
+        for entry_item in ext_doc.get("entries", []):
+            blob = " ".join(
+                str(v)
+                for v in (
+                    entry_item.get("id", ""),
+                    entry_item.get("repo", ""),
+                    entry_item.get("url", ""),
+                    *(s.get("name", "") for s in entry_item.get("skills", [])),
+                )
+            ).lower()
+            self.assertNotIn("craft-anything", blob, "craft-anything must not be listed in registry/external.yaml")
+        for ref_item in ext_doc.get("references", []):
+            blob = " ".join(
+                str(v) for v in (ref_item.get("id", ""), ref_item.get("repo", ""), ref_item.get("url", ""))
+            ).lower()
+            self.assertNotIn("craft-anything", blob, "craft-anything must not be listed in registry/external.yaml references")
+
+        # core/hooks.json must never auto-install or wire craft-anything.
+        hooks_text = (ROOT / "core/hooks.json").read_text(encoding="utf-8").lower()
+        self.assertNotIn("craft-anything", hooks_text)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 # Unified portable Agents / ChatGPT / Claude distribution
 
-`registry/skills.yaml` is the source of truth for the **12 self-maintained Skills** in the `oydodo-skills` bundle: two reasoning cores (`independent-judgment`, `crux-first-reasoning`), `interview-me`, `scout`, `research`, `crux-first-writing`, `direct-prose`, `inline-visual`, the CodeGraph adapter (`codegraph`), explicit-only `context-audit`, middle-layer `evolve-agent-rules`, and top-level `skill-composer` — all living in `skills/`. The canonical always-on Soul and optional Plugin hook definition live in `core/soul.md` and `core/hooks.json` (with deep philosophical references in `docs/soul/`).
+`registry/skills.yaml` is the source of truth for the **13 self-maintained Skills** in the `oydodo-skills` bundle: two reasoning cores (`independent-judgment`, `crux-first-reasoning`), `interview-me`, `scout`, `research`, `crux-first-writing`, `direct-prose`, `inline-visual`, the CodeGraph adapter (`codegraph`), the on-demand external software catalog (`external-tools`), explicit-only `context-audit`, middle-layer `evolve-agent-rules`, and top-level `skill-composer` — all living in `skills/`. The canonical always-on Soul and optional Plugin hook definition live in `core/soul.md` and `core/hooks.json` (with deep philosophical references in `docs/soul/`).
 
 External third-party plugins and selected upstream skills are **not** bundled into `oydodo-skills`; they are tracked declaratively in [`registry/external.yaml`](../registry/external.yaml) for user-confirmed native installation on each client. Both generated distributions (`plugins/oydodo-skills/skills/` and `.agents/skills/`) come from one staging build (source-only editing rules live in [`AGENTS.md`](../AGENTS.md)); `.agents/skills/` is the preferred native Codex, Pi, and DSH path.
 
@@ -26,7 +26,7 @@ python3 -m unittest discover -s tests -p 'test_*.py' -v
 python3 scripts/package_plugins.py --platform all
 ```
 
-No third-party Git submodule initialization is required to build or package the 12 self-maintained Skills. Artifacts: `dist/oydodo-skills-agents.zip`, `dist/oydodo-skills-claude.zip`, and `dist/oydodo-skills-chatgpt.zip`.
+No third-party Git submodule initialization is required to build or package the 13 self-maintained Skills. Artifacts: `dist/oydodo-skills-agents.zip`, `dist/oydodo-skills-claude.zip`, and `dist/oydodo-skills-chatgpt.zip`.
 
 ## Native `.agents` for Codex / Pi / DSH
 
@@ -44,7 +44,7 @@ The native release intentionally **omits** Plugin Hooks and `.agents/plugins/mar
 
 ## Pi Package — one Git install and batch update
 
-Pi supports packages containing only Skills. This repository declares a root `package.json` with `pi.skills: ["./.agents/skills"]`, so Pi can consume all 12 self-maintained Skills from the **same generated native tree**. No Pi-specific Skill fork or executable extension is included. The Pi package does not run custom scripts or install CodeGraph/MCP services.
+Pi supports packages containing only Skills. This repository declares a root `package.json` with `pi.skills: ["./.agents/skills"]`, so Pi can consume all 13 self-maintained Skills from the **same generated native tree**. No Pi-specific Skill fork or executable extension is included. The Pi package does not run custom scripts or install CodeGraph/MCP services.
 
 Install one Git package globally:
 
@@ -77,9 +77,9 @@ Third-party plugins and upstream skills (`DietrichGebert/ponytail`, `nicobailon/
 - **Selective installation only where needed:** `mattpocock/skills` strictly lists 6 skills (`grilling`, `domain-modeling`, `prototype`, `diagnosing-bugs`, `writing-for-agents`, `retro`) and forbids full-repo installs (`--all` or full-repo plugin install).
 - **Soft handoffs & user-confirmation gate:** Maintained skills hand off to optional external skills when installed locally and degrade cleanly in place when absent. Installing any entry from `registry/external.yaml` requires explicit user confirmation first.
 
-## CodeGraph adapter (optional local tool)
+## CodeGraph adapter & on-demand external software catalog (optional local tools)
 
-The [`codegraph` Skill](../skills/codegraph/SKILL.md) guides an Agent through the separately installed [colbymchenry/codegraph](https://github.com/colbymchenry/codegraph) CLI/MCP. The Plugin includes neither its executable nor an MCP server. Installing the Plugin alone cannot index a repository or enable CodeGraph in a Web-only chat. No global `codegraph install` or per-project `codegraph init` is executed automatically; follow the version-pinned guide if explicitly requested.
+The [`codegraph` Skill](../skills/codegraph/SKILL.md) guides an Agent through the separately installed [colbymchenry/codegraph](https://github.com/colbymchenry/codegraph) CLI/MCP. The [`external-tools` Skill](../skills/external-tools/SKILL.md) maintains an extensible catalog of heavy external software kept **uninstalled by default** (starting with `storytold/craft-anything`) so the Agent can recognize matching specialized tasks without putting uninstalled software into `registry/external.yaml` or adding one Skill per tool. The Plugin includes neither executables nor MCP servers, never auto-installs listed software, and forbids wiring heavy tool MCPs into global always-on configurations. Installing the Plugin alone cannot enable local CLI/desktop tools in a Web-only chat.
 
 ## Visual skills (`inline-visual` + optional `visual-explainer`)
 
@@ -118,6 +118,6 @@ Do not equate successful ZIP building with actual auto-invocation accuracy. Main
 
 1. In Claude Web, open **Customize → Plugins → Add → Add marketplace → Add from a repository** (labels can vary by rollout).
 2. Enter `oydodo/skills` or `https://github.com/oydodo/skills`, add the marketplace, then add the **single** `oydodo-skills` plugin.
-3. Start a fresh chat and verify the twelve self-maintained skills with the `/` menu or chat `+` menu. Avoid keeping duplicate standalone skill names active.
+3. Start a fresh chat and verify the thirteen self-maintained skills with the `/` menu or chat `+` menu. Avoid keeping duplicate standalone skill names active.
 
 Anthropic [documents personal Git marketplace installation](https://support.claude.com/en/articles/13837440-use-plugins-in-claude). This is preferable to repeatedly uploading ZIP files, but **do not claim every push automatically reaches an installed personal plugin** until the sync cadence has been observed on the actual account. If the marketplace UI is unavailable, upload `oydodo-skills-claude.zip` from the [latest release](https://github.com/oydodo/skills/releases/latest) and manually replace it for updates.

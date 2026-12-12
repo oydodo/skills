@@ -1,6 +1,6 @@
 # 自维护 Skill
 
-本目录是本仓库自己维护的 12 个 Skill 的源码：两个判断核心 `independent-judgment`、`crux-first-reasoning`，需求访谈 Skill `interview-me`，轻探路 Skill `scout`，调研 Skill `research`，写作 Skill `crux-first-writing` 与 `direct-prose`，面向人的轻量内联图 Skill `inline-visual`，CodeGraph 工具适配 `codegraph`，显式调用的跨仓静态上下文审计 Skill `context-audit`，中层控制面变更治理硬流程 `evolve-agent-rules`，以及顶层动态元编排 Skill `skill-composer`。
+本目录是本仓库自己维护的 13 个 Skill 的源码：两个判断核心 `independent-judgment`、`crux-first-reasoning`，需求访谈 Skill `interview-me`，轻探路 Skill `scout`，调研 Skill `research`，写作 Skill `crux-first-writing` 与 `direct-prose`，面向人的轻量内联图 Skill `inline-visual`，CodeGraph 工具适配 `codegraph`，按需外部重型软件目录 `external-tools`，显式调用的跨仓静态上下文审计 Skill `context-audit`，中层控制面变更治理硬流程 `evolve-agent-rules`，以及顶层动态元编排 Skill `skill-composer`。
 
 原 `philosophical-foundation` 已从按需 Skill 退役，升格为单源常驻 Soul（[`core/soul.md`](../core/soul.md)，深度思想源流见 [`docs/soul/README.md`](../docs/soul/README.md)）。
 
@@ -20,7 +20,9 @@
 
 `evolve-agent-rules` 为中层控制面变更治理流程（零样式纯拓扑 Mermaid 骨架 + 双轨精简规则，条件自动触发）：仅在创建或修改 `AGENTS.md`、`SKILL.md`、`core/soul.md`、Hook、注册表 `description_override` 或定时/后台 Agent 提示词的行为规则时生效（跳过纯错别字/断链修复、普通业务代码改动与有效行为不变的纯措辞润色）。按来源归属（谁率先发起，跨批准与委派保留）与最终 diff 有效影响面分流双轨（边界不清默认走完整流程，机械规则彻底下沉代码/CI 且无剩余行为散文时干净退出）：① **交互轻路径（L1–L4）**（人类当前会话率先发起且最终 diff 仅触及单个仓内/普通 `SKILL.md` 或单仓 `AGENTS.md`）：分诊（禁代理测试）→ 隔离分支起草与指令写作工艺（装有外部 `writing-for-agents` 时交接，否则就地按工艺原则打磨）→ 仅在用户要求或有实质取舍/层次疑虑时运行 1 轮快速跨供应商审查（未要求则跳过单改动盲检）→ 纯文本精简 Human Decision Gate 待人工拍板；② **完整 5 步硬流程（F1–F5）**（无人值守/Agent 率先提议，或即便人工发起但触及高影响面目标）：零错门禁与代码下沉分诊 → 隔离起草与指令写作工艺 → 强制去框定跨供应商红队审查 → 按最高风险分支分级验证（高影响面在显式授权后按按需参考 `references/blinded-check.md` 执行单改动盲检并如实记 verdict）→ 委托 `inline-visual` 呈现“先拆台后立论”的可视化 Human Decision Gate。双轨共守禁自降级、禁认知代理测试、绝不混入业务 PR、委托不内联且 AI 绝不自合并/自推送/自发布/自解锁。
 
-`skill-composer` 为顶层轻量动态元编排 Skill（条件自动触发）：维护主包 12 个自维护 Skill 的三层拓扑（Tier 1 10 个原子积木 + Tier 2 `evolve-agent-rules` + Tier 3 自身）以及对 `registry/external.yaml` 外部 Skill 的可选软交接（未装则按核心原则就地完成），仅在任务真正跨越 ≥2 个能力层或用户询问如何组合套件时启动（映射真实缺口 → 逐段执行并显式交接/遵守人工闸门 → 仅剩单技能时立即退出），绝不内联原子 Skill 正文或物化为重型编排引擎，与 `scout`（纯多轮探路）、单技能和简单任务划清边界。
+`external-tools` 为可扩展的按需外部重型软件目录 Skill（首批收录 `storytold/craft-anything`）：承接“平时默认不安装，但遇到对应重型场景时让 Agent 意识到合适工具并安全调用”的第三层分工（区别于自维护主包 `registry/skills.yaml` 与“要装但不自维护的外部插件/Skill”清单 `registry/external.yaml`），以后新增同类重型外部软件只往该目录追加条目，不每发现一个工具就多占一个主包 Skill 名额；坚持只读先查本机可用性、经用户明确同意后再装或临时运行、绝不静默安装、绝不把重型工具 MCP 挂成全局常驻，并明示洁净室授权/法律红线与 early alpha 边界。
+
+`skill-composer` 为顶层轻量动态元编排 Skill（条件自动触发）：维护主包 13 个自维护 Skill 的三层拓扑（Tier 1 11 个原子积木 + Tier 2 `evolve-agent-rules` + Tier 3 自身）以及对 `registry/external.yaml` 外部 Skill 的可选软交接（未装则按核心原则就地完成），仅在任务真正跨越 ≥2 个能力层或用户询问如何组合套件时启动（映射真实缺口 → 逐段执行并显式交接/遵守人工闸门 → 仅剩单技能时立即退出），绝不内联原子 Skill 正文或物化为重型编排引擎，与 `scout`（纯多轮探路）、单技能和简单任务划清边界。
 
 外部第三方插件与指定上游 Skill 不再放进 `upstream/` 打包，统一声明在 [`registry/external.yaml`](../registry/external.yaml)；`.agents/skills/` 和 `plugins/oydodo-skills/skills/` 为构建生成产物（源头与生成目录规矩见 [AGENTS.md](../AGENTS.md)）。
 
