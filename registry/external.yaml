@@ -34,6 +34,8 @@ entries:
     behavior_notes: >-
       Install as the full upstream native plugin and preserve upstream's default
       always-on behavior. Do NOT configure or recommend overriding its default mode.
+      In Antigravity, the plugin loads skills and commands only (without Claude/Codex
+      lifecycle hooks).
     install_commands:
       claude_code:
         - "claude plugin marketplace add DietrichGebert/ponytail"
@@ -44,6 +46,8 @@ entries:
         - "# Then open `codex` -> `/hooks` to review and trust its lifecycle hooks."
       pi:
         - "pi install git:github.com/DietrichGebert/ponytail"
+      antigravity:
+        - "agy plugin install https://github.com/DietrichGebert/ponytail"
     verify_commands:
       claude_code:
         - "claude plugin list"
@@ -51,6 +55,8 @@ entries:
         - "codex plugin list"
       pi:
         - "pi list"
+      antigravity:
+        - "agy plugin list"
 
   - id: visual-explainer
     group: core_external
