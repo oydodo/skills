@@ -1,17 +1,17 @@
 ---
 name: skill-composer
-description: "Dynamically compose 2+ capability layers or stages across the 12 self-maintained skills (plus any optionally installed external skills) when a request genuinely spans multiple distinct gaps (e.g., clarify -> research -> judge -> implement -> present, or crosses into a hard middle pipeline like evolve-agent-rules), or when the user explicitly asks how to combine or sequence skills. Skip clear small tasks, routine single-step coding/writing/lookups, single-skill tasks (invoke that atomic skill directly), standalone control-plane edits (invoke evolve-agent-rules directly), and pure multi-turn fog exploration (invoke scout directly)."
+description: "Dynamically compose 2+ capability layers or stages across the 13 self-maintained skills (plus any optionally installed external skills) when a request genuinely spans multiple distinct gaps (e.g., clarify -> research -> judge -> implement -> present, or crosses into a hard middle pipeline like evolve-agent-rules), or when the user explicitly asks how to combine or sequence skills. Skip clear small tasks, routine single-step coding/writing/lookups, single-skill tasks (invoke that atomic skill directly), standalone control-plane edits (invoke evolve-agent-rules directly), and pure multi-turn fog exploration (invoke scout directly)."
 ---
 
 # Skill Composer
 
 **Goal:** Assemble the smallest sequence of existing skills needed to close a multi-stage gap—one stage at a time with explicit handoffs—and exit composition the moment one atomic skill can finish the job.
 
-## 3-Tier Suite Map (12 Maintained Skills + Optional External Handoffs)
+## 3-Tier Suite Map (13 Maintained Skills + Optional External Handoffs)
 
 - **Tier 3 · Meta-Composer (this skill):** `skill-composer` — multi-layer gap → minimal stage chain → atomic handoff.
 - **Tier 2 · Middle Hard Pipeline:** `evolve-agent-rules` — agent-instruction behavioral change → Light Path or Full 5-Step Pipeline → Human Decision Gate (delegates instruction craft to `writing-for-agents` if installed, otherwise applies craft directly; delegates visuals to `inline-visual`; loads `references/blinded-check.md` on demand for authorized high-reach verification).
-- **Tier 1 · Maintained Atomic Building Blocks (10):**
+- **Tier 1 · Maintained Atomic Building Blocks (11):**
   - *Judgment & Framing:*
     - Unchecked premise / dubious directive → `independent-judgment` → evidence-backed pushback or scoped go-ahead.
     - Dominant constraint / root-cause tradeoff → `crux-first-reasoning` → crux verdict + flip conditions.
@@ -19,6 +19,7 @@ description: "Dynamically compose 2+ capability layers or stages across the 12 s
   - *Investigation:*
     - Multi-turn ambiguous fog → `scout` → anchored path or settled `docs/notes/` verdict.
     - External facts / tool evaluation → `research` → cited both-sides Markdown note.
+    - Optional heavy external software awareness (uninstalled by default) → `external-tools` → read-only availability check + user-consented CLI/app guidance (e.g. `craft-anything`).
   - *Coding & Structure:*
     - Cross-file call graph / blast radius → `codegraph` → structural impact map (when local tool/index exists).
   - *Agent Quality:*

@@ -11,6 +11,7 @@ DO NOT edit here. Edit registry/skills.yaml, maintained skills, or any pinned su
 | scout | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | research | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | codegraph | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
+| external-tools | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | context-audit | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | evolve-agent-rules | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | skill-composer | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |

@@ -1,6 +1,8 @@
 # Declarative external plugin & skill manifest (NOT bundled into oydodo-skills).
 # Local Agents and maintainers use this file to install, verify, or remove external
 # upstream plugins/skills natively on each client—strictly AFTER explicit user confirmation.
+# Heavy external software kept uninstalled by default (for on-demand awareness only)
+# belongs in skills/external-tools/, not in this manifest.
 version: 1
 
 execution_gate:

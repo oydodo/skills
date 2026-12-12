@@ -6,6 +6,23 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.37] - 2026-12-12
+
+### Added — 新增按需外部重型软件目录 Skill `external-tools`（主包 12 → 13，首批收录 `storytold/craft-anything`），确立三层分工边界
+
+- 情景：在 `v0.1.35` 拆分“自维护主包（`registry/skills.yaml`）”与“要装但不自维护的外部插件/Skill（`registry/external.yaml`）”后，出现第三类明确需求——某些重型外部软件平时**默认不安装**，也不应装成全局常驻 MCP，但希望 Agent 遇到对应重型场景时能意识到该工具的存在、核查本机可用性并在用户明确同意后安全调用。如果每发现一个工具就新增 1 个独立 Skill，会持续挤占主包名额与常驻上下文；若塞进 `registry/external.yaml`，又会混淆“要装但不自维护的外部插件/Skill”与“默认不装、仅按需提醒的重型软件”。本次改动服务 [PRODUCT.md](PRODUCT.md)“少而精，自维护与外部分离”与“独立触发、按需联动”方向，用单一可扩展目录 Skill `skills/external-tools/` 承接第三层定位，**零改动 `core/soul.md` 与 `core/hooks.json`**。
+- **新建 [`skills/external-tools/`](skills/external-tools/SKILL.md)**（含 `SKILL.md`、`agents/openai.yaml`、`references/evaluation.md`）：
+  - **核心原则**：收录软件均**默认不安装**；触发后先做只读可用性检测（如 `command -v` 或检查桌面 App），未安装时向用户说明工具解决什么问题、安装方式、局限与权限边界，**经用户明确同意后再装或运行**；严禁静默安装，严禁把重型工具 MCP 挂进全局常驻配置。
+  - **可扩展目录（首批收录 `storytold/craft-anything`）**：记录来源（Rust，MIT / Apache-2.0，early alpha）、适用场景（拆解/理解网页、桌面应用、游戏或二进制行为，以多屏宽截图、样式测量、反汇编/伪 C、Ghidra 等观测证据辅助洁净室参考原型）、调用偏好（优先按任务用 CLI 子命令 `commands` / `rebuild` / `doctor` 或独立桌面 App，禁止把约 320 个工具的 `craft-anything-cli mcp` 挂进全局 MCP）与红线边界（clean room 仅是拒读源码的工具规则，非 OS 沙箱亦非法律免死金牌，仅限自有或获授权目标，禁绕过 DRM/登录/反作弊或复制受版权保护素材；并注明 early alpha 实机验证主要在 Claude Code，Codex 等其他适配器稳定性未充分验证）。后续同类软件仅在目录增补条目，不再新增主包 Skill 名额。
+  - 配套 [`skills/external-tools/references/evaluation.md`](skills/external-tools/references/evaluation.md) 沉淀操作基线与正反例/红线手工验收用例。
+- **注册、边界澄清与全仓同步**：
+  - 更新 [`registry/skills.yaml`](registry/skills.yaml)（v28）：注册 `external-tools`（`source: maintained`、`category: development`、`capability_layer: investigation`），主包自维护 Skill 由 **12 项增至 13 项**（全仓继续保持零 Git submodule）。
+  - 保持 [`registry/external.yaml`](registry/external.yaml) 数据结构零改动（严禁混入 `craft-anything`），仅在文件顶部注释补充一句话明示三层边界。
+  - 同步更新 [`skills/skill-composer/SKILL.md`](skills/skill-composer/SKILL.md)（3-Tier Suite Map 12 → 13 / Tier 1 10 → 11）、[`README.md`](README.md)、[`skills/README.md`](skills/README.md)、[`docs/distribution.md`](docs/distribution.md)、[`docs/skill-lifecycle.md`](docs/skill-lifecycle.md)、[`registry/pruning.md`](registry/pruning.md)、[`plugins/oydodo-skills/README.md`](plugins/oydodo-skills/README.md)、[`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)、`plugins/oydodo-skills/{plugin.json,.claude-plugin/plugin.json,.codex-plugin/plugin.json}` 描述及 [`tests/core-routing.md`](tests/core-routing.md)、[`tests/README.md`](tests/README.md)。
+  - 扩充 [`tests/test_external_registry.py`](tests/test_external_registry.py)，新增 `test_external_tools_directory_skill_boundary` 机械校验 `external-tools` 注册与镜像一致性、确认 `craft-anything` 未混入 `registry/external.yaml` 或 `core/hooks.json`。
+  - 通过 `scripts/build_plugins.py --write` 重建 13 项自维护主包的 `plugins/oydodo-skills/`（`v0.1.36` → `v0.1.37`）与 `.agents/` 镜像。
+- 未验证：本次验证仅覆盖本地构建（`--write`）、镜像一致性检查（`--check`）、版本递增门禁（`--check-release-bump main`）、全量单元测试与三端 ZIP 打包；多客户端（Claude Code / Codex / ChatGPT / Pi）实际自动触发、跨供应商红队与单改动盲检（`evolve-agent-rules` F3/F4）、`craft-anything` 本机运行适配表现以及 GitHub Release 发布与各端 Marketplace 同步均未验证（`unverified`）。
+
 ## [0.1.36] - 2026-12-11
 
 ### Added — 为 `core/hooks.json` 补充 fail-open `SubagentStart` Hook，向子 Agent 统一注入 `core/soul.md`
