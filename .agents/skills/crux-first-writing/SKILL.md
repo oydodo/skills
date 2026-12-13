@@ -1,6 +1,6 @@
 ---
 name: crux-first-writing
-description: "Write or revise prose that says what something is: a definition, a glossary or ontology entry, a README front page, a documentation section, a decision record body, a code comment. Start from the object's essence, state it positively, and derive the text from it. Apply on every revision too, including a one-sentence fix after review feedback. Use crux-first-reasoning first when what is true or central is still open; use direct-prose (or an installed external style/docs skill such as technical-documentation, technical-writing, or technical-language) afterwards for form and wording. Skip chat replies, status reports, translations, and change records such as changelogs, release notes and migration guides."
+description: "Write or revise essence-first prose stating what something is—definitions, glossary/ontology entries, READMEs, doc sections, decision record / ADR bodies, or code comments—including one-sentence review fixes (runs before style skills). Skip chat replies, status reports, translations, and change records (changelogs, release notes, migration guides)."
 ---
 
 # Crux-First Writing

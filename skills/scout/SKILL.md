@@ -1,6 +1,6 @@
 ---
 name: scout
-description: "Explore an ambiguous, multi-turn problem to clear fog and narrow scope before committing to a plan or build. Anchor destination and out-of-scope, push 1-2 sharp frontier probes per turn, park side branches as [fog], and settle durable findings in place in flat repo notes. Skip clear small tasks, routine coding, single-file lookups, or standalone intent interviews, research reports, throwaway prototypes, and plan stress-tests (use interview-me or research directly; for prototypes or plan stress-tests, use an installed prototype/grilling skill or handle directly)."
+description: "Explore an ambiguous, multi-turn problem to clear fog and narrow scope before committing to a plan or build (settling durable findings in flat repo notes). Skip clear small tasks, routine coding, single-file lookups, and standalone interviews, research reports, prototypes, or plan stress-tests."
 ---
 
 # Scout

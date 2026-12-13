@@ -1,6 +1,6 @@
 ---
 name: external-tools
-description: "Directory of optional, not-installed-by-default heavy external tools so the agent can recognize and safely propose or invoke specialized software when needed—currently covering reverse-engineering, behavioral inspection, or clean-room reference rebuilding of web apps, desktop apps, games, or binaries (craft-anything), or when the user asks which specialized external tool fits such heavy work. Never auto-installs software or wires global MCP servers; skip ordinary coding, routine web development, and mechanical tasks."
+description: "Catalog of optional, uninstalled-by-default heavy external tools—currently reverse-engineering, behavioral inspection, or clean-room rebuilding of web/desktop apps, games, or binaries (craft-anything), or choosing specialized software for such work. Never auto-installs or wires global MCP; skip ordinary coding, routine web development, and mechanical tasks."
 ---
 
 # External Tools

@@ -1,6 +1,6 @@
 ---
 name: codegraph
-description: "Use the open-source colbymchenry/CodeGraph CLI or MCP to investigate an accessible local repository's structural code graph: cross-file calls, implementation paths, callers/callees, dependency and refactor impact, and affected tests. Apply for nontrivial codebase navigation, bug localization or change-risk analysis when a CodeGraph index/tool is available, or when the user explicitly wants to set up CodeGraph. Do not force graph queries for small edits; if the binary, MCP tool, or local index is unavailable, fall back to ordinary repository inspection without blocking."
+description: "Query a local CodeGraph CLI/MCP index for cross-file call paths, callers/callees, bug localization, dependency/change-risk/refactor impact, or affected tests; also use when the user explicitly asks to set up CodeGraph. Skip small edits; for analysis queries, fall back to normal repo search without blocking if CodeGraph or its index is unavailable."
 ---
 
 # CodeGraph — Repository graph navigation

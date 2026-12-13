@@ -1,6 +1,6 @@
 ---
 name: interview-me
-description: "Clarify the user's actual goal through a focused one-question-at-a-time interview only when a critical requirement is missing or the user explicitly requests an interview. Do not use for generic critique or stress-testing an already-defined plan (hand off to an installed grilling skill if available, or critique the draft plan directly)."
+description: "Interview the user one question at a time to clarify their actual goal only when a critical requirement is missing or the user explicitly asks for an interview. Skip when critiquing or stress-testing an already-defined plan."
 ---
 
 # Interview Me

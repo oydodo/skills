@@ -1,6 +1,6 @@
 ---
 name: inline-visual
-description: "Proactively draw lightweight inline visuals when explaining multi-dimensional relations, architecture or boundaries, sequences, state transitions, stage/gate roadmaps, or multi-option comparisons to a human—including multi-turn design and exploration discussions. Default to native Mermaid (L0—read before drawing for styling and syntax rules), stepping up to compact zero-SVG non-card HTML (L1) only when Mermaid cannot express tight layout or column alignment cleanly. Skip single-point brief Q&A, command receipts or mechanical edits, and all Agent-to-Agent communication; for standalone full-page reports or slide decks, hand off to an installed visual-explainer skill if available, or build a clean standalone HTML page / structured Markdown report directly."
+description: "Proactively draw lightweight inline visuals when explaining multi-dimensional relations, architecture, boundaries, sequences, state transitions, stage/gate roadmaps, or multi-option comparisons to a human (including multi-turn design/exploration discussions). Default to native Mermaid (L0—read before drawing for styling/syntax rules); use compact zero-SVG non-card HTML (L1) only when Mermaid fights alignment. Skip single-point brief Q&A, receipts, mechanical edits, all Agent-to-Agent traffic, and standalone full-page reports/decks."
 ---
 
 # Inline Visual

@@ -6,6 +6,22 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.38] - 2026-12-13
+
+### Changed — L0 控制面瘦身与实证门槛加固：精炼常驻 `core/soul.md`、补强 2 个判断 Skill 实证核验门槛并收紧 12 个自动 Skill `description`
+
+- 情景：常驻 `core/soul.md`（原 `6,177` 字节 / `2,585` 字符）与 12 个自动触发 Skill 的 `description`（原合计 `7,337` 字节 / `7,231` 字符）在每轮会话均占用上下文与注意力预算，其中 `core/soul.md` 存在跨节展开重复，各 Skill `description` 混入不少与正文重复的方法步骤和交接模板；同时日常实践中反复暴露出三类需要前置核验门槛的盲区（基于同一前提重复失败却未做区分性观测、未核噪声底线与“测错对象”便对实测基准/性能差下结论、验证信号异常时先归因系统而非先核观测手段）。本次改动服务 [PRODUCT.md](PRODUCT.md)“少而精”、“判断有误时能指出、复杂时抓关键”及“任务明确时不拖慢日常协作”方向，聚焦 L0 控制面（不夹带 L1 软件工程细则），零改动 `core/hooks.json`、`registry/skills.yaml`、`registry/external.yaml` 与手动专用 Skill `context-audit`。
+- **瘦身常驻 [`core/soul.md`](core/soul.md)**（`6,177 → 3,165` 字节 / `-48.8%`，`2,585 → 1,470` 字符 / `-43.1%`，`38 → 24` 行）：
+  - 将原认识与行动两节合并压缩为 7 条准则（删去冗长举例与跨节复述），收口《矛盾论》《实践论》、《道德经》（不执、知反、尚简、因势、守虚、知止）与霍兰德《涌现》核心条目；保留既有授权前提、重大变更小步验证与恢复路径、完成标准与验证方式，并将停下确认边界明确为“停下确认闸门”（覆盖越权、含本机数据清理或外部写的不可逆操作、改换原定目标、修改全局控制面与对外发版同步及专项审批边界）；保留 6 处本地路径与 GitHub URL 契约指针及单一尾随换行。
+  - 同步更新 [`docs/distribution.md`](docs/distribution.md) 中 `core/soul.md` 的 UTF-8 字节说明（`~6.2 KB` → `~3.2 KB`）；核查 [`docs/soul/README.md`](docs/soul/README.md) 与 [`PRODUCT.md`](PRODUCT.md) 无事实矛盾。
+- **补强 2 个 L0 判断 Skill 的实证核验门槛**：
+  - [`skills/independent-judgment/SKILL.md`](skills/independent-judgment/SKILL.md)：在“双向审视前提与出发点”中补入——基于同一前提重复失败且缺乏新证据支撑时，停手显式写下共同前提并做区分性观测，依据结果决定继续或改判；无法观测则说明证据缺口（多样本场景看失败分布而非只看幅度）。
+  - [`skills/crux-first-reasoning/SKILL.md`](skills/crux-first-reasoning/SKILL.md)：在 Method 第 3 步补入——基于实测基准、性能差或经验评测指标行动前，核查适用噪声底线与真实瓶颈上限并排除报错、缓存或对照组失真等“测错对象”，证据不足时收窄结论而不外推；验证信号异常时，先核查观测或测试手段本身是否失真，再归因被测系统。
+- **精炼 12 个 L0 自动触发 Skill 的 `description`**（合计 `7,231 → 4,328` 字符 / `-40.1%`，`7,337 → 4,420` 字节 / `-39.8%`）：
+  - 逐一收紧 `independent-judgment`、`crux-first-reasoning`、`crux-first-writing`、`direct-prose`、`interview-me`、`scout`、`research`、`codegraph`、`external-tools`、`evolve-agent-rules`、`skill-composer`、`inline-visual` 的 frontmatter `description`：前置引导词、压缩同义词重复，删去正文已承载的方法铺陈与重复交接模板，保留核心触发分支与 Skip 限定（如双轨均须 Human Decision Gate、`single-point brief Q&A`、`routine web development`、`full developer docs structure`、`interview-me` 单轨跳过已定案评审/压测、`inline-visual` 读前画 L0 样式提示等）；`context-audit` 保持显式手动触发不变。
+- **构建与镜像同步**：通过 `scripts/build_plugins.py --write` 重建 13 项自维护主包的 `plugins/oydodo-skills/`（`v0.1.37` → `v0.1.38`）与 `.agents/` 镜像；不新增字数上限或子串锁代理测试。
+- 未验证：本次验证覆盖本地构建（`--write`）、镜像一致性检查（`--check`）、版本递增门禁（`--check-release-bump main`）、全量单元测试与三端 ZIP 打包；修改后复审、F4 单变量盲检、多客户端（Claude Code / Codex / ChatGPT / Pi）真实自动触发率以及 GitHub Release 发布与各端 Marketplace 同步均未验证（`unverified`）。
+
 ## [0.1.37] - 2026-12-12
 
 ### Added — 新增按需外部重型软件目录 Skill `external-tools`（主包 12 → 13，首批收录 `storytold/craft-anything`），确立三层分工边界

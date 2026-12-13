@@ -1,6 +1,6 @@
 ---
 name: research
-description: "Investigate a question against primary sources, evaluate external tools, repos or patterns, gather API/doc facts, and persist cited findings to a Markdown file in the repo. Record both positive value and negative evidence (downsides, rejection rationale, redlines, blind spots) in an essence-first hierarchy. Skip single-file lookups, routine coding, and quick answers that need no investigation."
+description: "Investigate questions against primary sources—evaluating external tools, repos, patterns, or API/doc facts—and persist cited both-sides findings to a repo Markdown file. Skip single-file lookups, routine coding, and quick answers needing no investigation."
 ---
 
 # Research

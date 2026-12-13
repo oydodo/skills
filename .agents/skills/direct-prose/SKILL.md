@@ -1,6 +1,6 @@
 ---
 name: direct-prose
-description: "Write or revise English or Chinese expository, analytical, or persuasive prose where a clear stance and sharp, plain language matter—essays, methodology writeups, problem critiques, public sharing posts, talks, manifestos, and incisive decision memos (观点文、方法论长文、问题剖析、评论、公开分享稿、演讲稿). Ground claims in facts and the central contradiction, cut hedging chains, bureaucratese, corporate/AI buzzwords, and translationese, and never imitate historical personas or slogans. Skip controlled English technical copy where voice is stripped (use an installed technical-language skill if available, or write plain voice-stripped English directly), calm internal Chinese engineering design docs or peer review notes (use an installed technical-writing skill if available, or write in a calm measured register directly), definitions/READMEs/ADR bodies (apply crux-first-writing first), and full developer docs structure (use an installed technical-documentation skill if available, or structure task-oriented docs directly)."
+description: "Write or revise sharp, plain, stance-clear English or Chinese prose—essays, methodology writeups, critiques, public posts, talks, manifestos, or decision memos (观点文、方法论长文、问题剖析、评论、公开分享稿、演讲稿)—cutting hedges and buzzwords. Skip voice-stripped technical English, calm internal Chinese engineering docs/reviews, definitions/READMEs/ADRs (use crux-first-writing first), and full developer docs structure."
 ---
 
 # Direct Prose

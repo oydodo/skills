@@ -1,6 +1,6 @@
 ---
 name: skill-composer
-description: "Dynamically compose 2+ capability layers or stages across the 13 self-maintained skills (plus any optionally installed external skills) when a request genuinely spans multiple distinct gaps (e.g., clarify -> research -> judge -> implement -> present, or crosses into a hard middle pipeline like evolve-agent-rules), or when the user explicitly asks how to combine or sequence skills. Skip clear small tasks, routine single-step coding/writing/lookups, single-skill tasks (invoke that atomic skill directly), standalone control-plane edits (invoke evolve-agent-rules directly), and pure multi-turn fog exploration (invoke scout directly)."
+description: "Compose 2+ skill stages when a request genuinely spans distinct capability gaps (e.g., clarify -> research -> judge -> implement -> present, or crossing into evolve-agent-rules), or when the user explicitly asks how to combine or sequence skills. Skip clear small tasks, routine single-step coding/writing/lookups, single-skill tasks, standalone control-plane edits (use evolve-agent-rules), and pure multi-turn fog exploration (use scout)."
 ---
 
 # Skill Composer
