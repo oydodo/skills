@@ -1,6 +1,6 @@
 ---
 name: subagent-delegation
-description: "Load only when weighing heavy/cross-directory subagent delegation, parallel exploration/verification, or subagent model tiering. Skip loading this skill (and spawn no subagents) for low-work questions, follow-ups, known small files, single facts, or foundational docs. For read-only subagents, keep a fixed light host default or downgrade to a fast/light tier when selectable (avoid inheriting a heavy parent); run locally when delegation is disallowed."
+description: "Load only when weighing heavy/cross-directory subagent delegation, parallel exploration/verification, or subagent model tiering. Skip loading this skill (and spawn no subagents) for low-work reads/answers (follow-ups, known small-file reads, single facts, foundational docs)—role/authorization rules govern writes. For read-only lookup/exploration subagents, keep a fixed light host default or downgrade to a fast/light tier when selectable (avoid inheriting a heavy parent); run locally when delegation is disallowed."
 ---
 
 # Subagent Delegation
@@ -51,8 +51,8 @@ Delegate when the **actual workload** involves:
 
 ## Completion Check
 
-- Decisions followed actual workload rather than prompt length: no subagents were spawned for low-work questions, simple follow-ups, known small files, single facts, or foundational documents; independent heavy read-only tasks ran in parallel.
-- Read-only subagents followed the three-state tier rule (kept a fixed light host default; explicitly downgraded to a fast/light tier when selectable instead of inheriting a heavy parent; or used host default / executed locally without inventing parameters when model selection or nesting was unavailable).
+- Decisions followed actual workload rather than prompt length: no subagents were spawned for low-work reads/answers (simple follow-ups, known small-file reads, single facts, or foundational documents), while existing role/authorization rules continued to govern writes and independent heavy read-only tasks ran in parallel.
+- Read-only lookup/exploration subagents followed the three-state tier rule (kept a fixed light host default; explicitly downgraded to a fast/light tier when selectable instead of inheriting a heavy parent; or used host default / executed locally without inventing parameters when model selection or nesting was unavailable), while heavy reasoning, red-team review, or authorized implementation matched task complexity when selectable.
 - Delegated prompts were self-contained with citation anchors where precision mattered; verification spot-checked citations instead of re-reading full outsourced material, while full reads stayed strictly with foundational docs (main thread) and target code to edit (editing party).
 - Existing role boundaries (including Coordinator no-direct-write rules), implementation authorization requirements (stopping to ask when both direct writes and write delegation are barred), and human approval gates stayed intact.
 
