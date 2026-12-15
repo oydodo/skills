@@ -15,7 +15,7 @@
 
 ## 本轮取舍与保留边界
 
-- **新增跨端自动触发子代理委派与提速 Skill `subagent-delegation`（主包 13 → 14，归入 `agent-engineering` / `agent-quality`）**：源于 `2026-12-15` Antigravity 慢响应排查（定位“短追问套娃派高思考档子代理”为次因）及 Vault Item #57 拍板，将 `~/.codex/multi-agent.md` L1–L34 跨 Agent 通用框架抽离为全端共用轻 Skill（不写进 `AGENTS.md`，不塞进常驻 `core/soul.md`，彻底剥离 L36–L50 Codex 私有机制）。① 门禁式短 `description` 仅在权衡重型/跨目录委派、并行调研或选档时加载，低工作量短问/已知小文件/奠基文档直接跳过加载且不派子代理；② 正文聚焦 5 条可执行准则——按实际工作量而非提问字数决定直办或并发派发、三态模型选档（固定轻默认 / 显式降档防 `inherit` / 无选档或禁嵌套退路）、自包含委派与压缩抽查（奠基文档主线程通读，待改代码由实际编辑方通读）、以及角色与授权双红线（无授权且禁直写时停下说明缺口交用户决定）。
+- **新增跨端自动触发子代理委派与提速 Skill `subagent-delegation`（主包 13 → 14，归入 `agent-engineering` / `agent-quality`）**：源于 `2026-12-15` Antigravity 慢响应排查（定位“短追问套娃派高思考档子代理”为次因）及 Vault Item #57 拍板，将 `~/.codex/multi-agent.md` L1–L34 跨 Agent 通用框架抽离为全端共用轻 Skill（不写进 `AGENTS.md`，不塞进常驻 `core/soul.md`，彻底剥离 L36–L50 Codex 私有机制）。① 门禁式短 `description` 仅在权衡重型/跨目录委派、并行探索或选档时加载，极简任务/短追问/已知小文件/奠基文档直接自主完成、跳过加载且不派子代理（写操作服从既有角色与授权规则）；② 正文精简为 4 节——按实际工作量而非提问字数决定直办或并发派发、三态模型选档（固定轻默认 / 显式降档防 `inherit` / 无选档或禁嵌套退路）、自包含委派与压缩抽查（奠基文档主线程通读，待改代码由实际编辑方通读）、以及角色与授权双红线（无授权且禁直写时停下说明缺口交用户决定）。
 
 - **新增按需外部软件目录 Skill `external-tools`（主包 12 → 13，首批收录 `storytold/craft-anything`），确立三层分工边界**：① `registry/skills.yaml` 仅放要装且自维护的主包；② `registry/external.yaml` 仅放要装但不自维护的外部插件/Skill（严禁塞入默认不装的重型软件如 `craft-anything`）；③ `skills/external-tools/` 承载“平时默认不装，但让 Agent 遇到对应重型场景时能意识到该工具并安全提醒/调用”的单一可扩展目录，以后再发现同类重型外部软件只往该目录增补条目，不再每发现一个工具就多占一个主包 Skill 名额，并硬性约束绝不静默安装、绝不把重型工具 MCP（如 `craft-anything-cli mcp` 约 320 个工具）挂进全局常驻配置。
 
