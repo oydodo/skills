@@ -6,6 +6,21 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.39] - 2026-12-15
+
+### Added — 新增全端共用自动触发轻 Skill `subagent-delegation`（主包 13 → 14），沉淀跨 Agent 子代理委派、模型降档与压缩复核 Playbook
+
+- 情景：此前关于“何时自己直接处理、何时并发派子代理、为何奠基文档必须亲自通读、以及如何靠 `file:line` 抽查压缩结论而非重读全文”的跨 Agent 通用经验，与 Codex 私有派发参数混写在本地 `~/.codex/multi-agent.md` 中，无法通过 `oydodo-skills` 主包跨 Claude Code、Codex、Antigravity、Pi 等多端复用；同时在未固定轻量默认子代理模型的宿主（如 Antigravity 默认 `inherit`）中，盲目沿用默认会导致只读检索子代理继承高思考主模型，反而拖慢响应、浪费额度，而若把“直接处理”写得缺少守界又可能被误读为放宽 Coordinator 禁直接写等既有角色红线。本次改动服务 [PRODUCT.md](PRODUCT.md)“少而精”“任务明确时不拖慢日常协作”与“一个来源，多端分发”方向，新增独立按需自动触发轻 Skill `skills/subagent-delegation/`，**零改动 `core/soul.md`、`core/hooks.json` 与 `registry/external.yaml`**。
+- **新建 [`skills/subagent-delegation/`](skills/subagent-delegation/SKILL.md)**（含 `SKILL.md`、`agents/openai.yaml`、`references/evaluation.md`）：
+  - **精准自动触发与内置刹车 `description`**（不设 `disable-model-invocation: true`，`396` 字符 / `396` 字节，延续 `v0.1.38` 短指针风格）：前置触发时机（决定是否派子代理、拆分并行调研/核验、选子代理模型档位），并内置刹车信号（短问题、简单追问、已知小文件/单一事实与奠基文档在角色允许边界内直接处理，不套娃派子代理）与降档信号（只读探索子代理显式降档用轻快模型，不默认继承高思考主模型）。
+  - **正文 5 条跨 Agent 可执行准则（`54` 行，零 Codex 私有词泄露）**：① 何时直接处理（短问题/简单追问、已知小文件/单一事实、派发+等待+复核成本不低于自读、即将修改的具体代码、以及无论多长均亲自通读的奠基性文档），并附显式角色守界护栏（「直接处理」仅限于当前角色已允许的浅层只读与简答，绝不放宽 Coordinator 禁直接改代码/文档/受保护文件/做运维变更、实施授权与人工审批闸门）；② 何时适合并发派发（非奠基巨型大文件、跨文件/跨目录检索、独立可并行探索/核验、长任务重确认现状、高噪日志与外围材料）；③ 跨 Agent 模型降档（只读探索仅当宿主底层已固定轻量默认子代理模型时沿用默认，否则显式降档如 Antigravity 选 `flash`/`flash_lite`，高复杂度推理/红队复审/授权实施按任务复杂度选档）；④ 自包含委派与压缩复核（要求 `file:line`、符号名与关键原文，主代理买的是「压缩」，顺出处抽查关键点、绝不通读外包全文；仅待改代码与奠基文档亲自通读，子代理至多定位）；⑤ 授权与归属边界（实施型子代理须有明确授权且仅改分配文件，方案取舍/共享接口/集成/最终验收归主线程）。严格剥离一切 Codex 私有工具名、参数、单轮禁复用、并发上限与“省略 `model`”策略。
+  - **配套评估资产**：[`skills/subagent-delegation/agents/openai.yaml`](skills/subagent-delegation/agents/openai.yaml) 与 [`skills/subagent-delegation/references/evaluation.md`](skills/subagent-delegation/references/evaluation.md)（覆盖正例并行自动触发、短追问/已知小文件/奠基文档负控、Antigravity 防 `inherit` 显式降档、压缩抽查 vs 重读、Coordinator 禁直接写守界、未授权实施拦阻及无 Codex 私有词泄露检查）。
+- **注册与全仓同步**：
+  - 更新 [`registry/skills.yaml`](registry/skills.yaml)（v29）：注册 `subagent-delegation`（`source: maintained`、`category: agent-engineering`、`capability_layer: agent-quality`），主包自维护 Skill 由 **13 项增至 14 项**（全仓保持零 Git submodule）。
+  - 同步更新 [`skills/skill-composer/SKILL.md`](skills/skill-composer/SKILL.md)（3-Tier Suite Map 13 → 14 / Tier 1 11 → 12）、[`README.md`](README.md)、[`skills/README.md`](skills/README.md)、[`docs/distribution.md`](docs/distribution.md)、[`docs/skill-lifecycle.md`](docs/skill-lifecycle.md)、[`registry/pruning.md`](registry/pruning.md)、[`plugins/oydodo-skills/README.md`](plugins/oydodo-skills/README.md)、[`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)、`plugins/oydodo-skills/{plugin.json,.claude-plugin/plugin.json,.codex-plugin/plugin.json}` 描述及 [`tests/core-routing.md`](tests/core-routing.md)。
+  - 通过 `scripts/build_plugins.py --write` 重建 14 项自维护主包的 `plugins/oydodo-skills/`（`v0.1.38` → `v0.1.39`）与 `.agents/` 镜像；不新增锁死散文的代理子串单测。
+- 未验证：本次本地验证仅覆盖构建（`--write`）、镜像一致性校验（`--check`）、版本递增门禁（`--check-release-bump main`）、全量机械单元测试与三端 ZIP 打包；独立跨供应商红队复审（`evolve-agent-rules` F3）、受控单改动盲检（F4）、多客户端（Claude Code / Codex / Antigravity / ChatGPT / Pi）真实自动触发率与提速效果，以及 GitHub Release 发布与各端 Marketplace 同步均未验证（`unverified`）。
+
 ## [0.1.38] - 2026-12-13
 
 ### Changed — L0 控制面瘦身与实证门槛加固：精炼常驻 `core/soul.md`、补强 2 个判断 Skill 实证核验门槛并收紧 12 个自动 Skill `description`

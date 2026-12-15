@@ -1,8 +1,8 @@
-# Self-maintained main bundle registry only (13 maintained Skills, zero submodules).
+# Self-maintained main bundle registry only (14 maintained Skills, zero submodules).
 # Always-on Soul lives in core/soul.md (not an on-demand Skill).
 # External third-party plugins, selected skills, and external repo references
 # are declared separately in registry/external.yaml and are never bundled here.
-version: 28
+version: 29
 skills:
   - name: independent-judgment
     source: maintained
@@ -53,6 +53,11 @@ skills:
     source: maintained
     category: agent-engineering
     skill_path: skills/evolve-agent-rules
+    capability_layer: agent-quality
+  - name: subagent-delegation
+    source: maintained
+    category: agent-engineering
+    skill_path: skills/subagent-delegation
     capability_layer: agent-quality
   - name: skill-composer
     source: maintained

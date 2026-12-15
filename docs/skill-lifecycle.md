@@ -38,7 +38,7 @@
 
 ### 零 Submodule 与监控契约
 
-- 当前主包 13 项全部为 `source: maintained`，仓库内所有 Git submodule（含原 6 个精选上游与未精选参照 `deepseek-harness`）均已移除并清除 `.gitmodules`；因此仓库**不再保留 `.github/dependabot.yml`**，避免维护无意义的空监控。
+- 当前主包 14 项全部为 `source: maintained`，仓库内所有 Git submodule（含原 6 个精选上游与未精选参照 `deepseek-harness`）均已移除并清除 `.gitmodules`；因此仓库**不再保留 `.github/dependabot.yml`**，避免维护无意义的空监控。
 - 由 [`tests/test_upstream_monitor.py`](../tests/test_upstream_monitor.py) 强制执行该契约：当 `registry/skills.yaml` 仅含 `maintained` 来源时，断言仓库 index 不含任何 `160000` gitlink、`.gitmodules` 与 `.github/dependabot.yml` 均不存在且 `build_plugins.py --list-submodules` 输出为空；若未来确需重新引入固定提交的精选第三方 submodule，则必须同步恢复 `.github/dependabot.yml` 并令其精确匹配精选集合（且禁止 `auto-merge`）。
 
 ## 4. 构建流与分发边界
