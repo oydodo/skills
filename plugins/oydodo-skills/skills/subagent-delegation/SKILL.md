@@ -5,7 +5,7 @@ description: "Load only for heavy/cross-directory delegation, parallel explorati
 
 # Subagent Delegation
 
-**Goal:** Spawn subagents only when they cut main-thread context pollution, add parallelism, or provide independent verification—judging by actual reading/search workload rather than prompt length.
+**First principle:** Subagents trade dispatch latency and paraphrasing loss for **clean main-thread context** (plus parallelism or an independent eye)—delegate only when that trade pays off.
 
 ## 1. Handle Directly (No Subagents)
 
