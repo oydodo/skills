@@ -7,11 +7,11 @@ description: "Compose 2+ skill stages when a request genuinely spans distinct ca
 
 **Goal:** Assemble the smallest sequence of existing skills needed to close a multi-stage gap—one stage at a time with explicit handoffs—and exit composition the moment one atomic skill can finish the job.
 
-## 3-Tier Suite Map (13 Maintained Skills + Optional External Handoffs)
+## 3-Tier Suite Map (14 Maintained Skills + Optional External Handoffs)
 
 - **Tier 3 · Meta-Composer (this skill):** `skill-composer` — multi-layer gap → minimal stage chain → atomic handoff.
 - **Tier 2 · Middle Hard Pipeline:** `evolve-agent-rules` — agent-instruction behavioral change → Light Path or Full 5-Step Pipeline → Human Decision Gate (delegates instruction craft to `writing-for-agents` if installed, otherwise applies craft directly; delegates visuals to `inline-visual`; loads `references/blinded-check.md` on demand for authorized high-reach verification).
-- **Tier 1 · Maintained Atomic Building Blocks (11):**
+- **Tier 1 · Maintained Atomic Building Blocks (12):**
   - *Judgment & Framing:*
     - Unchecked premise / dubious directive → `independent-judgment` → evidence-backed pushback or scoped go-ahead.
     - Dominant constraint / root-cause tradeoff → `crux-first-reasoning` → crux verdict + flip conditions.
@@ -24,6 +24,7 @@ description: "Compose 2+ skill stages when a request genuinely spans distinct ca
     - Cross-file call graph / blast radius → `codegraph` → structural impact map (when local tool/index exists).
   - *Agent Quality:*
     - Explicit repo context / check audit → `context-audit` *(manual/scheduled)* → read-only 3-bucket action list.
+    - Subagent dispatch / parallel research / model-tier choice → `subagent-delegation` → direct handling vs. parallel fast-model subagent dispatch + citation spot-checks (preserving role/authorization boundaries).
   - *Writing & Presentation:*
     - "What X is" definition / README lead → `crux-first-writing` → essence-first core prose (runs before style skills).
     - Sharp English/Chinese essay or critique → `direct-prose` → stance-clear plain prose.

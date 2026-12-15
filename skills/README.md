@@ -1,6 +1,6 @@
 # 自维护 Skill
 
-本目录是本仓库自己维护的 13 个 Skill 的源码：两个判断核心 `independent-judgment`、`crux-first-reasoning`，需求访谈 Skill `interview-me`，轻探路 Skill `scout`，调研 Skill `research`，写作 Skill `crux-first-writing` 与 `direct-prose`，面向人的轻量内联图 Skill `inline-visual`，CodeGraph 工具适配 `codegraph`，按需外部重型软件目录 `external-tools`，显式调用的跨仓静态上下文审计 Skill `context-audit`，中层控制面变更治理硬流程 `evolve-agent-rules`，以及顶层动态元编排 Skill `skill-composer`。
+本目录是本仓库自己维护的 14 个 Skill 的源码：两个判断核心 `independent-judgment`、`crux-first-reasoning`，需求访谈 Skill `interview-me`，轻探路 Skill `scout`，调研 Skill `research`，写作 Skill `crux-first-writing` 与 `direct-prose`，面向人的轻量内联图 Skill `inline-visual`，CodeGraph 工具适配 `codegraph`，按需外部重型软件目录 `external-tools`，显式调用的跨仓静态上下文审计 Skill `context-audit`，跨端自动触发的子代理委派与提速 Skill `subagent-delegation`，中层控制面变更治理硬流程 `evolve-agent-rules`，以及顶层动态元编排 Skill `skill-composer`。
 
 原 `philosophical-foundation` 已从按需 Skill 退役，升格为单源常驻 Soul（[`core/soul.md`](../core/soul.md)，深度思想源流见 [`docs/soul/README.md`](../docs/soul/README.md)）。
 
@@ -22,7 +22,9 @@
 
 `external-tools` 为可扩展的按需外部重型软件目录 Skill（首批收录 `storytold/craft-anything`）：承接“平时默认不安装，但遇到对应重型场景时让 Agent 意识到合适工具并安全调用”的第三层分工（区别于自维护主包 `registry/skills.yaml` 与“要装但不自维护的外部插件/Skill”清单 `registry/external.yaml`），以后新增同类重型外部软件只往该目录追加条目，不每发现一个工具就多占一个主包 Skill 名额；坚持只读先查本机可用性、经用户明确同意后再装或临时运行、绝不静默安装、绝不把重型工具 MCP 挂成全局常驻，并明示洁净室授权/法律红线与 early alpha 边界。
 
-`skill-composer` 为顶层轻量动态元编排 Skill（条件自动触发）：维护主包 13 个自维护 Skill 的三层拓扑（Tier 1 11 个原子积木 + Tier 2 `evolve-agent-rules` + Tier 3 自身）以及对 `registry/external.yaml` 外部 Skill 的可选软交接（未装则按核心原则就地完成），仅在任务真正跨越 ≥2 个能力层或用户询问如何组合套件时启动（映射真实缺口 → 逐段执行并显式交接/遵守人工闸门 → 仅剩单技能时立即退出），绝不内联原子 Skill 正文或物化为重型编排引擎，与 `scout`（纯多轮探路）、单技能和简单任务划清边界。
+`subagent-delegation` 为跨端通用的自动触发轻 Skill（不含任何 Codex 或特定客户端私有工具参数）：仅在权衡重型/跨目录子代理委派、并行探索/核验或给子代理选档时加载，对极简任务、短问题、简单追问、已知小文件、单一事实与奠基文档直接自主完成、跳过加载且不派子代理（写操作服从既有角色与授权规则）。按实际阅读/检索工作量而非提问字数划分直办与并发派发；确立跨 Agent 三态模型选档（只读检索/探索：宿主固定轻量默认沿用默认；默认继承重主模型且支持选档时显式降档如 Antigravity 选 `flash`/`flash_lite`；无选档或禁嵌套时不编造参数，走宿主默认或就地完成）；强调自包含委派与顺出处抽查（奠基文档由主线程通读，待改代码由实际执行编辑的一方通读，绝不重读外包全文）；并划清角色与授权双红线（若角色禁直写且用户禁派人或未授权写入，既不越权直改也不擅自派写入 Worker，停下说明缺口交用户决定）。
+
+`skill-composer` 为顶层轻量动态元编排 Skill（条件自动触发）：维护主包 14 个自维护 Skill 的三层拓扑（Tier 1 12 个原子积木 + Tier 2 `evolve-agent-rules` + Tier 3 自身）以及对 `registry/external.yaml` 外部 Skill 的可选软交接（未装则按核心原则就地完成），仅在任务真正跨越 ≥2 个能力层或用户询问如何组合套件时启动（映射真实缺口 → 逐段执行并显式交接/遵守人工闸门 → 仅剩单技能时立即退出），绝不内联原子 Skill 正文或物化为重型编排引擎，与 `scout`（纯多轮探路）、单技能和简单任务划清边界。
 
 外部第三方插件与指定上游 Skill 不再放进 `upstream/` 打包，统一声明在 [`registry/external.yaml`](../registry/external.yaml)；`.agents/skills/` 和 `plugins/oydodo-skills/skills/` 为构建生成产物（源头与生成目录规矩见 [AGENTS.md](../AGENTS.md)）。
 

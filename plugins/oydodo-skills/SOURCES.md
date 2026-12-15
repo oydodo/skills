@@ -14,6 +14,7 @@ DO NOT edit here. Edit registry/skills.yaml, maintained skills, or any pinned su
 | external-tools | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | context-audit | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | evolve-agent-rules | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
+| subagent-delegation | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | skill-composer | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | inline-visual | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |
 | direct-prose | [maintained](https://github.com/oydodo/skills) | maintained in this repository | Body unmodified |

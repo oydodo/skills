@@ -1,0 +1,3 @@
+interface:
+  display_name: Subagent Delegation
+  short_description: Decide when to handle directly vs. spawn parallel subagents, downgrade read-only models, and verify via citations.

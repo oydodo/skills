@@ -2,7 +2,7 @@
 
 **目标：用少量、边界明确的 Skill，让 Agent 更可靠地判断问题、选择方法并交付结果。**
 
-**技能新增与升级的统一流程**：阅读 [Skill 生命周期 SOP](docs/skill-lifecycle.md)；主包只分发本仓自维护的 **13 项 Skill + 1 份常驻 Soul**，外部原生插件与专项 Skill 统一记录在声明式清单 [`registry/external.yaml`](registry/external.yaml)（须用户确认后按端原生安装，不打入主包）；默认不安装、仅按需提醒的重型外部软件则收纳在自维护目录 Skill [`skills/external-tools/`](skills/external-tools/SKILL.md)；具体版本与变更记录见 [CHANGELOG.md](CHANGELOG.md)。
+**技能新增与升级的统一流程**：阅读 [Skill 生命周期 SOP](docs/skill-lifecycle.md)；主包只分发本仓自维护的 **14 项 Skill + 1 份常驻 Soul**，外部原生插件与专项 Skill 统一记录在声明式清单 [`registry/external.yaml`](registry/external.yaml)（须用户确认后按端原生安装，不打入主包）；默认不安装、仅按需提醒的重型外部软件则收纳在自维护目录 Skill [`skills/external-tools/`](skills/external-tools/SKILL.md)；具体版本与变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 **在本仓库干活**：先读 [AGENTS.md](AGENTS.md)，方向见 [PRODUCT.md](PRODUCT.md)。**版本变更**：见 [CHANGELOG.md](CHANGELOG.md)，它记录每一版改了什么、为什么改，并随 Plugin 一起分发。
 
@@ -23,13 +23,13 @@
 ```mermaid
 flowchart TB
     SOUL["常驻底色 · core/soul.md（三源融合，非 Skill）"]
-    ROOT["自维护主包 · 13 个独立 Skill（registry/skills.yaml）"]
+    ROOT["自维护主包 · 14 个独立 Skill（registry/skills.yaml）"]
     EXT["外部声明清单 · registry/external.yaml（不打入主包；用户确认后原生安装）"]
 
     SOUL -. "按需深入" .-> DOCS["docs/soul/（深度源流与反例）"]
     ROOT --> COMP["Tier 3 · 动态元编排（跨层按需组合）"]
     ROOT --> PIPE["Tier 2 · 中层硬流程（控制面变更治理）"]
-    ROOT --> ATOM["Tier 1 · 11 个自维护原子积木"]
+    ROOT --> ATOM["Tier 1 · 12 个自维护原子积木"]
 
     COMP --> SCMP["skill-composer"]
     PIPE --> EAR["evolve-agent-rules"]
@@ -38,7 +38,7 @@ flowchart TB
     ATOM --> L1["理解与分析"]
     ATOM --> INVEST["探路与调研"]
     ATOM --> L2C["代码图谱与外部软件目录"]
-    ATOM --> L2Q["上下文审计"]
+    ATOM --> L2Q["上下文审计与子代理委派"]
     ATOM --> L2W["写作与轻量内联图"]
 
     L0J --> IJ["independent-judgment"]
@@ -49,6 +49,7 @@ flowchart TB
     L2C --> CG["codegraph"]
     L2C --> ET["external-tools"]
     L2Q --> CA["context-audit"]
+    L2Q --> SD["subagent-delegation"]
     L2W --> CW["crux-first-writing"]
     L2W --> DP["direct-prose"]
     L2W --> IV["inline-visual"]
@@ -59,7 +60,7 @@ flowchart TB
     class SOUL,IJ,CR core
 ```
 
-*蓝色边框为常驻 Soul 与两个按需判断核心。主包 13 个自维护 Skill 按“Tier 1 原子积木（11）+ Tier 2 中层硬流程（`evolve-agent-rules`）+ Tier 3 动态元编排（`skill-composer`）”三层组织；单技能与简单任务直接触发对应 Skill 或直出，不强制经过编排层，也不把外部清单作为强前置依赖。*
+*蓝色边框为常驻 Soul 与两个按需判断核心。主包 14 个自维护 Skill 按“Tier 1 原子积木（12）+ Tier 2 中层硬流程（`evolve-agent-rules`）+ Tier 3 动态元编排（`skill-composer`）”三层组织；单技能与简单任务直接触发对应 Skill 或直出，不强制经过编排层，也不把外部清单作为强前置依赖。*
 
 ### 常驻 Soul 与两个判断核心如何配合
 
@@ -71,7 +72,7 @@ flowchart TB
 
 例如，用户说“接口变慢了，把数据库全部换掉”。前者提醒 Agent：**用户提出的解决办法尚未被证实**；后者围绕性能目标与当前调用链表现的差距，判断真正制约响应速度的环节。如果证据不足，再选择能区分数据库、业务服务等解释的检查，并说明为什么它最有判断价值。两者可配合，也可以独立使用。
 
-### 其余十一项自维护专项与编排 Skill 为什么保留
+### 其余十二项自维护专项与编排 Skill 为什么保留
 
 | Skill | 解决的问题 | 何时调用 |
 | --- | --- | --- |
@@ -82,12 +83,13 @@ flowchart TB
 | [`external-tools`](skills/external-tools/SKILL.md) | 某些重型外部软件平时不该常装，但遇到对应场景时希望 Agent 知道它的存在与用法边界（首批收录 `storytold/craft-anything`），且避免每发现一个工具就多占一个主包 Skill 名额 | 拆解/逆向观测网页、桌面应用、游戏或二进制行为，或询问这类重型任务的外部专项工具时触发；始终先只读检测、经用户明确同意后再装或临时运行，严禁静默安装或挂成全局常驻 MCP；常规编码与普通网页开发跳过 |
 | [`inline-visual`](skills/inline-visual/SKILL.md) | 向人讲清多维关系、架构边界、状态流转或多方案取舍时，纯文字墙难以扫读 | 面向人解释复杂结构与多方案对比时主动触发（默认原生 Mermaid，布局受限时退至紧凑非卡片静态 HTML）；跳过单点简答与所有 Agent 间通信；整页报告若装有外部 `visual-explainer` 则交接，否则直接输出静态 HTML 或结构化 Markdown |
 | [`context-audit`](skills/context-audit/SKILL.md) | 只读审计仓库的 Agent 上下文与约束：去重盘点真源与被引用的非 `.md` 静态资产、揪出手工同步多源清单与边界/命名冲突，双向核验虚假弱检查、锁字面/代理测试与现实配置/`git log --stat` 漂移，按删/转检查/留三桶输出人工把关清单 | **仅用户显式或定时调用**；默认严格只读（不改动工作区与 `.git`），所有删改与新增检查须经人工确认 |
+| [`subagent-delegation`](skills/subagent-delegation/SKILL.md) | 跨端通用子代理委派与提速准则：按实际阅读/检索工作量决定直办或并发派发，极简任务、短追问、已知小文件与奠基文档直接自主完成，同时防止只读检索子代理继承高思考主模型拖慢速度或主代理重读外包全文 | 仅在权衡重型/跨目录子代理委派、并行探索/核验或子代理选档时自动触发（极简任务/短追问/已知小文件/奠基文档跳过加载且不派子代理，写操作服从既有角色与授权规则）；三态选档（固定轻默认沿用 / 支持选档时显式降档如 Antigravity `flash`/`flash_lite` / 无选档或禁嵌套时不编造参数、走默认或就地完成）；严守 Coordinator 禁直写与实施授权双红线 |
 | [`evolve-agent-rules`](skills/evolve-agent-rules/SKILL.md) | 修改 `AGENTS.md`、`SKILL.md`、`core/soul.md`、Hook、注册表覆盖或定时 Agent 提示词容易凭猜测加规则、混入业务 PR，或在人工小改单 Skill 时套用过重仪式 | **中层双轨治理**：仅在创建或修改 Agent 控制面行为时触发——人类当前会话率先发起且最终 diff 仅限单个仓内/普通 Skill 或单仓 `AGENTS.md` 时走**交互轻路径**（L1–L4）；无人值守/Agent 率先提议（即便人工后批“照办”）、边界不清或任一高影响面目标走**完整 5 步硬流程**（F1–F5）；指令写作工艺优先交接已安装的外部 `writing-for-agents`，未安装则按工艺原则就地完成；双轨禁自降级、禁代理测试、禁混入业务 PR、禁 AI 自合并/自推送 |
 | [`skill-composer`](skills/skill-composer/SKILL.md) | 任务真正横跨 2 个及以上能力层或触及中层硬流程时，按需串接最小技能链并明确交接与退出时机 | **顶层动态元编排**：仅当请求跨越多层真实缺口或用户显式询问如何组合套件时触发（3 步：只映射真实缺口 → 逐段执行并交接/把关 → 剩单技能立即退出，对可选外部 Skill 未装时就地完成）；跳过简单任务、单技能、`scout` 独立探路与独立 `evolve-agent-rules` |
 | [`crux-first-writing`](skills/crux-first-writing/SKILL.md) | 讲“某样东西是什么”的文字只列它不是什么、或被逐句修成旧版的差分 | 写或改定义、README 首页、文档小节、决策记录正文、代码注释时；先于其他写作 Skill |
 | [`direct-prose`](skills/direct-prose/SKILL.md) | 中英文观点文、方法论长文、问题剖析、公开分享稿、演讲稿与决策备忘录容易堆砌官话、套话、AI 黑话或模仿腔 | 需要鲜明立场与平实直白的中英文论证时；跳过剥离个人声音的受控技术英语、平稳内部中文工程方案、对象定义（先 `crux-first-writing`）与完整开发者文档 |
 
-这十一项提供专项方法、按需外部软件感知、高风险控制面治理与跨层动态编排，不改变通用判断准则。
+这十二项提供专项方法、子代理委派与提速、按需外部软件感知、高风险控制面治理与跨层动态编排，不改变通用判断准则。
 
 ## 外部插件与专项 Skill（[`registry/external.yaml`](registry/external.yaml)）
 
@@ -102,13 +104,13 @@ flowchart TB
 - **外部参照链接（`references`）**：
   - `deepseek-ai/deepseek-harness` 的 `.agents/skills/` 仅作普通参考链接保留，不再保留任何 Git submodule。
 
-未安装外部清单中的任何一项，都不影响 13 项自维护主包独立运行。默认不装、仅按需提醒的重型外部软件不放进 `registry/external.yaml`，而是统一登记在 [`skills/external-tools/`](skills/external-tools/SKILL.md)。
+未安装外部清单中的任何一项，都不影响 14 项自维护主包独立运行。默认不装、仅按需提醒的重型外部软件不放进 `registry/external.yaml`，而是统一登记在 [`skills/external-tools/`](skills/external-tools/SKILL.md)。
 
 ## 预期获得什么，以及目前做到哪里
 
 这套组织方式希望产生三个效果：减少不必要的 Skill 触发和流程负担；让用户提出错误前提时，Agent 能保持独立判断；让复杂分析优先关注真正影响选择的因素，同时保持交付物对读者友好。
 
-**这些是设计目标，不是已经验证的性能结论。** 目前主包维护 **1 份常驻 Soul**（[`core/soul.md`](core/soul.md)）+ **13 个自维护精选 Skill**（全仓零 Git submodule），另以 [`registry/external.yaml`](registry/external.yaml) 声明外部原生安装入口与普通参考链接。Skill 的版本管理不意味着它已在各客户端自动安装或每次被调用。后续检验以真实日常协作结果为主——看人工纠偏负担是否下降、老错是否不再重演，以及能否在基于证据独立质疑的同时不拖慢简单任务；同任务有/无对比和路由测试只作辅助诊断与防回归工具，不能代替日常结果。
+**这些是设计目标，不是已经验证的性能结论。** 目前主包维护 **1 份常驻 Soul**（[`core/soul.md`](core/soul.md)）+ **14 个自维护精选 Skill**（全仓零 Git submodule），另以 [`registry/external.yaml`](registry/external.yaml) 声明外部原生安装入口与普通参考链接。Skill 的版本管理不意味着它已在各客户端自动安装或每次被调用。后续检验以真实日常协作结果为主——看人工纠偏负担是否下降、老错是否不再重演，以及能否在基于证据独立质疑的同时不拖慢简单任务；同任务有/无对比和路由测试只作辅助诊断与防回归工具，不能代替日常结果。
 
 ## 仓库中的文件分别做什么
 
@@ -116,8 +118,8 @@ flowchart TB
 | --- | --- |
 | [`core/`](core/) | 单源常驻 Soul（[`core/soul.md`](core/soul.md)）及 Plugin 可选 fail-open `SessionStart` / `SubagentStart` Hook（[`core/hooks.json`](core/hooks.json)） |
 | [`docs/soul/`](docs/soul/README.md) | Soul 三大思想源流（《矛盾论》《实践论》《道德经》、霍兰德《涌现》与语义边界）按需深度参考 |
-| [`skills/`](skills/) | 13 个自维护 Skill 的源码与评估用例 |
-| [`registry/skills.yaml`](registry/skills.yaml) | 主包 13 个自维护精选 Skill 的唯一注册表 |
+| [`skills/`](skills/) | 14 个自维护 Skill 的源码与评估用例 |
+| [`registry/skills.yaml`](registry/skills.yaml) | 主包 14 个自维护精选 Skill 的唯一注册表 |
 | [`registry/external.yaml`](registry/external.yaml) | 要装但不自维护的外部原生插件、指定第三方 Skill 与参考链接的声明式清单（不打入主包；须经用户确认后安装；默认不装的重型软件归 `skills/external-tools/`） |
 | [`.agents/`](.agents/) | **Codex / Pi / DSH 原生扫描的优先入口**（含 `skills/`、`SOUL.md`、`SOURCES.md`、`CHANGELOG.md`），由构建脚本生成 |
 | [`CHANGELOG.md`](CHANGELOG.md) | 每一版改了什么、为什么改；自动打包进 Plugin |
@@ -130,21 +132,21 @@ flowchart TB
 
 ## Codex / Pi / DSH：优先使用通用 `.agents/skills/`
 
-`registry/skills.yaml` 是主包唯一精选注册表；构建会将 **13 项自维护 Skill 及其关联参考资料**同时生成到根目录 `.agents/skills/<name>/SKILL.md` 和 ChatGPT/Claude Plugin，并将 [`core/soul.md`](core/soul.md) 同步镜像为 `.agents/SOUL.md`（不命名 `AGENTS.md`，避免覆盖用户个人全局配置）。不要另建 `.codex/skills`、`.pi/skills`、`.dsh/skills` 的同名副本。
+`registry/skills.yaml` 是主包唯一精选注册表；构建会将 **14 项自维护 Skill 及其关联参考资料**同时生成到根目录 `.agents/skills/<name>/SKILL.md` 和 ChatGPT/Claude Plugin，并将 [`core/soul.md`](core/soul.md) 同步镜像为 `.agents/SOUL.md`（不命名 `AGENTS.md`，避免覆盖用户个人全局配置）。不要另建 `.codex/skills`、`.pi/skills`、`.dsh/skills` 的同名副本。
 
 - **使用本仓库作为工作目录**：Codex、Pi、DSH 可直接发现根目录 `.agents/skills/`；Pi 需要项目已信任，DSH 如存在同名 `.dsh/skills/`，其优先级更高。
 - **让其他仓库使用**：从 [最新 Release](https://github.com/oydodo/skills/releases/latest) 下载 `oydodo-skills-agents.zip`，解压到目标项目根目录，得到 `.agents/skills/` 与 `.agents/SOUL.md`（连同来源记录与版本记录）。需要全局通用时解压到用户 Home，生成 `~/.agents/skills/` 与 `~/.agents/SOUL.md`。**注意**：客户端不会自动加载名为 `SOUL.md` 的文件，本地常驻需将其挂载到对应客户端的全局指令入口（详见 [分发指南](docs/distribution.md)）。覆盖已有同名 Skill 前应备份并检查冲突。
-- **Pi 支持 Package 批量更新**：本仓库根目录 `package.json` 指向同一套 `.agents/skills`，执行 `pi install git:github.com/oydodo/skills` 安装 13 项自维护主包，再用 `pi update --extensions` 批量升级。纯 `pi update` 只更新 Pi 本体，不更新 Packages。为跟随 main，不要在安装地址附加固定 tag/commit。
+- **Pi 支持 Package 批量更新**：本仓库根目录 `package.json` 指向同一套 `.agents/skills`，执行 `pi install git:github.com/oydodo/skills` 安装 14 项自维护主包，再用 `pi update --extensions` 批量升级。纯 `pi update` 只更新 Pi 本体，不更新 Packages。为跟随 main，不要在安装地址附加固定 tag/commit。
 - **Codex 原生与 Plugin 各有侧重**：项目内原生发现优先用 `.agents`；跨项目统一安装/更新、按需启用可信 Hook 时，Codex Plugin 管理更方便。**同一环境不要同时加载原生 Skill 与 Plugin 中的同名 Skill**，避免重复路由。
 - **升级**：合并到 `main` 后 GitHub 自动发布三份 ZIP；本机原生 Skill 不会因发布而自动更新，需要重新拉取或部署。网页 Marketplace 同步另行验收。
 
 完整操作及三端差异见 [分发指南](docs/distribution.md)。
 
-## 一次安装 13 个自维护 Skill：ChatGPT / Claude Plugin
+## 一次安装 14 个自维护 Skill：ChatGPT / Claude Plugin
 
 **本地 Agent 常驻 Soul（可选 Hook）**：[`core/soul.md`](core/soul.md) 维护三源融合的精炼常驻底色，并附深度思想源流与两个判断 Skill 的相对路径及 GitHub 链接。发布工具将其与 [`core/hooks.json`](core/hooks.json) 一起打包；在支持 `SessionStart` / `SubagentStart` Hook 的 Codex/Claude Code 本地运行时，安装 Plugin 并按需信任 Hook 后，于主会话启动/恢复/清除/压缩/分叉以及子 Agent 启动时注入（`SubagentStart` 输出 Claude Code 与 Codex 共用的 `hookSpecificOutput.additionalContext` JSON）。缺失规则文件时静默跳过，不阻断会话或子 Agent 启动。**Web Plugin 不执行本地 Hook，需要开局注入时可手动将 `core/soul.md` 贴入 Project / Custom Instructions。**
 
-ChatGPT 的单个 Skill 上传入口不能直接识别包含多个 Skill 的仓库；为保留独立触发并免去手工逐个上传，本仓库提供 [oydodo Skills Plugin](plugins/oydodo-skills/README.md)：一个 Plugin 内打包 **13 个独立的自维护 Skill**（加一份常驻 Soul），通过 [GitHub Marketplace](.agents/plugins/marketplace.json) 分发，不合并成“万能 Skill”。
+ChatGPT 的单个 Skill 上传入口不能直接识别包含多个 Skill 的仓库；为保留独立触发并免去手工逐个上传，本仓库提供 [oydodo Skills Plugin](plugins/oydodo-skills/README.md)：一个 Plugin 内打包 **14 个独立的自维护 Skill**（加一份常驻 Soul），通过 [GitHub Marketplace](.agents/plugins/marketplace.json) 分发，不合并成“万能 Skill”。
 
 **可视化分工**：日常面向人解释架构边界、时序/状态流转或多方案取舍使用 [`inline-visual`](skills/inline-visual/SKILL.md)（默认原生 Mermaid，必要时用 ≤150 行零 SVG 非卡片静态 HTML；严格跳过单点简答和 Agent 间通信）；独立整页报告或演示文稿若本机安装了外部 `visual-explainer`（见 [`registry/external.yaml`](registry/external.yaml)）则交接，否则直接生成干净的静态 HTML 或结构化 Markdown（不声称生成了未创建的文件）。
 
