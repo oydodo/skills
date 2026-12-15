@@ -6,6 +6,16 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.40] - 2026-12-15
+
+### Changed — 为 `crux-first-reasoning` 补入跨范围/文档/检查器设计的入口与既有检查前置句
+
+- 情景：`2026-12-15` 在跨仓文档同步设计中观察到单次真实遗漏——设计阶段跳过受影响范围既有 Schema 与检查器，将 `Reference`、决策 `Note` 与零维护税草稿 `notes/` 混为一谈，险些向明确禁用 DSH Note 与 `pre-commit` 的仓库提议钩子，且全机 5 个全局入口均无 Schema 指针（注：此为单次观察事件，独立跨会话复发尚待实践检验）。本机跨仓具体路径属于个人环境入口，留在用户全局配置文件维护；公开精选 Skill 仅沉淀 1 句可移植、零私有路径的方法锚点。本次改动服务 [PRODUCT.md](PRODUCT.md)“任务复杂时抓住关键、犯过的老错不再反复重演”与“少而精、一个来源多端分发”方向，**零改动 `core/soul.md`、`core/hooks.json`、`registry/skills.yaml`、`registry/external.yaml` 与 Skill 触发元数据**。
+- **更新 [`skills/crux-first-reasoning/SKILL.md`](skills/crux-first-reasoning/SKILL.md)**：
+  - 在 `## Method` 第 1 步（`Anchor the goal and gap`）插入 1 句通用约束：当对象归属、既有检查或治理边界可能改变跨范围、文档或检查器设计时，先读取各受影响范围的文档化入口与既有检查器，仅就可能改变判断的事实对照现状核验、保留人工归属红线，无 Schema 时基于观测证据推进并标明关键未知；保留既有 frontmatter、触发边界与其余正文结构，零私有路径泄露。
+- **构建与镜像同步**：通过 `scripts/build_plugins.py --write` 重建 14 项自维护主包的 `plugins/oydodo-skills/`（`v0.1.39` → `v0.1.40`）与 `.agents/` 镜像；不新增行数字数上限或子串锁代理测试。
+- 未验证：本次本地验证仅覆盖构建（`--write`）、镜像一致性校验（`--check`）、版本递增门禁（`--check-release-bump main`）与全量机械单元测试；F3 跨供应商红队复审对技术修订（②③④）已确认解除、但因单次观察未达 ≥2 次独立复发门槛维持 F3 REJECT；F4 隔离单改动盲检、多客户端冷启动实效，以及 GitHub Release 发布与四端同步均未验证（`unverified`）。
+
 ## [0.1.39] - 2026-12-15
 
 ### Added — 新增全端共用自动触发轻 Skill `subagent-delegation`（主包 13 → 14），沉淀跨 Agent 子代理委派、模型降档与压缩复核 Playbook
