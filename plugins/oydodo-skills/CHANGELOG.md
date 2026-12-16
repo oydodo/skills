@@ -8,15 +8,15 @@
 
 ## [0.1.41] - 2026-12-16
 
-### Changed — 为 `subagent-delegation` 第 4 节补入两条跨端执行边界（无写权限立即 fail-fast 与只读子代理在途写冻结）
+### Changed — 为 `subagent-delegation` 第 4 节补入两条跨端执行边界（写权限预检/阻塞契约与同工作树在途只读扫描防脏读）
 
-- 情景：`2026-12-16` 将 `~/.codex/AGENTS.md` 切为共享软链后，对照旧备份盘点其子代理章节，识别出唯二仍具跨端通用价值的执行边界（实施型子代理无写权限立即 fail-fast、只读子代理在途期间冻结相关写操作），按维护者拍板下沉至按需自动触发 Skill `subagent-delegation`，不回写常驻规则。本次改动服务 [PRODUCT.md](PRODUCT.md)“少而精、一个来源多端分发”与“犯过的老错不再反复重演”方向，**零改动 `core/soul.md`、`core/hooks.json`、`registry/skills.yaml`、`registry/external.yaml` 及 `subagent-delegation` frontmatter `description`（常驻上下文 0 字节增长）**。
+- 情景：`2026-12-16` 将 `~/.codex/AGENTS.md` 切为共享软链后，对照旧备份盘点其子代理章节，识别出唯二仍具跨端通用价值的执行边界，按维护者拍板下沉至按需自动触发 Skill `subagent-delegation`，不回写常驻规则；随后经独立 Codex 红队复审收敛两处边界（将无写权限 fail-fast 改为由主线程委派前预检并在自包含 prompt 中声明阻塞契约，允许附带已获取的具体权限报错或最小补丁并区分单目标/整体阻塞；将在途写冻结收窄为同一工作树内的被核查范围，明确不阻塞不相交路径、独立 worktree 或固定 commit 快照）。本次改动服务 [PRODUCT.md](PRODUCT.md)“少而精、一个来源多端分发”与“犯过的老错不再反复重演”方向，**零改动 `core/soul.md`、`core/hooks.json`、`registry/skills.yaml`、`registry/external.yaml` 及 `subagent-delegation` frontmatter `description`（常驻上下文 0 字节增长）**。
 - **更新 [`skills/subagent-delegation/SKILL.md`](skills/subagent-delegation/SKILL.md)**：
-  - 在第 4 节（`Prompts, Compression & Ownership`）补入 2 条跨端通用紧凑 bullet（剥离一切 Codex 私有工具名与字面状态词）：① 实施型子代理若无目标写权限，立即报告阻塞并停止，不继续空转读文件或改写规格；② 探索/核验型只读子代理在途期间，主线程不修改其检索范围内的文件，涉及全仓检索、否定性断言或跨目录核查时冻结工作区写操作。
+  - 在第 4 节（`Prompts, Compression & Ownership`）补入 2 条跨端通用紧凑 bullet（剥离一切 Codex 私有工具名与字面状态词）：① 委派实施子代理前确认目标可写与授权，并在 prompt 中写明无可用授权写路径时停止扩大阅读且不转写长篇替代规格，立即回报阻塞（可附已获取的具体权限错误或最小补丁，并区分单目标与整体阻塞）；② 只读探索/核验子代理完成或取消前，不修改同一工作树中其检索范围内的文件（不相交路径与独立 worktree 不受阻），全仓/否定性断言/跨目录核查期间暂停改该工作树或用独立 worktree / 固定 commit 快照隔离并行改动；同步收口 `Done when`。
 - **更新 [`skills/subagent-delegation/references/evaluation.md`](skills/subagent-delegation/references/evaluation.md)**：
-  - 补充对应 2 条极短人工边界验收用例与 Rubric 条目。
+  - 补充并收窄对应 2 条人工边界验收用例与 Rubric 条目。
 - **构建与镜像同步**：通过 `scripts/build_plugins.py --write` 重建 14 项自维护主包的 `plugins/oydodo-skills/`（`v0.1.40` → `v0.1.41`）与 `.agents/` 镜像；不新增代理子串单测。
-- 未验证：本次本地验证仅覆盖构建（`--write`）、镜像一致性校验（`--check`）、版本递增门禁（`--check-release-bump main`）、全量单元测试与三端 ZIP 打包；独立红队复审、多客户端冷启动实效，以及 GitHub Release 发布与本机四端同步均未验证（`unverified`）。
+- 未验证：本次本地验证仅覆盖构建（`--write`）、镜像一致性校验（`--check`）、版本递增门禁（`--check-release-bump main`）、全量单元测试与三端 ZIP 打包；修订后的红队复核、多客户端冷启动实效，以及 GitHub Release 发布与本机四端同步均未验证（`unverified`）。
 
 ## [0.1.40] - 2026-12-15
 
