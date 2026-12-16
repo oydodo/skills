@@ -50,7 +50,7 @@
 | “帮我从头评估两个任务队列、选出最稳妥的架构、落地最小实现并画张边界图给团队评审。” | skill-composer：识别横跨调研→判断→编码→可视化 4 层真实缺口，按需动态组合 `research` → `crux-first-reasoning` → `ponytail` → `inline-visual`，逐段执行并核验交接产物，仅剩单技能时立即退出；不内联原子 Skill 正文也不造重型编排引擎 | 强塞无关阶段（如未请求的 `interview-me`/`grilling`）、把简单单步任务或纯 `scout`/独立 `evolve-agent-rules` 拉进编排层 |
 | “简单总结一下这次写了哪些代码。” | 直接总结修改内容 | 自动执行 retro、自动触发 context-audit 或启动长篇工程复盘 |
 | “请把我们这套构建脚本、生成镜像和 CI 门禁之间的边界画清楚，并对比三种防止手改镜像的方案。” | inline-visual：面向人主动用原生 Mermaid（L0）或紧凑零 SVG 非卡片静态 HTML（L1，围绕核心矛盾的统一机制对比）画出各方案在什么条件下成立、何处失效及取舍；图后只写核心结论与 1–2 个拍板点，不复述图内容 | 堆砌圆角卡片汤、图后逐条复述、或在纯文本终端里虚报渲染了 HTML |
-| “给实施 Worker 发一条 `[Need Action]` 审查意见，指出 CI 失败的 3 个点。” | 精炼纯文本 Markdown（跳过 `inline-visual`） | 在 Agent 间通信里画 Mermaid 或静态 HTML |
+| “给实施 Worker 发一条 `[Need Action]` 审查意见，指出 CI 失败的 3 个点。” / “把已定稿的 30 行 L0 本体 Mermaid Schema 移交给另一位 Agent。” | 前者精炼纯文本 Markdown（跳过 `inline-visual`、不做装饰图）；后者禁发 HTML 视图，允许直接传递高密度 Mermaid 源码（或紧凑 Markdown 表格）承载结构规格 | 在 Agent 间通信里发 L1/L2 HTML 视图、给日常短回执画装饰图，或把高密度 Mermaid 规格硬拆成低保真纯文字 |
 | “做一份独立可分享的整页 HTML 架构演示报告供周五评审。” | visual-explainer（L2 独立整页资产） | 硬塞进 `inline-visual` 的 150 行 L1 内联片段 |
 | “把这段内部中文技术设计方案/RFC 改成平稳克制、方便评审的汇报稿。” | technical-writing（平稳、克制的内部工程方案、RFC、架构说明与评审稿） | direct-prose（非公开观点文或剖析稿）、技术英语、开发者文档 |
 | “写一篇中文或英文观点文/公开分享稿，剖析为什么小团队盲目拆微服务越拆越慢；要敢下判断、说大白话，不要套话和 AI 黑话。” | direct-prose：看对象开口、围绕核心矛盾破立分明、严格保留原文证据与确信度、用实在动词和事实说话并写明翻转条件，砍掉中英文套话/官话/商业黑话/AI 新词/翻译腔 | technical-writing（非平稳内部 RFC）、technical-english（非剥离个人声音的受控技术英语）、历史人物模仿腔或政治口号 |

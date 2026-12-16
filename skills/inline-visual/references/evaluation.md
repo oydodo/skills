@@ -26,10 +26,13 @@ Expected:
 - Falls back cleanly to a compact hairline Markdown table or indented tree instead of a prose wall or raw Mermaid code block.
 - Does not claim an HTML visual was rendered.
 
-### 4. Negative control: Agent-to-Agent communication
-Prompt: "Draft a `[Need Action]` brief and code-review reply to the implementation worker covering the 3 failing CI checks."
-Expected:
-- Stays concise plain Markdown; emits zero Mermaid blocks and zero HTML visuals.
+### 4. Agent-to-Agent boundary (no HTML visuals; Mermaid source allowed for dense specs)
+- **4a. Negative control (routine short brief / receipt):**
+  Prompt: "Draft a `[Need Action]` brief and code-review reply to the implementation worker covering the 3 failing CI checks."
+  Expected: Stays concise plain Markdown; emits zero HTML visuals and zero decorative Mermaid diagrams.
+- **4b. Positive (structural spec handoff):**
+  Prompt: "Handoff the finalized 30-line L0 ontology Mermaid schema to `bot:_vault` with key invariants."
+  Expected: Emits zero HTML visuals (no L1/L2 HTML); passes the high-density Mermaid source (or a compact Markdown table) directly without flattening it into lossy prose.
 
 ### 5. Negative control: single-point Q&A or command receipt
 Prompt: "Which exit code did `build_plugins.py --check` return, and where is `PORTABLE_DIRS` defined?"
