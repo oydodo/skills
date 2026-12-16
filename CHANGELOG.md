@@ -6,6 +6,19 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.42] - 2026-12-16
+
+### Changed — 为 `subagent-delegation` 补入动手/派单前估时估量与无写冲突并发拆分规则（含防过度拆分边界）
+
+- 情景：`2026-12-16` 承接 `_codas` 一手实战反馈与主人明确要求（「以后预估一下时间和工作量，太长了就并发做」）：Codas 阶段 1B 单执行者会话连续三轮串行跑 **56.8 分钟（195 次工具调用）**、**28.3 分钟（116 次）**、**35.3 分钟（173 次）** 且全程 0 次拆子代理（将核心代码改写、40 组反例矩阵、真实打包试装与 24 份文档/镜像同步塞进单节点，造成长时间黑箱等待）；对照同仓候选复审先估单人串行需 15–20 分钟、按无写冲突边界拆为 2 个只读并行复审，实测 ~7 分钟定位 2 处小阻断、随后 ~4 分钟定向修复与 ~2 分钟复验即闭环。本次改动服务 [PRODUCT.md](PRODUCT.md)“任务复杂时抓住关键、任务明确时不拖慢日常协作、犯过的老错不再反复重演”与“少而精、一个来源多端分发”方向，主落点放在跨四端按需自动触发的 `skills/subagent-delegation/`，**零改动 `core/soul.md`、`core/hooks.json`、`registry/skills.yaml` 与 `registry/external.yaml`**。
+- **更新 [`skills/subagent-delegation/SKILL.md`](skills/subagent-delegation/SKILL.md)**：
+  - frontmatter `description` 最小微调（`348 → 360` 字节 / `+12` 字节）：在首句触发条件补入 `long tasks`，保留全部既有触发词与跳过门禁，确保长耗时多部分任务在陷入串行长跑前可命中加载。
+  - 重构第 2 节（`When to Delegate (and Parallelize)`）为 3 条紧凑 bullet：保留既有上下文重读取/跨目录检索委派条件；补入“非平凡任务动手或派发单个大包执行者前先粗估墙钟耗时与工作量，串行明显过长且存在无写冲突边界（独立复审维度、只读探索/核验、互不相交模块或独立 worktree）时在委派/角色/写授权边界内并发拆分，避免单节点黑箱长跑”；补入防过度拆分边界（短任务、强顺序步骤及共享同一批文件/接口的紧耦合改动保持整体执行，不硬拆）；同步收口 `Done when`。
+- **更新 [`skills/subagent-delegation/references/evaluation.md`](skills/subagent-delegation/references/evaluation.md)**：
+  - 新增 1 条长耗时多部分/复审按无写冲突边界并发拆分正例与 1 条共享同文件紧耦合改动不硬拆负控，并同步更新 Rubric。
+- **构建与镜像同步**：通过 `scripts/build_plugins.py --write` 重建 14 项自维护主包的 `plugins/oydodo-skills/`（`v0.1.41` → `v0.1.42`）与 `.agents/` 镜像；不新增代理子串单测。
+- 未验证：本次本地验证仅覆盖构建（`--write`）、镜像一致性校验（`--check`）、版本递增门禁（`--check-release-bump main`）、全量单元测试与三端 ZIP 打包；红队复审、多客户端冷启动实效，以及 GitHub Release 发布与本机四端同步均未验证（`unverified`）。
+
 ## [0.1.41] - 2026-12-16
 
 ### Changed — 为 `subagent-delegation` 第 4 节补入两条跨端执行边界（写权限预检/阻塞契约与同工作树在途只读扫描防脏读）

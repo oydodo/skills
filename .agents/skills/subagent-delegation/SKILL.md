@@ -1,6 +1,6 @@
 ---
 name: subagent-delegation
-description: "Load only for heavy/cross-directory delegation, parallel exploration/verification, or subagent model tiering. Skip loading and subagents: do trivial tasks, follow-ups, known small files, single facts, and foundational docs directly (role/auth rules govern writes). Run read-only lookups on a fixed light default, a downgraded fast tier, or locally."
+description: "Load only for heavy/long tasks, cross-directory delegation, parallel exploration/verification, or subagent model tiering. Skip loading and subagents: do trivial tasks, follow-ups, known small files, single facts, and foundational docs directly (role/auth rules govern writes). Run read-only lookups on a fixed light default, a downgraded fast tier, or locally."
 ---
 
 # Subagent Delegation
@@ -20,7 +20,9 @@ Complete these directly on your own without spawning subagents:
 
 ## 2. When to Delegate (and Parallelize)
 
-Delegate when **actual workload** (even from a one-sentence prompt) involves very large non-foundational files, cross-file/cross-directory searches, independent parallel explorations or audits (dispatch concurrently), mid-task module re-checks, or noisy logs/peripheral reads.
+- **Context-heavy reads & searches:** Delegate when **actual workload** (even from a one-sentence prompt) involves very large non-foundational files, cross-file/cross-directory searches, mid-task module re-checks, or noisy logs/peripheral reads.
+- **Estimate first, split long work in parallel:** On nontrivial tasks—before starting or dispatching a monolithic worker—roughly estimate wall-clock time and workload (e.g., multi-stage code, test matrices, bulk docs/audits). If serial work would clearly run long and write-disjoint seams exist (independent review dimensions, read-only lookup/verification, disjoint modules, or separate worktrees), split and dispatch concurrently instead of one long black-box pass—within delegation, role, and write-authorization limits.
+- **Keep coupled work unified:** Keep short tasks, strictly sequential steps, and tightly coupled edits sharing files/interfaces unified when coordination or merge overhead outweighs parallel speedup.
 
 ## 3. Model Tier Selection (Three-State Rule)
 
@@ -35,4 +37,4 @@ Delegate when **actual workload** (even from a one-sentence prompt) involves ver
 - **Write-access contract (fail fast):** Before dispatching an implementation subagent, confirm target writability and authorization, and instruct it in the prompt: if no authorized, working write path exists, stop expanding reads and do not draft a long substitute spec—report the blocker immediately (include any concrete permission error or minimal patch already on hand, and distinguish single-target vs. whole-task blocks).
 - **Protect in-flight scans in the same working tree:** Until read-only exploration or verification subagents finish or are canceled, do not edit files in their search scope within the same working tree (disjoint paths and separate worktrees stay unblocked); for repo-wide scans, negative assertions, or cross-directory checks on that tree, pause edits to it or isolate parallel work via a separate worktree or pinned commit snapshot.
 
-**Done when:** Workload—not prompt length—governed direct vs. parallel dispatch, read-only lookups followed the three-state tier rule, verification spot-checked citations without full re-reads, implementation prompts set a write-blocker contract, in-flight same-tree scans stayed free of concurrent edits, and role/write-authorization boundaries held. See [`references/evaluation.md`](references/evaluation.md).
+**Done when:** Estimated time/workload and write-disjoint seams—not prompt length—governed direct vs. parallel dispatch without force-splitting coupled work, read-only lookups followed the three-state tier rule, verification spot-checked citations without full re-reads, implementation prompts set a write-blocker contract, in-flight same-tree scans stayed free of concurrent edits, and role/write-authorization boundaries held. See [`references/evaluation.md`](references/evaluation.md).
