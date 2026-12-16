@@ -81,7 +81,7 @@ flowchart TB
 | [`research`](skills/research/SKILL.md) | 基于一手资料开展调研与外部方案评估，等重记录正反两面证据（含否决理由、红线与盲区）并沉淀入库 | 需要一手事实调研、外部工具/模式评估或持久化研究记录时 |
 | [`codegraph`](skills/codegraph/SKILL.md) | 从已有代码中追踪跨文件调用、影响范围和受影响测试 | 本地 CodeGraph 索引和 CLI/MCP 可用时，开展复杂代码结构分析；环境不具备时降级 |
 | [`external-tools`](skills/external-tools/SKILL.md) | 某些重型外部软件平时不该常装，但遇到对应场景时希望 Agent 知道它的存在与用法边界（首批收录 `storytold/craft-anything`），且避免每发现一个工具就多占一个主包 Skill 名额 | 拆解/逆向观测网页、桌面应用、游戏或二进制行为，或询问这类重型任务的外部专项工具时触发；始终先只读检测、经用户明确同意后再装或临时运行，严禁静默安装或挂成全局常驻 MCP；常规编码与普通网页开发跳过 |
-| [`inline-visual`](skills/inline-visual/SKILL.md) | 向人讲清多维关系、架构边界、状态流转或多方案取舍时，纯文字墙难以扫读 | 面向人解释复杂结构与多方案对比时主动触发（默认原生 Mermaid，布局受限时退至紧凑非卡片静态 HTML）；跳过单点简答与所有 Agent 间通信；整页报告若装有外部 `visual-explainer` 则交接，否则直接输出静态 HTML 或结构化 Markdown |
+| [`inline-visual`](skills/inline-visual/SKILL.md) | 向人讲清多维关系、架构边界、状态流转或多方案取舍时，纯文字墙难以扫读 | 面向人解释复杂结构与多方案对比时主动触发（默认原生 Mermaid，布局受限时退至紧凑非卡片静态 HTML）；跳过单点简答与 Agent 间 HTML 视图（Agent 间传递结构规格可直接发高密度 Mermaid 源码，日常短回执保持纯文本）；整页报告若装有外部 `visual-explainer` 则交接，否则直接输出静态 HTML 或结构化 Markdown |
 | [`context-audit`](skills/context-audit/SKILL.md) | 只读审计仓库的 Agent 上下文与约束：去重盘点真源与被引用的非 `.md` 静态资产、揪出手工同步多源清单与边界/命名冲突，双向核验虚假弱检查、锁字面/代理测试与现实配置/`git log --stat` 漂移，按删/转检查/留三桶输出人工把关清单 | **仅用户显式或定时调用**；默认严格只读（不改动工作区与 `.git`），所有删改与新增检查须经人工确认 |
 | [`subagent-delegation`](skills/subagent-delegation/SKILL.md) | 跨端通用子代理委派与提速准则：按实际阅读/检索工作量决定直办或并发派发，极简任务、短追问、已知小文件与奠基文档直接自主完成，同时防止只读检索子代理继承高思考主模型拖慢速度或主代理重读外包全文 | 仅在权衡重型/跨目录子代理委派、并行探索/核验或子代理选档时自动触发（极简任务/短追问/已知小文件/奠基文档跳过加载且不派子代理，写操作服从既有角色与授权规则）；三态选档（固定轻默认沿用 / 支持选档时显式降档如 Antigravity `flash`/`flash_lite` / 无选档或禁嵌套时不编造参数、走默认或就地完成）；严守 Coordinator 禁直写与实施授权双红线 |
 | [`evolve-agent-rules`](skills/evolve-agent-rules/SKILL.md) | 修改 `AGENTS.md`、`SKILL.md`、`core/soul.md`、Hook、注册表覆盖或定时 Agent 提示词容易凭猜测加规则、混入业务 PR，或在人工小改单 Skill 时套用过重仪式 | **中层双轨治理**：仅在创建或修改 Agent 控制面行为时触发——人类当前会话率先发起且最终 diff 仅限单个仓内/普通 Skill 或单仓 `AGENTS.md` 时走**交互轻路径**（L1–L4）；无人值守/Agent 率先提议（即便人工后批“照办”）、边界不清或任一高影响面目标走**完整 5 步硬流程**（F1–F5）；指令写作工艺优先交接已安装的外部 `writing-for-agents`，未安装则按工艺原则就地完成；双轨禁自降级、禁代理测试、禁混入业务 PR、禁 AI 自合并/自推送 |
@@ -148,7 +148,7 @@ flowchart TB
 
 ChatGPT 的单个 Skill 上传入口不能直接识别包含多个 Skill 的仓库；为保留独立触发并免去手工逐个上传，本仓库提供 [oydodo Skills Plugin](plugins/oydodo-skills/README.md)：一个 Plugin 内打包 **14 个独立的自维护 Skill**（加一份常驻 Soul），通过 [GitHub Marketplace](.agents/plugins/marketplace.json) 分发，不合并成“万能 Skill”。
 
-**可视化分工**：日常面向人解释架构边界、时序/状态流转或多方案取舍使用 [`inline-visual`](skills/inline-visual/SKILL.md)（默认原生 Mermaid，必要时用 ≤150 行零 SVG 非卡片静态 HTML；严格跳过单点简答和 Agent 间通信）；独立整页报告或演示文稿若本机安装了外部 `visual-explainer`（见 [`registry/external.yaml`](registry/external.yaml)）则交接，否则直接生成干净的静态 HTML 或结构化 Markdown（不声称生成了未创建的文件）。
+**可视化分工**：日常面向人解释架构边界、时序/状态流转或多方案取舍使用 [`inline-visual`](skills/inline-visual/SKILL.md)（默认原生 Mermaid，必要时用 ≤150 行零 SVG 非卡片静态 HTML；跳过单点简答与 Agent 间 HTML 视图，Agent 间传递结构规格可直接发高密度 Mermaid 源码，日常短回执保持纯文本）；独立整页报告或演示文稿若本机安装了外部 `visual-explainer`（见 [`registry/external.yaml`](registry/external.yaml)）则交接，否则直接生成干净的静态 HTML 或结构化 Markdown（不声称生成了未创建的文件）。
 
 **显式调用边界**：主包内 `context-audit` 的 Claude `disable-model-invocation: true` 会在构建时保留，并同步保证 Codex 侧 `agents/openai.yaml` 的 `allow_implicit_invocation: false`；ChatGPT/Claude Web 的实际触发仍须分别验证。
 

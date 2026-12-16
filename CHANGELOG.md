@@ -6,6 +6,21 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.43] - 2026-12-17
+
+### Changed — 将 `inline-visual` Agent 间通信护栏由「禁画 Mermaid/HTML」修订为「禁发 HTML 视图，允许直传高密度 Mermaid 规格源码」
+
+- 情景：`2026-12-16` `_inbox` 与主人定稿一版 L0 操作型本体 Schema 的 30 行高密度 Mermaid 源码，准备 handoff 给 `bot:_vault` 时，因机械套用 `inline-visual` 原「Strict Agent-to-Agent plain-text guardrail: Never draw Mermaid or HTML visuals in Agent-to-Agent messages」，被迫把高密度 Mermaid DSL 硬拆为大段纯文字，导致结构保真度与信息密度双降，被主人当场纠偏并明确指示「取消不画图，改成不画html」（`2026-12-17` 经 `_inbox` `msg_0799a38c77b2` 交办）。首版起草后经独立 Codex 红队审查（`VERDICT: REVISE`）确认方向与 L0/L1 安全红线无损，并收口三处边界：① 明确仅禁发渲染式 L1/L2 HTML 视图，代码围栏中的 HTML 源码、前端补丁或数据不受此限；② 消除 `registry/pruning.md:26` 遗留旧口径；③ 压紧隔离草案中的本机全局规则句。本次改动服务 [PRODUCT.md](PRODUCT.md)“犯过的老错不再反复重演”“少而精”与“一个来源，多端分发”方向，主落点在 `skills/inline-visual/`，同步消除仓内文档与路由表同源旧口径，**零改动 `core/soul.md`、`core/hooks.json`、`registry/skills.yaml` 与 `registry/external.yaml`**。
+- **更新 [`skills/inline-visual/SKILL.md`](skills/inline-visual/SKILL.md)**（`75 → 75` 行，`12,415 → 12,364` 字节 / `-51` 字节）：
+  - frontmatter `description` 精准修订（`539 → 575` 字节 / `+36` 字节）：将 `all Agent-to-Agent traffic` 收窄为 `Agent-to-Agent HTML visuals (Mermaid source allowed for specs)`，防止 Agent 未展开正文前即误拦高密度 Mermaid 规格。
+  - 修订 4-Tier 阶梯表 `Plain-text & A2A guardrail`、`L0`/`L1` 行、`Hard Guardrails`（`Strict Agent-to-Agent HTML guardrail`）及 `L1 completion check`：明确 Agent 间通信（briefs、receipts、`[FYI]`/`[Need Action]`、review notes、handoffs）**仅禁止发送渲染式 L1/L2 HTML 视图**，代码围栏中的 HTML 源码、前端补丁或数据不算视觉视图、不受此限；**允许直接传递高密度 Mermaid 源码（或紧凑 Markdown 表格）**作为结构规格、拓扑或协议载体，日常简短回执与单点状态同步仍保持精炼纯文本且不做装饰性废图；同时明确“不以裸 Mermaid 代码作纯文本回退”仅针对面向人的纯文本终端，并收紧 L1 表述与自检冗余措辞使全文净减 51 字节。
+- **同步配套元数据、评估用例与仓内说明**：
+  - 更新 [`skills/inline-visual/agents/openai.yaml`](skills/inline-visual/agents/openai.yaml) `short_description`。
+  - 更新 [`skills/inline-visual/references/evaluation.md`](skills/inline-visual/references/evaluation.md) 第 4 项用例，拆分为 `4a`（日常短回执/审查意见：纯文本、禁 HTML 与装饰图）与 `4b`（30 行 L0 本体 Mermaid Schema 移交：禁 HTML、允许直传高密度 Mermaid 源码）。
+  - 同步更新 [`README.md`](README.md)、[`skills/README.md`](skills/README.md)、[`docs/distribution.md`](docs/distribution.md)、[`plugins/oydodo-skills/README.md`](plugins/oydodo-skills/README.md)、[`registry/pruning.md`](registry/pruning.md) 与 [`tests/core-routing.md`](tests/core-routing.md) 中“跳过所有 Agent 间通信”的旧表述。
+- **构建与镜像同步**：通过 `scripts/build_plugins.py --write` 重建 14 项自维护主包的 `plugins/oydodo-skills/`（`v0.1.42` → `v0.1.43`）与 `.agents/` 镜像；不新增代理子串单测。
+- 未验证：本次本地验证仅覆盖构建（`--write`）、镜像一致性校验（`--check`）、版本递增门禁（`--check-release-bump main`）、全量单元测试与三端 ZIP 打包；修订后红队复核、多客户端冷启动实效、GitHub Release 发布与本机四端同步均未验证（`unverified`）。
+
 ## [0.1.42] - 2026-12-16
 
 ### Changed — 为 `subagent-delegation` 补入委派方估时预警、只读优先并发拆分与耦合保单边界（并压缩正文体积）

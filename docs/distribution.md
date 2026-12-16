@@ -83,7 +83,7 @@ The [`codegraph` Skill](../skills/codegraph/SKILL.md) guides an Agent through th
 
 ## Visual skills (`inline-visual` + optional `visual-explainer`)
 
-The maintained [`inline-visual`](../skills/inline-visual/SKILL.md) skill handles everyday human-facing structural visuals (L0 native Mermaid by default; L1 ≤150-line zero-SVG non-card static HTML when Mermaid fights layout, falling back cleanly in plain-text terminals) while skipping single-point Q&A and all Agent-to-Agent traffic. Standalone full-page visual reports and slide decks (L2) hand off to an optionally installed upstream `visual-explainer` skill (declared in [`registry/external.yaml`](../registry/external.yaml)), or fall back cleanly to a standalone static HTML file / structured Markdown report when `visual-explainer` is not installed.
+The maintained [`inline-visual`](../skills/inline-visual/SKILL.md) skill handles everyday human-facing structural visuals (L0 native Mermaid by default; L1 ≤150-line zero-SVG non-card static HTML when Mermaid fights layout, falling back cleanly in plain-text terminals) while skipping single-point Q&A, routine short receipts, and HTML visuals in Agent-to-Agent traffic (dense Mermaid source is allowed for structural specs). Standalone full-page visual reports and slide decks (L2) hand off to an optionally installed upstream `visual-explainer` skill (declared in [`registry/external.yaml`](../registry/external.yaml)), or fall back cleanly to a standalone static HTML file / structured Markdown report when `visual-explainer` is not installed.
 
 ## Advisory Soul Hooks (local runtimes only)
 
