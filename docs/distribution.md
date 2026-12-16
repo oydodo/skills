@@ -71,10 +71,10 @@ For Claude, the build preserves `disable-model-invocation: true` in `SKILL.md` f
 
 ## External plugins and skills (`registry/external.yaml`)
 
-Third-party plugins and upstream skills (`DietrichGebert/ponytail`, `nicobailon/visual-explainer`, 6 selected skills from `mattpocock/skills`, and the 3 writing upstreams `technical-writing`, `technical-documentation`, `technical-language`) are managed via [`registry/external.yaml`](../registry/external.yaml) instead of Git submodules (this repository has zero Git submodules):
+Third-party plugins and upstream skills (`DietrichGebert/ponytail`, `nicobailon/visual-explainer`, 7 selected skills from `mattpocock/skills`, and the 3 writing upstreams `technical-writing`, `technical-documentation`, `technical-language`) are managed via [`registry/external.yaml`](../registry/external.yaml) instead of Git submodules (this repository has zero Git submodules):
 
 - **Native upstream features stay intact:** `ponytail` (full native plugin, preserving its upstream default always-on mode) and `visual-explainer` (native plugin/renderer/Pi package) keep their upstream hooks, extensions, and update channels.
-- **Selective installation only where needed:** `mattpocock/skills` strictly lists 6 skills (`grilling`, `domain-modeling`, `prototype`, `diagnosing-bugs`, `writing-for-agents`, `retro`) and forbids full-repo installs (`--all` or full-repo plugin install).
+- **Selective installation only where needed:** `mattpocock/skills` strictly lists 7 skills (`grilling`, `domain-modeling`, `prototype`, `diagnosing-bugs`, `writing-for-agents`, `retro`, and `tdd` on a trial basis) and forbids full-repo installs (`--all` or full-repo plugin install).
 - **Soft handoffs & user-confirmation gate:** Maintained skills hand off to optional external skills when installed locally and degrade cleanly in place when absent. Installing any entry from `registry/external.yaml` requires explicit user confirmation first.
 
 ## CodeGraph adapter & on-demand external software catalog (optional local tools)

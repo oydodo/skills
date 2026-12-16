@@ -98,7 +98,7 @@ flowchart TB
 - **核心外部项（`active`）**：
   - `DietrichGebert/ponytail`：全量原生插件（保留上游默认常驻行为，包含原生生命周期 Hook、命令与 Pi 扩展）。
   - `nicobailon/visual-explainer`：上游原生插件/Skill（负责 L2 独立整页 HTML 报告与演示文稿）。
-  - `mattpocock/skills`：**仅限 6 个指定 Skill**（`grilling`、`domain-modeling`、`prototype`、`diagnosing-bugs`、`writing-for-agents`、`retro`），严禁整仓全装。
+  - `mattpocock/skills`：**仅限 7 个指定 Skill**（`grilling`、`domain-modeling`、`prototype`、`diagnosing-bugs`、`writing-for-agents`、`retro`、`tdd`（试装）），严禁整仓全装。
 - **写作外部项（`active`）**：
   - `luoling8192/technical-writing`（`technical-writing`）、`wondelai/skills`（仅 `technical-documentation`）、`jjsnack/technical-language-skill`（`technical-language`，原主包别名 `technical-english`）。
 - **外部参照链接（`references`）**：

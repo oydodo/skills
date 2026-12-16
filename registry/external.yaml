@@ -115,29 +115,34 @@ entries:
       - name: retro
         upstream_path: skills/engineering/retro
         manual_only: true
+      - name: tdd
+        upstream_path: skills/engineering/tdd
     why_not_bundled: >-
-      These 6 skills are maintained upstream in mattpocock/skills without custom body
-      forks. Installing only the 6 selected skills via skills CLI avoids vendoring
+      These 7 skills are maintained upstream in mattpocock/skills without custom body
+      forks. Installing only the 7 selected skills via skills CLI avoids vendoring
       third-party submodules while excluding the rest of the 30+ skill repository
-      (such as wayfinder, tdd, or code-review).
+      (such as wayfinder or code-review).
     behavior_notes: >-
-      STRICTLY install ONLY the 6 listed skills—never install the full mattpocock-skills
-      plugin or pass --all. Preserve retro as an explicit manual-only skill
-      (disable-model-invocation: true).
+      STRICTLY install ONLY the 7 listed skills (including tdd on a trial basis)—never
+      install the full mattpocock-skills plugin or pass --all, and continue excluding
+      wayfinder and code-review. Preserve retro as an explicit manual-only skill
+      (disable-model-invocation: true). Watch known upstream tdd friction during trial:
+      upstream #607 (asking about seams upfront) and #746 (missing an explicit skip gate
+      for trivial or non-TDD tasks).
     install_commands:
       claude_code:
-        - "npx skills@latest add mattpocock/skills -a claude-code -g --skill grilling --skill domain-modeling --skill prototype --skill diagnosing-bugs --skill writing-for-agents --skill retro"
+        - "npx skills@latest add mattpocock/skills -a claude-code -g --skill grilling --skill domain-modeling --skill prototype --skill diagnosing-bugs --skill writing-for-agents --skill retro --skill tdd"
       codex:
-        - "npx skills@latest add mattpocock/skills -a codex -g --skill grilling --skill domain-modeling --skill prototype --skill diagnosing-bugs --skill writing-for-agents --skill retro"
+        - "npx skills@latest add mattpocock/skills -a codex -g --skill grilling --skill domain-modeling --skill prototype --skill diagnosing-bugs --skill writing-for-agents --skill retro --skill tdd"
       pi:
-        - "npx skills@latest add mattpocock/skills -a pi -g --skill grilling --skill domain-modeling --skill prototype --skill diagnosing-bugs --skill writing-for-agents --skill retro"
+        - "npx skills@latest add mattpocock/skills -a pi -g --skill grilling --skill domain-modeling --skill prototype --skill diagnosing-bugs --skill writing-for-agents --skill retro --skill tdd"
     verify_commands:
       claude_code:
-        - "ls -d ~/.claude/skills/{grilling,domain-modeling,prototype,diagnosing-bugs,writing-for-agents,retro}/SKILL.md"
+        - "ls -d ~/.claude/skills/{grilling,domain-modeling,prototype,diagnosing-bugs,writing-for-agents,retro,tdd}/SKILL.md"
       codex:
-        - "ls -d ~/.codex/skills/{grilling,domain-modeling,prototype,diagnosing-bugs,writing-for-agents,retro}/SKILL.md"
+        - "ls -d ~/.codex/skills/{grilling,domain-modeling,prototype,diagnosing-bugs,writing-for-agents,retro,tdd}/SKILL.md"
       pi:
-        - "ls -d ~/.agents/skills/{grilling,domain-modeling,prototype,diagnosing-bugs,writing-for-agents,retro}/SKILL.md"
+        - "ls -d ~/.agents/skills/{grilling,domain-modeling,prototype,diagnosing-bugs,writing-for-agents,retro,tdd}/SKILL.md"
 
   # ---------------------------------------------------------------------------
   # Group 2: Writing external skills (active, native / selective install)

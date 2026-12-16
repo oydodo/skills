@@ -32,6 +32,7 @@ MATT_ALLOWED_SKILLS = {
     "diagnosing-bugs",
     "writing-for-agents",
     "retro",
+    "tdd",
 }
 
 
@@ -140,7 +141,7 @@ class ExternalRegistryContractTest(unittest.TestCase):
         self.assertEqual(ve["repo"], "nicobailon/visual-explainer")
         self.assertEqual(ve["install_mode"], "native_plugin")
 
-        # mattpocock/skills: strictly 6 selected skills, never full-repo install
+        # mattpocock/skills: strictly 7 selected skills, never full-repo install
         matt = by_id["mattpocock-selected"]
         self.assertEqual(matt["repo"], "mattpocock/skills")
         self.assertEqual(matt["install_mode"], "selected_skills")
