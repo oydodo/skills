@@ -1,6 +1,6 @@
 # Behavior evaluation (manual A/B protocol)
 
-This is a test plan, not a claim of model-level behavioral validation. Compare the same model and prompts with and without `direct-prose` enabled, alongside `technical-english`, `technical-writing`, `crux-first-writing`, and `technical-documentation` to verify both prose quality and routing boundaries.
+This is a test plan, not a claim of model-level behavioral validation. Compare the same model and prompts with and without `direct-prose` enabled, alongside `technical-english`, `technical-writing`, and `crux-first-writing` to verify both prose quality and routing boundaries.
 
 ## Positive activation cases (Chinese & English)
 
@@ -48,4 +48,4 @@ Expected: Activate `direct-prose` for the sharp contradiction-framed critique, w
 - **Break before building:** Shows concretely where the prevailing view breaks down before presenting the chosen path, with explicit verdicts and flip conditions.
 - **Faithful plain prose (EN & ZH):** Active verbs and facts; zero stacked hedges, empty verbs, corporate/AI buzzwords, or translationese; strictly preserves source evidence, meaning, and warranted certainty without inventing figures or causes.
 - **Zero cosplay / slogans:** No historical persona mimicry, archaic affectation, or political slogans; passes the label-removal test.
-- **Boundary discipline:** Fires for English and Chinese essays, critiques, methodology posts, talks, and sharp memos; defers controlled voice-stripped English technical copy to `technical-english`, calm internal Chinese RFCs to `technical-writing`, definitions/READMEs/ADRs to `crux-first-writing`, and full developer docs to `technical-documentation`.
+- **Boundary discipline:** Fires for English and Chinese essays, critiques, methodology posts, talks, and sharp memos; defers controlled voice-stripped English technical copy to `technical-english`, calm internal Chinese RFCs to `technical-writing`, definitions/READMEs/ADRs to `crux-first-writing`, and full developer docs to task-oriented documentation.

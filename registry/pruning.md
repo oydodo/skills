@@ -6,7 +6,7 @@
 | --- | ---: | --- |
 | 常驻 Soul | 1 | `core/soul.md`（非按需 Skill；三源融合：毛泽东《矛盾论》《实践论》、老子《道德经》、霍兰德《涌现》） |
 | 主包精选 Skill（纯自维护） | 14 | 编排 1（`skill-composer`）/ 治理 1（`evolve-agent-rules`）/ 判断 1 / 认知 2 / 探路调研 2 / 代码图谱 1 / 按需外部软件目录 1（`external-tools`）/ 上下文审计 1 / 子代理委派 1（`subagent-delegation`）/ 写作 2 / 轻量内联图 1 |
-| 外部声明清单（`registry/external.yaml`） | 6 项来源（12 个 Skill，均为 `active`） | 不打入主包，经用户确认后原生安装：核心外部 3 项（`DietrichGebert/ponytail` 全量原生插件、`nicobailon/visual-explainer` 原生插件/Skill、`mattpocock/skills` 严格 7 项，含 `tdd` 试装）+ 写作外部 3 项（`technical-writing`、`technical-documentation`、`technical-language`） |
+| 外部声明清单（`registry/external.yaml`） | 5 项来源（11 个 Skill，均为 `active`） | 不打入主包，经用户确认后原生安装：核心外部 3 项（`DietrichGebert/ponytail` 全量原生插件、`nicobailon/visual-explainer` 原生插件/Skill、`mattpocock/skills` 严格 7 项，含 `tdd` 试装）+ 写作外部 2 项（`technical-writing`、`technical-language`） |
 | Matt 未选中 | 23 | 如 wayfinder、code-review、implement-spec；避免无需求地引入完整工程编排或前置式盘问（外部清单严禁整仓全装） |
 | DSH 项目专用 | 19 | 已移除 Git submodule，仅以普通参考链接保留在 `registry/external.yaml` `references` 段与 `registry/other-sources.md`，不进入主包 |
 | 其他未选中 | 10 | 按真实任务与效果再考虑 |

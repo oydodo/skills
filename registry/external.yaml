@@ -167,27 +167,6 @@ entries:
       generic_skills_cli:
         - "ls -la ~/.agents/skills/technical-writing/SKILL.md ~/.claude/skills/technical-writing/SKILL.md 2>/dev/null"
 
-  - id: technical-documentation
-    group: writing_external
-    status: active
-    repo: wondelai/skills
-    url: https://github.com/wondelai/skills
-    license: MIT
-    install_mode: selected_skills
-    forbid_full_repo_install: true
-    skills:
-      - name: technical-documentation
-        upstream_path: technical-documentation
-    why_not_bundled: >-
-      Single skill inside a large multi-domain upstream repository (wondelai/skills);
-      installed selectively (never with --all) rather than vendoring a submodule.
-    install_commands:
-      generic_skills_cli:
-        - "npx skills@latest add wondelai/skills --skill technical-documentation -g"
-    verify_commands:
-      generic_skills_cli:
-        - "ls -la ~/.agents/skills/technical-documentation/SKILL.md ~/.claude/skills/technical-documentation/SKILL.md 2>/dev/null"
-
   - id: technical-language
     group: writing_external
     status: active

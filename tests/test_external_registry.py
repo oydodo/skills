@@ -154,9 +154,12 @@ class ExternalRegistryContractTest(unittest.TestCase):
                 self.assertNotIn("plugin install", cmd)
                 self.assertNotIn("plugin add", cmd)
 
-        # 3 writing upstreams are active entries in writing_external
-        writing_ids = {"technical-writing", "technical-documentation", "technical-language"}
-        self.assertTrue(writing_ids <= set(by_id))
+        # 2 writing upstreams are active entries in writing_external
+        writing_ids = {"technical-writing", "technical-language"}
+        self.assertEqual(
+            {eid for eid, e in by_id.items() if e["group"] == "writing_external"},
+            writing_ids,
+        )
         for wid in writing_ids:
             entry = by_id[wid]
             self.assertEqual(entry["group"], "writing_external")

@@ -47,4 +47,4 @@ Apply when:
 
 Before closing: first turn stated `HYPOTHESIS` + `CONFIDENCE` (with <70% gap reason); questions asked one at a time with `GUESS`; buzzword/convention answers probed; restate included `Out of scope`; user gave explicit yes; stop point met 3-question predictability; confirmation turn stopped immediately with zero tools/downstream execution.
 
-For worked example, common rationalizations, red flags, and phrasing tactics, see `references/interview-guide.md`. For evaluation cases, see `references/evaluation.md`. Adapted from `addyosmani/agent-skills@aeac41d` `interview-me` (MIT; see `LICENSE`).
+For evaluation cases, see `references/evaluation.md`. Adapted from `addyosmani/agent-skills@aeac41d` `interview-me` (MIT; see `LICENSE`).

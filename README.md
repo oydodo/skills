@@ -100,7 +100,7 @@ flowchart TB
   - `nicobailon/visual-explainer`：上游原生插件/Skill（负责 L2 独立整页 HTML 报告与演示文稿）。
   - `mattpocock/skills`：**仅限 7 个指定 Skill**（`grilling`、`domain-modeling`、`prototype`、`diagnosing-bugs`、`writing-for-agents`、`retro`、`tdd`（试装）），严禁整仓全装。
 - **写作外部项（`active`）**：
-  - `luoling8192/technical-writing`（`technical-writing`）、`wondelai/skills`（仅 `technical-documentation`）、`jjsnack/technical-language-skill`（`technical-language`，原主包别名 `technical-english`）。
+  - `luoling8192/technical-writing`（`technical-writing`）、`jjsnack/technical-language-skill`（`technical-language`，原主包别名 `technical-english`）。
 - **外部参照链接（`references`）**：
   - `deepseek-ai/deepseek-harness` 的 `.agents/skills/` 仅作普通参考链接保留，不再保留任何 Git submodule。
 
