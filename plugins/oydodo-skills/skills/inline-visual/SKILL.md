@@ -1,6 +1,6 @@
 ---
 name: inline-visual
-description: "Proactively draw inline visuals for humans on architecture, boundaries, flows, states, roadmaps, or tradeoffs. Default to native Mermaid (L0—read before drawing); use zero-SVG non-card HTML (L1) only if Mermaid fights layout. Skip brief Q&A, receipts, A2A HTML (Mermaid specs ok), and decks."
+description: "Proactively draw inline visuals for humans: multi-dimensional relations, architecture, boundaries, flows, states, roadmaps, tradeoffs, multi-turn design/exploration discussions. Default: native Mermaid (L0—read before drawing); zero-SVG non-card HTML (L1) only if Mermaid fights layout. Skip brief Q&A, receipts, mechanical edits, A2A HTML (Mermaid specs ok), standalone full-page reports/decks."
 ---
 
 # Inline Visual

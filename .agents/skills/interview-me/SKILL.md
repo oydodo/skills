@@ -17,20 +17,19 @@ Apply when:
 
 **Skip when:**
 - The ask is unambiguous, mechanical (renames, formats, moves), or a pure lookup ("how does X work?")
-- A single missing fact can be resolved with one quick clarifying question—no multi-round interview needed
 - The user wants to critique or stress-test an already-defined plan—hand off to an installed `grilling` skill or stress-test directly
 - The user explicitly chose speed over verification, or you already pass the ≥95% stop test below
 - **Non-interactive context (HARD CONSTRAINT):** Never run in CI, scheduled jobs, `/loop`, or autonomous loops—flag underspecified intent as a blocker instead of guessing
 
 ## 6-Step Process
 
-1. **Hypothesize with confidence:** Before asking, state a one-sentence `HYPOTHESIS:` and honest `CONFIDENCE: ~X%`. Whenever confidence is below ~70%, append a one-line gap reason (`— missing: ...`).
+1. **Hypothesize with confidence:** Before asking, state a one-sentence `HYPOTHESIS:` and honest `CONFIDENCE: ~X%` (0–100%). If you wrote a high number but can't predict the user's reactions to the next three questions, the number is wrong. Whenever confidence is below ~70%, append a one-line gap reason (`— missing: ...`).
 2. **Ask ONE question at a time with a guess:**
    ```
    Q: <one focused question>
    GUESS: <your hypothesis + brief reasoning>
    ```
-   Wait for the user's reaction before asking the next question. Never batch questions; stay visibly willing to be wrong to avoid polite agreement.
+   Wait for the user's reaction before asking the next question. Never batch questions; stay visibly willing to be wrong to avoid polite agreement. If only one critical gap remains, ask that single guessed question per Steps 1–2 and stop as soon as the user confirms.
 3. **Probe "want vs. should want":** When the user answers with buzzwords, best-practice tropes ("scalable", "clean", "modern"), or conventions ("I should probably…"), ask: *"If you didn't have to justify this to anyone, what would you actually want?"*
 4. **Restate tightly (5–8 lines):** Once confident, write back in the user's own words: `Outcome`, `User`, `Why now`, `Success`, `Constraint`, and **`Out of scope`** (non-negotiable), ending with `Yes / no / refine?`.
 5. **Confirm — explicit yes only:** Do **not** accept "Whatever you think is best" (re-ask with two concrete options), "Sounds good" / "Sure, let's go" (ask "Anything you'd refine?"), or silence + "okay let's start" (ask what you missed). Fold corrections and restate until explicit yes.
