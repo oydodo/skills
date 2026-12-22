@@ -1,6 +1,6 @@
 {
   "name": "oydodo-skills",
-  "version": "0.1.43",
+  "version": "0.1.44",
   "description": "Fourteen self-maintained skills plus an always-on Soul for sound judgment, first-principles and crux-first reasoning, requirements interviews, fog-clearing exploration, primary-source research, optional CodeGraph repository navigation, on-demand heavy external tool directory, explicit repo context audits, subagent delegation and model tiering, control-plane rule governance, dynamic skill composition, lightweight inline visuals, crux-first writing, and direct prose.",
   "skills": "./skills/",
   "interface": {

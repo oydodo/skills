@@ -6,6 +6,19 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.44] - 2026-12-22
+
+### Changed — 真减法原地精简 3 个重型 Skill 正文，并移除已退订的外部 Skill `technical-documentation`
+
+- **真减法原地精简 3 个重型 Skill**（合计净删 `20,947` 字符 / `-51.5%`，`40,647 → 19,700` 字符；**0 新增参考抽屉**，完整保留全部硬红线、停下确认闸门与触发/跳过边界，并通过 Codex 红队复核）：
+  - [`skills/interview-me/SKILL.md`](skills/interview-me/SKILL.md)：`239 → 50` 行，`16,021 → 4,555` 字符（`-11,466` / `-71.6%`），裁去冗长题库展开与重复模板，保留核心一次一问访谈机制、缺失关键需求触发边界及已定案压测跳过约束。
+  - [`skills/evolve-agent-rules/SKILL.md`](skills/evolve-agent-rules/SKILL.md)：`80 → 69` 行，`12,348 → 7,902` 字符（`-4,446` / `-36.0%`），精简重复表述与例举，完整保留 Light Path / Full 5-Step Pipeline 双轨分流与人工批准闸门（Human Decision Gate）。
+  - [`skills/inline-visual/SKILL.md`](skills/inline-visual/SKILL.md)：`75 → 63` 行，`12,278 → 7,243` 字符（`-5,035` / `-41.0%`），压紧 L0/L1/L2 规则表述并明确 Mermaid `classDef` 属性值不含逗号，保留 L0 优先、L1 零 SVG 非卡片约束与 Agent 间禁发渲染式 HTML 护栏。
+- **移除已退订的外部 Skill `technical-documentation`**：
+  - 从 [`registry/external.yaml`](registry/external.yaml)、[`tests/test_external_registry.py`](tests/test_external_registry.py) 及仓内相关 Skill 与文档引用（`skills/{crux-first-writing,direct-prose,skill-composer}/`、`README.md`、`skills/README.md`、`docs/distribution.md`、`registry/pruning.md`、`tests/README.md`、`tests/core-routing.md`）中移除 `technical-documentation`。
+- **构建与镜像同步**：通过 `scripts/build_plugins.py --write` 重建 14 项自维护主包的 `plugins/oydodo-skills/`（`v0.1.43` → `v0.1.44`）与 `.agents/` 镜像；零改动 `core/soul.md`、`core/hooks.json` 与 `registry/skills.yaml`。
+- 未验证：四端新会话冷启动真实自动触发与长对话实效（`unverified`）。
+
 ## [0.1.43] - 2026-12-17
 
 ### Changed — 将 `inline-visual` Agent 间通信护栏由「禁画 Mermaid/HTML」修订为「禁发 HTML 视图，允许直传高密度 Mermaid 规格源码」
