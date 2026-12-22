@@ -1,11 +1,11 @@
 ---
 name: evolve-agent-rules
-description: "Govern behavioral changes to agent control-plane files (AGENTS.md, SKILL.md, core/soul.md, hooks, registry overrides, scheduled/background prompts) via two tracks—both ending at a Human Decision Gate: a Light Path (bounded human-initiated single-skill/repo edits) or Full 5-Step Pipeline (agent-initiated, unattended, high-reach, or unclear). Skip pure typo/broken-link fixes, ordinary code edits, and wording-only polish preserving effective behavior."
+description: "Govern behavioral edits to agent control-plane files (AGENTS.md, SKILL.md, core/soul.md, hooks, registry overrides, scheduled prompts) via Light Path (bounded human-first single-skill/repo) or Full 5-Step Pipeline—both ending at a Human Decision Gate. Skip typos, code edits, and wording polish."
 ---
 
 # Evolve Agent Rules
 
-**Goal:** Keep agent control-plane instructions evidence-backed, minimally scoped, free of proxy tests, verified in proportion to effective reach, and strictly gated on explicit human approval.
+Keep control-plane rules evidence-backed, minimal, proxy-free, and human-gated.
 
 ## Pipeline Topology
 
@@ -34,47 +34,32 @@ flowchart TD
 
 ## Eligibility & Provenance
 
-- **Provenance (no self-downgrade):** Record who **first requested** the behavioral change and preserve that provenance across approval and delegation. If an agent first proposed the rule and the human replied "go ahead" or helped refine it, it **remains agent-initiated** (MUST take Full); a human-originated bounded edit keeps human provenance when delegated to a Worker.
-- **Interactive Light Path (L1–L4):** Eligible ONLY when the human **first requested** the change in the current session **AND** the **final diff** touches only a single repo-local or single ordinary Skill (`SKILL.md`) or a single-repo `AGENTS.md` with bounded single-skill/single-repo reach. Recheck against the **final diff** before completing; **default to Full whenever Light eligibility is unclear**.
-- **Full 5-Step Hard Pipeline (F1–F5 — default):** Required for ANY unattended/background/agent-initiated proposal, OR ANY high-reach target (even when human-initiated): `core/soul.md`, global user instruction files (`~/.agents/AGENTS.md`, `~/.claude/CLAUDE.md`), shared coordinator/governance/routing/judgment skills (`project-coordinator`, `evolve-agent-rules`, `skill-composer`, `independent-judgment`, `crux-first-reasoning`), behavior-changing hooks (`core/hooks.json`), registry `description_override`s (`registry/skills.yaml`), scheduled/background prompts, or multi-skill/cross-repo changes.
+- **Provenance (no self-downgrade):** Keep who **first requested** the edit across approval and delegation. Agent-proposed rules approved/refined by a human ("go ahead") **stay agent-initiated** (Full); human-originated bounded edits keep human provenance when delegated.
+- **Light Path (L1–L4):** ONLY when the human **first requested** it in-session **AND** the **final diff** touches one repo-local/ordinary `SKILL.md` or one repo `AGENTS.md`. Recheck **final diff**; **default to Full if unclear**.
+- **Full Pipeline (F1–F5 — default):** ANY unattended/agent-initiated edit OR ANY high-reach target (even human-initiated): `core/soul.md`, global instructions (`~/.agents/AGENTS.md`, `~/.claude/CLAUDE.md`), shared skills (`project-coordinator`, `evolve-agent-rules`, `skill-composer`, `independent-judgment`, `crux-first-reasoning`), hooks (`core/hooks.json`), registry `description_override`s (`registry/skills.yaml`), scheduled prompts, or multi-skill/cross-repo edits.
 
-## Shared Invariants (Both Tracks)
+## Shared Invariants
 
-- **Zero speculative dogma:** New repos get only objective entrypoints, build/test commands, and hard redlines; behavioral rules require a real observed gap (Light) or first-hand recurring failure evidence (Full).
-- **Mechanical vs. cognitive boundary (zero proxy tests):** Lower **only genuinely mechanical/deterministic** constraints (paths, schemas, packaging/registry parity, ordinary repo linters, CI guards, or build/test assertions) into repo code or tests and delete replaced prose in the same diff; exit cleanly to normal code/CI review **only** when ordinary repo linters, CI guards, or build/test assertions resolve the gap and no behavioral control-plane change remains. **Behavior-changing control-plane hooks (e.g., `core/hooks.json`), registry overrides, or global instruction changes stay on Full even when replacing advisory prose.** **Never** invent numeric or substring proxy tests (e.g., line-count caps or prose locks) for cognitive, judgment, or conciseness goals.
-- **Isolation:** Never bundle control-plane edits mid-feature. Draft in an isolated `worktree`, dedicated proposal branch, or proposal-only draft when Git/write access is unavailable.
-- **Delegate, never inline:** For instruction craft (crisp triggers, progressive disclosure, completion criteria, pruning no-op rules, with every hard constraint specifying both **trigger scope** and **exit condition**), delegate to `writing-for-agents` if installed locally or apply those craft principles directly; delegate Full Gate visuals to `inline-visual`; load `references/blinded-check.md` on demand for authorized single-change blinded checks. Never copy sibling bodies here.
-- **Human Decision Gate redline:** AI **NEVER** self-merges, self-pushes, self-publishes, or self-unlocks control-plane changes. Both tracks end at the same **Human Decision Gate** (preserving `project-coordinator` L15 handoff & write boundaries): **L4** is its compact plain-text form; **F5** is its falsification-first visual form.
+- **Zero dogma:** New repos get entrypoints, build/test commands, and hard redlines only; behavioral rules need a real gap (Light) or recurring failures (Full).
+- **Mechanical vs. cognitive (zero proxy tests):** Lower genuinely mechanical rules to repo linters/CI/tests and delete replaced prose; exit to code/CI review **only** if no behavioral control-plane change remains (**`core/hooks.json`, registry overrides, global instructions stay on Full**). Never add numeric/substring proxy tests for cognitive, judgment, or conciseness goals.
+- **Isolation:** Never bundle mid-feature; draft in an isolated `worktree`, branch, or proposal draft.
+- **Delegate, never inline:** Use `writing-for-agents` (or its principles: crisp triggers, progressive disclosure, completion criteria, prune no-ops, **trigger scope + exit condition** per hard rule), `inline-visual` (Full visuals), and `references/blinded-check.md` on demand. Never copy sibling bodies.
+- **Human Gate redline:** AI **NEVER** self-merges, self-pushes, self-publishes, or self-unlocks control-plane edits (preserving `project-coordinator` L15 handoff/write boundaries).
 
 ## Interactive Light Path (L1–L4)
 
-1. **L1. Domain triage:** Confirm a real observed gap and apply the mechanical-vs-cognitive boundary (exit cleanly only when ordinary repo linters, CI guards, or build/test assertions resolve it with no behavioral control-plane change remaining).
-2. **L2. Isolated draft + instruction craft:** Draft in isolation, delegating instruction craft to `writing-for-agents` if installed locally or applying its core craft principles directly.
-3. **L3. Optional 1 fast cross-provider review:** Run 1 fast unframed cross-provider `delegate_task` review when the user asks **or** when a material tradeoff/layer doubt exists; if a cross-provider reviewer is unavailable on the host when required, proceed to L4 and disclose the missing review verbatim. Skip otherwise (and skip the single-change blinded check unless explicitly asked).
-4. **L4. Compact Human Decision Gate (plain-text) — HARD STOP:** Recheck final-diff eligibility, present the compact net diff (including deletions) plus a 3-line plain-text tradeoff/risk summary containing **either** 1 proportionate behavior check (intended behavior + 1 nearby case that should stay unaffected) **or** explicit `unverified` disclosure of missing behavior verification, then stop for explicit human approval.
+1. **L1. Triage:** Confirm real gap; apply mechanical-vs-cognitive lowering.
+2. **L2. Draft:** Isolated draft with `writing-for-agents` craft.
+3. **L3. Optional 1 fast cross-provider review:** Run 1 unframed cross-provider `delegate_task` review if asked or on material tradeoff/layer doubt (disclose verbatim on L4 if unavailable); skip blinded check unless asked.
+4. **L4. Plain-Text Gate — HARD STOP:** Recheck final-diff scope; show net diff (with deletions), 3-line risk/tradeoff summary, and 1 proportionate check (intended + 1 nearby unaffected case) **or** verbatim `unverified`; stop for approval.
 
 ## Full 5-Step Hard Pipeline (F1–F5)
 
-1. **F1. Zero-error gate & domain triage:** Require first-hand recurring failure evidence and apply the mechanical-vs-cognitive boundary (exit cleanly only when ordinary repo linters, CI guards, or build/test assertions resolve the gap with no behavioral control-plane change remaining—behavior-changing hooks, registry overrides, and global instruction changes stay on Full); verify remaining behavioral changes via F3–F5.
-2. **F2. Isolated proposal + instruction craft:** Draft in isolation, delegating instruction craft to `writing-for-agents` if installed locally or applying its core craft principles directly.
-3. **F3. Heterogeneous red-team review:** Dispatch a fresh cross-provider/model `delegate_task` with zero shared history—passing **only the raw problem and diff** (never framing upstream specs or target numbers as unquestioned axioms; if unavailable on host, record the gap verbatim on the Gate brief)—to check:
-   0. **Premise & layer attack:** should this change exist at all, or belong in another layer (code, Skill, Soul, or offline reflection)?
-   1. **Domain-fit check:** any mechanical rule belonging in code, AND any proposed test/cap/metric that is actually a proxy (goes all-green while real pain persists or harms readability);
-   2. **Counterfactual probe:** ≥1 concrete scenario where robotic compliance does something dumb;
-   3. **Conflict & bloat:** overlap or contradiction against `core/soul.md` and existing Skills (edit or prune before adding);
-   4. **Hygiene:** instruction-writing trigger precision, progressive disclosure, and completion criteria (matching `writing-for-agents` craft).
-4. **F4. Risk-tiered behavioral verification:** Match every applicable Full Pipeline topology branch—including any Full-routed single-repo `AGENTS.md` or repo-local Skill (whether agent-initiated or defaulted to Full on unknown provenance) via instruction craft (`writing-for-agents` if installed, or direct hygiene check) + F3 counterfactuals. When a change spans multiple F4 classes (e.g., a scheduled prompt plus a high-reach control-plane target), run **every applicable F4 verification branch** (e.g., cold-start dry run for the scheduled prompt AND the single-change blinded check + Negative Control for the high-reach target); report any unrun or missing evidence verbatim as **`unverified`** on F5. For the high-reach blinded check, run only when explicitly authorized by the user and follow `references/blinded-check.md` (isolated disposable clones, 1–2 real failure scenarios + ≥1 Negative Control, de-exam wording, real transcript/leakage audit, cross-provider blind judge).
-   - **Honest verdict:** Record verbatim on the Gate brief: **`pass`** (valid evidence, zero Negative Control regression), **`reject`** (reverted/rejected on valid evidence), **`inconclusive`** (contaminated/insufficient runs without a clean rerun), or **`unverified`** (missing host isolation/cross-provider/traces or pending explicit user authorization for the blinded check)—never stall or fake a pass.
-5. **F5. Human Decision Gate & Visual Crux Brief — HARD STOP:** Delegate visual formatting to `inline-visual` (Mermaid L0 or compact L1 HTML; or an installed `visual-explainer` skill when a standalone full-page report is explicitly requested) instead of a text wall, including:
-   - **Falsification-first merge case:** open with the **strongest case against merging** (doubts about upstream premise, layer choice—Skill vs. Soul vs. code vs. offline reflection—and main cost/downside), then argue why the change moves the root tension and survives those objections, plus the flip condition (never slip into lawyer mode; explicitly recommend **not** merging on `reject`/`inconclusive`);
-   - **Evidence anchors:** first-hand trigger incident, net diff (including deletions/pruning), red-team probe outcome, and verbatim F4 verdict (`pass` / `reject` / `inconclusive` / `unverified`). Stop and wait for explicit human merge and unlock.
+**Mandatory load:** Before running any Full-routed edit, **read `references/full-pipeline.md`** (F1–F5 rules, F3 5-dimension red-team, F4 multi-branch checks & verbatim verdicts `pass`/`reject`/`inconclusive`/`unverified`, F5 falsification-first visual brief) and `references/blinded-check.md` for authorized blinded checks.
 
 ## Boundaries & Completion Check
 
-- **Skip:** Pure typo/broken-link fixes, ordinary code/product edits, and standalone **wording-only polish** preserving effective behavior (triggers, constraints, and completion criteria unchanged—route to an installed `writing-for-agents` skill if available, or polish directly).
-- **Complete only when:**
-  - **Deterministic exit:** Ordinary repo linters, CI guards, or build/test assertions resolved the gap, replaced prose was deleted, and no behavioral control-plane change (including hooks, registry overrides, or global instructions) remains.
-  - **Interactive Light Path:** Provenance and final-diff scope verified against `Eligibility & Provenance`, shared invariants held, and L4's compact plain-text Human Decision Gate (net diff + 3-line summary with 1 proportionate behavior check or explicit `unverified` disclosure) awaits explicit human approval.
-  - **Full 5-Step Hard Pipeline:** F1–F5 ran in order, shared invariants held, and F5's visual crux brief (with F4's verbatim verdict) awaits explicit human merge and unlock.
+- **Skip:** Typos/broken links, ordinary code, and **wording-only polish** (triggers, constraints, completion criteria unchanged—use `writing-for-agents` or polish directly).
+- **Done only when:** (1) **Deterministic exit**—repo linters/CI/tests resolved gap, replaced prose deleted, zero behavioral edits remain; (2) **Light**—scope & invariants held, L4 Gate awaits approval; or (3) **Full**—F1–F5 (`references/full-pipeline.md`) & invariants held, F5 visual brief + verbatim F4 verdict await human merge/unlock.
 
-For evaluation cases, see `references/evaluation.md`; for the high-reach single-change blinded check protocol, see `references/blinded-check.md`.
+References: `references/full-pipeline.md`, `references/blinded-check.md`, `references/evaluation.md`.

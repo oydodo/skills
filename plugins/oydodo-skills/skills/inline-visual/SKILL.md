@@ -1,38 +1,31 @@
 ---
 name: inline-visual
-description: "Proactively draw lightweight inline visuals when explaining multi-dimensional relations, architecture, boundaries, sequences, state transitions, stage/gate roadmaps, or multi-option comparisons to a human (including multi-turn design/exploration discussions). Default to native Mermaid (L0—read before drawing for styling/syntax rules); use compact zero-SVG non-card HTML (L1) only when Mermaid fights alignment. Skip single-point brief Q&A, receipts, mechanical edits, Agent-to-Agent HTML visuals (Mermaid source allowed for specs), and standalone full-page reports/decks."
+description: "Proactively draw inline visuals for humans on architecture, boundaries, flows, states, roadmaps, or tradeoffs. Default to native Mermaid (L0—read before drawing); use zero-SVG non-card HTML (L1) only if Mermaid fights layout. Skip brief Q&A, receipts, A2A HTML (Mermaid specs ok), and decks."
 ---
 
 # Inline Visual
 
-**Core rule:** Let the structural visual carry the skeleton; keep the prose after it to the core verdict and 1–2 human decision points. Draw proactively whenever explaining multi-dimensional structure to a human, match the visual form strictly to the information's real structure, and never default to rounded card soup or hand-drawn SVG coordinates.
+**Core rule:** Let the visual carry the skeleton; keep prose after it to the core verdict and 1–2 human decision points. Draw proactively for humans on multi-dimensional structure, match form to real structure, and never default to rounded card soup or hand-drawn SVG.
 
 ## 4-Tier Visual Ladder
 
-| Tier | When to use | Delivery form & boundary |
+| Tier | When to use | Delivery & boundary |
 | :--- | :--- | :--- |
-| **Plain-text & A2A guardrail** | Single-point brief Q&A, command receipts, mechanical edits, and **routine Agent-to-Agent messages** (briefs, receipts, `[FYI]` / `[Need Action]`, review notes, handoffs) | Concise plain Markdown; **never send rendered L1/L2 HTML visuals in Agent-to-Agent traffic** (fenced HTML code/patches/data are not visuals; dense Mermaid source or compact tables allowed for specs/topologies; no decorative diagrams) |
-| **L0 — Native Mermaid or Markdown table (default fast path)** | Everyday architecture topology, 2–4 option comparisons, flows, decision branches, sequences, state transitions, ER / class relations, quadrants, timelines, numeric charts, mindmaps | Native ```` ```mermaid ```` block or compact **hairline Markdown table** (zero tool cost; renders directly in T3 Code, Obsidian, GitHub, and Mermaid-capable viewers; in human plain-text terminals without Mermaid rendering, use a compact hairline Markdown table or indented tree instead of raw Mermaid code) |
-| **L1 — Compact non-card HTML (only when L0 fights layout)** | Milestone rails + gate bars, tightly stacked strata + seams, hairline comparison ledgers, proportional bars + ceiling marks, row-aligned before → after splits, left-rail indented trees, unified multi-option mechanism comparisons | Step up only when L0 fights alignment/seams or the user asks for richer layout / a decision brief; ≤150 lines self-contained HTML/CSS with host semantic CSS variables, **zero SVG**, static by default (bounded `<script>`, security & delivery rules below). Without inline HTML render, fall back to L0 Mermaid (if rendered) or a compact table/tree on human plain-text terminals |
-| **L2 — Standalone full-page assets** | Standalone reports, complex data visualizations, or user-requested slide decks | Hand off to `visual-explainer` if installed locally; otherwise build a clean self-contained standalone HTML page (when file output is available) or a structured Markdown report with L0 diagrams directly—never claim an uncreated HTML file |
+| **Plain-text & A2A** | Brief Q&A, receipts, mechanical edits, **Agent-to-Agent traffic** (briefs, receipts, `[FYI]`/`[Need Action]`, reviews, handoffs) | Plain Markdown; **no rendered L1/L2 HTML visuals** (see A2A guardrail below) |
+| **L0 — Mermaid / table (default)** | Architecture, 2–4 option tradeoffs, flows, branches, sequences, states, ER/class, quadrants, timelines, charts, mindmaps | Native ```` ```mermaid ```` or hairline Markdown table (zero tool cost; renders in T3 Code/Obsidian/GitHub; on plain-text terminals without Mermaid render, use a hairline table or indented tree—never raw Mermaid) |
+| **L1 — Non-card HTML (if L0 fights layout)** | Rails/gates, stacked strata/seams, ledgers, ceiling bars, before → after splits, trees, unified mechanism comparisons | Only when L0 fights layout or user requests richer layout / decision brief. **Read `references/l1-html.md` first** (7 idioms, ≤150 lines, zero SVG, security & `728px` single-pass delivery) |
+| **L2 — Full-page** | Standalone reports, complex data viz, slide decks | Hand off to `visual-explainer` if installed; else build a standalone HTML page (if file output exists) or Markdown + L0 diagrams—never claim an uncreated file |
 
 ## L0 — Native Mermaid Craft
 
-Pick the true diagram type for the structure instead of forcing everything into `flowchart`:
-
-- Flows, architecture topology, decision branches → `flowchart TD` / `flowchart LR`
-- Cross-role calls, protocol handshakes → `sequenceDiagram`
-- State machines, lifecycles → `stateDiagram-v2`
-- Data entities, class relations → `erDiagram` / `classDiagram`
-- 2D tradeoffs, roadmaps, numeric comparisons, hierarchies → `quadrantChart` / `timeline` / `xychart-beta` / `mindmap`
+Match diagram type to structure instead of forcing `flowchart`:
+- Flows/topology/branches → `flowchart TD`/`LR` | Calls → `sequenceDiagram` | States/lifecycles → `stateDiagram-v2`
+- Entities/classes → `erDiagram`/`classDiagram` | 2D tradeoffs/roadmaps/charts/hierarchies → `quadrantChart`/`timeline`/`xychart-beta`/`mindmap`
 
 Layout, color, and syntax rules:
-
-- **Prevent tiny shrunken text:** Prefer vertical `flowchart TD` in narrow chat panes or multi-group diagrams (>3 nodes) so wide graphs do not scale down into unreadable text; use `flowchart LR` for short horizontal flows in wide docs. Keep node labels concise (roughly 8–12 chars per line); when narrow panes still shrink text, use Mermaid frontmatter config (or compatibility `%%{init: {'themeVariables': {'fontSize': '15px'}, 'flowchart': {'nodeSpacing': 32, 'rankSpacing': 36, 'padding': 12}}}%%`).
-- **Transparent nodes over filled boxes:** On `flowchart` diagrams, style regular nodes via `classDef` with `fill:transparent` and a restrained neutral stroke (`stroke:#64748b,stroke-width:1px`)—skip `classDef` only on Mermaid types without `classDef` support or when an unstyled topology is explicitly requested. When the active theme is known, distinguish meaning by **text color** (at most 3–4 calm colors)—dark theme: `#34d399` (done/active), `#60a5fa` (main/in progress), `#fbbf24` (open/warning), `#f87171` (gate/risk), `#94a3b8` (secondary); light theme: `#047857`, `#1d4ed8`, `#b45309`, `#b91c1c`, `#475569`. On theme-aware viewers (T3 Code, Obsidian, GitHub) when the active theme is unknown or the diagram lives in a portable Markdown file, omit `color:` on regular nodes so text inherits the renderer's matched foreground, and distinguish roles via labels, shapes, or stroke style; on viewers that may pair a dark canvas with Mermaid's unconfigured `default` theme, pair a light neutral fill with dark text (e.g., `fill:#f8fafc,color:#0f172a`) or set an explicit theme-matched text color so labels stay legible. Highlight at most 1 core gate or focus node with a subtle low-opacity tint (`fill:#ef4444,fill-opacity:0.08`) and dashed stroke; never flood boxes with solid fills.
-- **Syntax safety:** Double-quote every node label containing parentheses, colons, slashes, or other special characters (e.g., `a["L1 Static HTML (<=150 lines)"]`). Avoid HTML tags such as `<br/>` in labels; keep labels short on one line, or use a Mermaid Markdown string with a real newline inside backticks when one node genuinely carries two lines—never split one conceptual step or gate into two nodes just to wrap text. Keep `classDef` property values comma-free (e.g., `fill:#ef4444,fill-opacity:0.08`, never `rgba(...)`).
-
-Minimal copyable L0 `flowchart TD` skeleton (default for theme-aware viewers; add `color:#...` from the matching dark/light palette when theme is known, or pair `fill:#f8fafc,color:#0f172a` if a viewer may mismatch canvas and Mermaid theme):
+- **Prevent tiny text:** Prefer `flowchart TD` in narrow panes or >3-node multi-group graphs; use `LR` only for short flows in wide docs. Keep labels ~8–12 chars/line; if still shrunken, add frontmatter or `%%{init: {'themeVariables': {'fontSize': '15px'}, 'flowchart': {'nodeSpacing': 32, 'rankSpacing': 36, 'padding': 12}}}%%`.
+- **Transparent nodes:** On `flowchart`, style regular nodes via `classDef` with `fill:transparent,stroke:#64748b,stroke-width:1px` (skip only on unsupported types or explicit unstyled requests). With known theme, differentiate roles by **text color** (≤3–4 calm colors)—dark: `#34d399` (done), `#60a5fa` (main), `#fbbf24` (warn), `#f87171` (gate), `#94a3b8` (muted); light: `#047857`, `#1d4ed8`, `#b45309`, `#b91c1c`, `#475569`. On theme-aware viewers (T3 Code/Obsidian/GitHub) with unknown theme or portable docs, omit `color:` to inherit foreground; if a dark canvas may pair with Mermaid's `default` theme, use `fill:#f8fafc,color:#0f172a` or explicit theme-matched text. Highlight ≤1 focus/gate node (`fill:#ef4444,fill-opacity:0.08` + dashed stroke); never flood boxes with solid fills.
+- **Syntax safety:** Double-quote labels with `()`, `:`, `/`, or special chars (`a["L1 HTML (<=150 lines)"]`). Avoid `<br/>`; use short lines or real newlines inside Mermaid Markdown backticks—never split one concept into two nodes to wrap. Keep `classDef` comma-free (`fill:#ef4444,fill-opacity:0.08`, never `rgba(...)`).
 
 ```mermaid
 flowchart TD
@@ -44,32 +37,12 @@ flowchart TD
     classDef gate fill:#ef4444,fill-opacity:0.08,stroke:#ef4444,stroke-width:1px,stroke-dasharray:4 3
 ```
 
-## L1 — Seven Non-Card CSS Idioms (Replacing Card Soup)
-
-Stay on L0 for everyday topology and 2–4 option comparisons; step up to static L1 CSS only when Mermaid/Markdown cannot express tight alignment or boundary seams cleanly, or when the user asks for richer layout / a decision brief. Pick the form matching the structure:
-
-1. **Milestone rail + vertical gate bar:** Stage roadmaps, approval gates, pipelines—place milestones along a horizontal rail and mark the gate or cutoff directly with a high-contrast vertical bar.
-2. **Tightly-stacked strata + boundary seam:** Layered architectures, decoupling seams, single-writer contracts—stack layers with `gap: 0`, left accent stripes, and a crisp seam line where layers meet.
-3. **Hairline comparison ledger:** 2–4 option tradeoffs—borderless hairline table with no rounded outer cards; mark the recommended column only with a `2px` top accent rule and faint tint.
-4. **Proportional bars + ceiling mark:** Size, latency, or token budgets—pair `font-variant-numeric: tabular-nums` figures with a vertical red ceiling line so thresholds read at a glance.
-5. **Row-aligned before → after split:** Root cause → fix, refactor diffs, rule corrections—align old and new rows horizontally line by line instead of forcing eye jumps between two separate cards.
-6. **Left-rail indented tree:** Directory trees, ownership hierarchies, one-way link trees—use `border-left: 2px` guide rails with indentation to show containment.
-7. **Contradiction-centered unified mechanism comparison:** Multi-option comparisons—draw competing approaches in one shared flow or structure showing **under what conditions each approach holds, where it breaks down in practice, and what we take versus leave**, replacing dense multi-column text tables and zero-value interactive chrome while keeping concise plain-text Markdown as the source of truth.
-
-L1 interactivity, security, and delivery rules:
-
-- **Static by default; bounded local `<script>`:** Keep everyday L1 visuals static HTML/CSS. Allow lightweight local in-memory `<script>` (tabs, filters, toggles, simple formula/slider calculators) only when the user asks for interactive exploration or a tiny local toggle/calculation clearly beats static text—stay within ≤150 lines and **zero SVG** (never hand-code sprawling custom SVG plotting engines from scratch in everyday turns; for complex interactive charts or decks, hand off to an installed `visual-explainer` skill (L2) if available, or deliver a standalone static artifact / L0 diagram directly).
-- **Zero external network loads (security guardrail):** Emit fully self-contained inline HTML/CSS/JS only—no external URLs, CDNs, `<script src>`, `fetch()`, or `XMLHttpRequest`.
-- **Safe DOM updates (security guardrail):** Render dynamic text with `textContent` and safe DOM APIs; never assemble untrusted repository or web text via `innerHTML`.
-- **Write once, pass `path`:** For non-trivial HTML (>50–60 lines or containing `<script>`), write the HTML once to a local temp/scratch `.html` file outside the repo and pass that same `path` to both `html_preview` and `html_render`; do not re-emit the entire HTML string inline twice.
-- **Single-pass `728px` preview exit:** On hosts with inline HTML preview/render (e.g., T3 Code), run one `html_preview` check at `728px` width. If `consoleMessages` is empty and `contentHeight` is reasonable, call `html_render` immediately without reading the preview PNG image; inspect the screenshot only when console errors or suspicious height/layout appear, and avoid repetitive pixel tweaking.
-
 ## Hard Guardrails & Completion Check
 
-- **Anti-card rule:** Never wrap every concept in rounded bordered cards by default; allow lightweight cards only when items are genuinely independent peer status units (such as a status board).
-- **Post-visual prose reduction:** After an L0 Mermaid or L1 HTML visual, write only the **core verdict** and **1–2 human decision points**—never restate what the diagram already shows.
-- **Strict Agent-to-Agent HTML guardrail:** Never send rendered L1/L2 HTML visuals in Agent-to-Agent messages (briefs, receipts, `[FYI]` / `[Need Action]`, review notes, handoffs)—fenced HTML source, frontend patches, or data are not visuals and remain allowed. Dense Mermaid source (or a compact Markdown table) is allowed for structural specs, topologies, or protocols; keep routine short receipts and syncs plain text with no decorative diagrams.
-- **L0 completion check:** Diagram type and orientation fit structure and pane width; regular `flowchart` nodes use `fill:transparent` + restrained `classDef` styling (unless unstyled topology was requested), stay legible on target theme(s), and highlight ≤1 focus gate; syntax is valid (quoted special chars, no HTML tags, no artificial node splits to wrap lines); post-visual prose does not repeat the diagram.
-- **L1 completion check:** Step-up over L0 is justified; ≤150 lines self-contained HTML/CSS with host CSS variables (light/dark safe, zero SVG, static or triggered local `<script>`); zero external loads and safe DOM (`textContent`, no untrusted `innerHTML`); non-trivial HTML written once to a temp/scratch `.html` outside the repo and passed by `path` to one `728px` `html_preview` → `html_render` (skip PNG read when `consoleMessages` is empty and `contentHeight` is reasonable). Without inline HTML render, fall back to L0 Mermaid (if rendered) or a compact hairline Markdown table / indented tree on human plain-text terminals—never emit raw Mermaid as a human plain-text fallback or claim unrendered HTML.
+- **Anti-card:** No rounded bordered cards by default; allow lightweight cards only for independent peer status units (e.g., status boards).
+- **Post-visual prose:** Write only the **core verdict** and **1–2 human decision points**—never restate the diagram.
+- **Strict A2A HTML guardrail:** Never send rendered L1/L2 HTML visuals in A2A traffic (fenced HTML code/patches/data allowed; dense Mermaid source or compact tables allowed for specs/topologies; keep routine short receipts plain text with zero decorative diagrams).
+- **L0 check:** Type/orientation fit pane; regular `flowchart` nodes use `fill:transparent` + restrained `classDef` (unless unstyled), stay legible, highlight ≤1 gate; valid syntax (quoted special chars, no HTML tags, no artificial splits); no repeated prose.
+- **L1 check:** Verify against `references/l1-html.md` (≤150 lines, zero SVG, no external loads, `textContent` DOM, temp `.html` `path`, single-pass `728px` `html_preview` → `html_render`). Without inline HTML render, fall back to L0 Mermaid (if rendered) or hairline table/tree on plain-text terminals—never raw Mermaid or unrendered HTML claims.
 
-For evaluation cases, see `references/evaluation.md`.
+References: `references/l1-html.md` (L1 idioms, security & delivery), `references/evaluation.md`.
