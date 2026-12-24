@@ -6,6 +6,20 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.48] - 2026-12-24
+
+### Changed — 按维护者紧急指令停用 `evolve-agent-rules` 自动触发，切为显式手动调用（auto `11 → 10 / 12`、manual `4 → 5`，常驻描述 `3,710 → 3,271c` / `-439c`）
+
+- 情景：承接维护者 `2026-12-24` 紧急指令（「`evolve-agent-rules` 禁用，已经影响我的正常工作」），按最小可逆方案停用 `evolve-agent-rules` 的自动触发（切为 `invocation: manual`），避免在常规任务中干扰日常工作，同时保留显式手动调用能力与全部硬门禁校验。本次改动服务 [PRODUCT.md](PRODUCT.md)“任务明确时直接完成、不套无关流程”与“一个来源，多端分发”方向，**零改动 `core/soul.md`、`core/hooks.json`、`registry/external.yaml` 及所有安全/预算硬门禁**。
+- **最小可逆显式调用切换**：
+  - [`registry/skills.yaml`](registry/skills.yaml)（`v31 → v32`）：将 `evolve-agent-rules` 的 `invocation` 由 `auto` 改为 `manual`（保持 `domain: agent-ops` 不变）。实测常驻 `auto` 数量由 **`11 → 10 / 12`**，`manual` 由 **`4 → 5`**，`auto` 折叠后 `description` 总字符由 **`3,710 → 3,271 / 4,000` 字符**（净减 **`-439` 字符 / `-11.8%`**，剩余 `2` 席与 `729c` 余量）。
+  - [`skills/evolve-agent-rules/SKILL.md`](skills/evolve-agent-rules/SKILL.md)：在 YAML frontmatter 添加 `disable-model-invocation: true`（与其余 4 项 `manual` Skill 保持一致，已核实 Claude Code、Pi v1.8.0 与 Antigravity 均识别该字段并将其排除出模型自动选择列表）。
+  - [`skills/evolve-agent-rules/agents/openai.yaml`](skills/evolve-agent-rules/agents/openai.yaml)：新增 `policy.allow_implicit_invocation: false`（严格 YAML 布尔值，Codex 识别并停止隐式注入）。
+- **仓内文档、套件地图与构建镜像同步**：
+  - 同步对齐 [`README.md`](README.md)、[`plugins/oydodo-skills/README.md`](plugins/oydodo-skills/README.md)（含 Mermaid 图、`10/12 auto` / `3,271c` / `5 manual` 计数）、[`skills/README.md`](skills/README.md)、[`skills/skill-composer/SKILL.md`](skills/skill-composer/SKILL.md) 及评估用例、[`docs/distribution.md`](docs/distribution.md)、[`registry/pruning.md`](registry/pruning.md)、[`tests/core-routing.md`](tests/core-routing.md) 以及 Plugin/Marketplace 清单描述。
+  - 通过 `scripts/build_plugins.py --write` 重建 15 项自维护主包的 `plugins/oydodo-skills/`（`v0.1.47 → v0.1.48`）与 `.agents/` 镜像。
+- 未验证：本次本地验证覆盖构建（`--write`）、镜像与三项硬门禁一致性校验（`--check`）、版本递增门禁（`--check-release-bump main`）、全量单元测试及三端 ZIP 打包核验，并已通过源码/二进制一手核实四端（Pi v1.8.0、Antigravity、Claude Code、Codex）均支持对应显式调用禁用标记；**本机四端缓存同步、重启后冷启动实测与 Web Marketplace 同步节奏均未验证（`unverified`）**。
+
 ## [0.1.47] - 2026-12-24
 
 ### Changed — 样板手术：按「抽象道理落 `references/`、主体场景明确」瘦身重构 `crux-first-reasoning`（`v0.1.47`）

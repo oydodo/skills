@@ -1,6 +1,7 @@
 ---
 name: evolve-agent-rules
 description: "Govern behavioral edits to agent control-plane files (AGENTS.md, SKILL.md, core/soul.md, hooks, registry overrides, scheduled/background prompts) via two tracks—both ending at a Human Decision Gate: Light Path (bounded human-initiated single-skill/repo edits) or Full 5-Step Pipeline (agent-initiated, unattended, high-reach, or unclear). Skip typos/broken links, ordinary code edits, and wording-only polish preserving effective behavior."
+disable-model-invocation: true
 ---
 
 # Evolve Agent Rules

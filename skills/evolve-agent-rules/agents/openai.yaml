@@ -1,3 +1,5 @@
 interface:
   display_name: Evolve Agent Rules
   short_description: Govern agent control-plane edits with triage, red-teaming, verification, and human approval.
+policy:
+  allow_implicit_invocation: false

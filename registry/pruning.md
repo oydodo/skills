@@ -1,11 +1,11 @@
 # 精选与剪枝
 
-**当前主包精选 15 个自维护独立 Skill（`invocation: auto` 11 项 + `invocation: manual` 4 项）+ 1 份常驻 Soul**（另以 [`registry/external.yaml`](external.yaml) 声明要装但不自维护的外部原生插件与指定上游 Skill，不打入主包；默认不装、显式手动查阅的重型外部软件则统一收纳于手动目录 Skill `skills/external-tools/`）：原 `philosophical-foundation` 已退役为常驻 Soul（[`core/soul.md`](../core/soul.md)），主包以 [`registry/skills.yaml`](skills.yaml) 为唯一正交分类真源（`invocation` 触发轴 × `domain` 互斥职责域轴 + `auto_budget` 物理硬预算帽 `<= 12` 项 / `<= 4,000` 字符）；对已外移的第三方 Skill 保持软交接（本机已安装时交接，未安装时按核心原则就地完成）。
+**当前主包精选 15 个自维护独立 Skill（`invocation: auto` 10 项 + `invocation: manual` 5 项）+ 1 份常驻 Soul**（另以 [`registry/external.yaml`](external.yaml) 声明要装但不自维护的外部原生插件与指定上游 Skill，不打入主包；默认不装、显式手动查阅的重型外部软件则统一收纳于手动目录 Skill `skills/external-tools/`）：原 `philosophical-foundation` 已退役为常驻 Soul（[`core/soul.md`](../core/soul.md)），主包以 [`registry/skills.yaml`](skills.yaml) 为唯一正交分类真源（`invocation` 触发轴 × `domain` 互斥职责域轴 + `auto_budget` 物理硬预算帽 `<= 12` 项 / `<= 4,000` 字符）；对已外移的第三方 Skill 保持软交接（本机已安装时交接，未安装时按核心原则就地完成）。
 
 | 状态 | 数量 | 说明 |
 | --- | ---: | --- |
 | 常驻 Soul | 1 | `core/soul.md`（非按需 Skill；三源融合：毛泽东《矛盾论》《实践论》、老子《道德经》、霍兰德《涌现》） |
-| 主包精选 Skill（纯自维护） | 15（11/12 auto + 4 manual） | **`auto`（11 · 3,696/4,000c）**：`cognition` 3（`independent-judgment`、`crux-first-reasoning`、`interview-me`）、`investigation` 2（`scout`、`research`）、`engineering` 1（`engineering-principles`）、`writing` 2（`crux-first-writing`、`direct-prose`）、`presentation` 1（`inline-visual`）、`agent-ops` 2（`subagent-delegation`、`evolve-agent-rules`）；**`manual`（4 · 不占 `auto` 预算）**：`engineering` 2（`codegraph`、`external-tools`）、`agent-ops` 2（`context-audit`、`skill-composer`） |
+| 主包精选 Skill（纯自维护） | 15（10/12 auto + 5 manual） | **`auto`（10 · 3,271/4,000c）**：`cognition` 3（`independent-judgment`、`crux-first-reasoning`、`interview-me`）、`investigation` 2（`scout`、`research`）、`engineering` 1（`engineering-principles`）、`writing` 2（`crux-first-writing`、`direct-prose`）、`presentation` 1（`inline-visual`）、`agent-ops` 1（`subagent-delegation`）；**`manual`（5 · 不占 `auto` 预算）**：`engineering` 2（`codegraph`、`external-tools`）、`agent-ops` 3（`context-audit`、`skill-composer`、`evolve-agent-rules`） |
 | 外部声明清单（`registry/external.yaml`） | 5 项来源（11 个 Skill，均为 `active`） | 不打入主包，经用户确认后原生安装：核心外部 3 项（`DietrichGebert/ponytail` 全量原生插件、`nicobailon/visual-explainer` 原生插件/Skill、`mattpocock/skills` 严格 7 项，含 `tdd` 试装）+ 写作外部 2 项（`technical-writing`、`technical-language`） |
 | Matt 未选中 | 23 | 如 wayfinder、code-review、implement-spec；避免无需求地引入完整工程编排或前置式盘问（外部清单严禁整仓全装） |
 | DSH 项目专用 | 19 | 已移除 Git submodule，仅以普通参考链接保留在 `registry/external.yaml` `references` 段与 `registry/other-sources.md`，不进入主包 |
@@ -14,6 +14,8 @@
 | Codas 排除 | 12 | 含 10 个 `codas-*`、`code-explainer` 及历史项目内 `codas/codegraph`（区别于开源 `codegraph` 适配），不与通用精选混合 |
 
 ## 本轮取舍与保留边界
+
+- **停用 `evolve-agent-rules` 自动触发，切为显式手动调用（`registry/skills.yaml` v31 → v32，`v0.1.48`，auto `11 → 10 / 12`、manual `4 → 5`，常驻 `description` `3,710 → 3,271` 字符 / `-439c` / `-11.8%`）**：按维护者紧急指令（「`evolve-agent-rules` 禁用，已经影响我的正常工作」）实施最小可逆降级——将 `registry/skills.yaml` 的 `invocation` 由 `auto` 改为 `manual`，在 `skills/evolve-agent-rules/SKILL.md` 添加 `disable-model-invocation: true`，在 `skills/evolve-agent-rules/agents/openai.yaml` 添加 `policy.allow_implicit_invocation: false`（Claude Code、Codex、Antigravity、Pi v1.8.0 均识别对应禁用标记，不注入模型自动选择列表，仅保留显式手动调用）。
 
 - **单源正交分类重构与三项确定性硬预算门禁（`registry/skills.yaml` v30 → v31，自维护 auto `14 → 11`、显式手动 `1 → 4`，常驻 `description` `4,844 → 3,696` 字符 / `-1,148c` / `-23.7%`）**：① 彻底移除互相打架的 `category` + `capability_layer` 双重分类字段，收敛为 `registry/skills.yaml` 单一正交真源——`invocation: auto | manual` × 单一互斥 `domain`（`cognition` / `investigation` / `engineering` / `writing` / `presentation` / `agent-ops`）+ 顶层物理上下文硬预算帽 `auto_budget`（`max_auto_skills: 12`、`max_auto_description_chars: 4000`，当前 `11/12`、`3,696/4,000c`）；② 将 `skill-composer`、`codegraph`、`external-tools` 与已有 `context-audit` 一并收口为 `invocation: manual`（不计入 `auto` 描述预算，仅通过显式手动调用触发），明确记录 `external-tools` 转手动的取舍（放弃遇逆向场景自动发现，换取不占 `auto` 预算；因 `3,696 + 372 = 4,068c > 4,000c`，恢复为 `auto` 时需先腾出 ≥68 字符或显式调高 `max_auto_description_chars`）；③ 在 `scripts/build_plugins.py` 与单测下沉 3 项确定性机械硬校验（物理 `auto_budget` 超帽即 FAIL、删除单测硬编码集合并由 `registry/skills.yaml` 单源强校验全部 15 项显隐式配置与双镜像一致、校验已声明重叠目标与 `registry/external.yaml` 名称/别名/上游 basename 冲突；严守零散文行数/字数代理测试红线）；④ 清理双套分层图，`README.md` 与 `plugins/oydodo-skills/README.md` 只画本仓单源正交模型（不再混画外部原生包），并在 `docs/skill-lifecycle.md` 固化“主体只写场景/边界/可执行动作，长理论沉入 `references/`”规范。
 

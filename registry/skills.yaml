@@ -6,7 +6,7 @@
 # Always-on Soul lives in core/soul.md (not an on-demand Skill).
 # External third-party plugins, selected skills, and external repo references
 # are declared separately in registry/external.yaml and are never bundled here.
-version: 31
+version: 32
 auto_budget:
   max_auto_skills: 12
   max_auto_description_chars: 4000
@@ -64,7 +64,7 @@ skills:
   - name: evolve-agent-rules
     source: maintained
     domain: agent-ops
-    invocation: auto
+    invocation: manual
     skill_path: skills/evolve-agent-rules
   - name: subagent-delegation
     source: maintained
