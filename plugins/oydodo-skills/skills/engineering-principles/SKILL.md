@@ -11,7 +11,7 @@ description: "Apply when writing or refactoring non-trivial code, designing arch
 
 ## 1. Data, Types, Boundaries & Experience
 
-- **Foundational data first** *(before logic)*: Settle core data shapes, access patterns, and concurrency isolation first so logic stays obvious; scaffold shared foundations (types, tests, CI) before features.
+- **Foundational data first** *(before logic)*: Settle core data shapes, access patterns, and concurrency isolation first so logic stays obvious; scaffold only the shared foundations the current change actually depends on.
 - **Model the domain** *(stateful logic, scattered flags, growing branches)*: Replace ad-hoc booleans and `if/else` sprawl with state machines, typed models, discriminated unions, or lookup tables; keep plain code when local and stable.
 - **Boundary discipline** *(CLI, config, network, DB, external APIs)*: Validate, narrow, and parse raw input into domain types at boundaries; trust typed internals without re-checking and keep business logic pure and framework-free behind a thin shell.
 - **Type-system discipline** *(statically typed code, schemas, signatures)*: Make illegal states unrepresentable, brand semantic primitives validated at creation, exhaust variants, and derive types from authoritative schemas, not hand-synced copies.
@@ -20,9 +20,9 @@ description: "Apply when writing or refactoring non-trivial code, designing arch
 
 ## 2. Evolution, Reliability & Leverage
 
-- **Build the lever** *(non-trivial edits, migrations, analyses, checks)*: Do one unit by hand, then write and verify the smallest rerunnable script, codemod, generator, or check on it; commit reusable levers over repetitive hand-edits.
+- **Build the lever** *(repetitive, multi-site, or rerunnable non-trivial edits, migrations, analyses, or checks—do one-off non-repeating edits directly)*: Do one unit by hand, then write and verify the smallest rerunnable script, codemod, generator, or check on it; commit reusable levers.
 - **Idempotent operations** *(commands, lifecycle steps, retry/restart loops)*: Derive each step from observed vs. target state, apply only the diff, and make stale or partial artifacts (locks, temp files, half-writes) detectable and reconcilable—use temp file + atomic rename for local file writes, and idempotency keys, upserts, or state convergence for DB/API/cloud operations.
-- **Sequence verifiable units** *(incremental sweeps, migrations, stacked PRs)*: Slice into small green brackets—baseline, one focused change, check—before advancing; order commits so each proves itself (failing test before fix, cleanup before reshape).
+- **Sequence verifiable units** *(incremental sweeps, migrations, stacked PRs)*: Slice into small green brackets—baseline, one focused change, check—before advancing; order commits so each proves itself (reproducible failure/check before fix, cleanup before reshape).
 - **Migrate callers, then delete legacy APIs** *(coordinated API replacement with no in-flight cross-version consumers, rolling-deploy window, rollback compatibility, or external contract)*: Move callers, update contract tests, and delete the legacy API in the same wave instead of leaving zombie shims; keep an explicit transition window whenever cross-version or rolling consumers remain live.
 - **Outcome-oriented execution** *(planned rewrites with explicit phase boundaries and scoped reversibility)*: Converge directly on the target architecture and verify at declared phase gates, without throwaway transitional bridges.
 

@@ -15,38 +15,46 @@ flowchart TD
     subgraph L1["L1 · Values & General Cognition Base (auto)"]
         direction TB
         L1_SOUL["`Always-on Soul · core/soul.md
-Session-start epistemology, empiricism & boundaries`"]:::std
-        L1_SELF["`Self-maintained general Skills (auto; context-audit manual)
-Judgment & Reasoning: independent-judgment · crux-first-reasoning · interview-me
-Exploration & Research: scout · research · codegraph · external-tools
-Writing & Visuals: crux-first-writing · direct-prose · inline-visual
-Composition & Governance: skill-composer · evolve-agent-rules · subagent-delegation`"]:::std
+Session-start epistemology & boundaries`"]:::std
+        L1_J["`Judgment & Reasoning
+Auto (see bundled list)`"]:::std
+        L1_I["`Exploration & Research
+Auto (see bundled list)`"]:::std
+        L1_W["`Writing & Visuals
+Auto (see bundled list)`"]:::std
+        L1_G["`Composition & Governance
+Auto (context-audit manual)`"]:::std
         L1_EXT["`Optional external allowlist (registry/external.yaml)
-auto_install: false; user-confirmed native install only`"]:::std
-        L1_SOUL ~~~ L1_SELF ~~~ L1_EXT
+auto_install: false; user-confirmed native install`"]:::std
+        L1_SOUL ~~~ L1_J
+        L1_SOUL ~~~ L1_I
+        L1_J ~~~ L1_W
+        L1_I ~~~ L1_G
+        L1_W ~~~ L1_EXT
+        L1_G ~~~ L1_EXT
     end
 
-    subgraph L2["L2 · Foundational Engineering Craft · engineering-principles (coding auto)"]
+    subgraph L2["L2 · Foundational Engineering Craft · engineering-principles (auto)"]
         direction TB
-        L2_SCOPE["`Self-contained · distributed via .agents, Plugins & Pi
-Activates 1-3 governing rules on non-trivial code, design, migration, or idempotency`"]:::std
+        L2_SCOPE["`Self-contained · .agents / Plugins / Pi
+Auto on non-trivial coding; activates 1-3 rules`"]:::std
         L2_G1["`Group 1 · Data, Types, Boundaries & Experience (6)
-Foundational data first · Model the domain · Boundary discipline
-Type-system discipline · Minimize reader load · Experience first`"]:::std
+Foundational data · Domain modeling · Boundaries
+Type discipline · Reader load · Experience first`"]:::std
         L2_G2["`Group 2 · Evolution, Reliability & Leverage (5)
-Build the lever · Idempotent operations · Sequence verifiable units
-Safe same-wave legacy deletion · Outcome-oriented execution`"]:::std
+Build levers · Idempotency · Verifiable units
+Safe same-wave deletion · Outcome-oriented execution`"]:::std
         L2_SCOPE ~~~ L2_G1 ~~~ L2_G2
     end
 
     subgraph L3["L3 · Optional Heavy External Command Packs (explicit manual)"]
         direction TB
-        L3_MANUAL["`Disabled for auto-activation by default (zero always-on tax)
-Invoked explicitly by the user only when full heavy workflows are needed`"]:::muted
+        L3_MANUAL["`Not bundled here; ignored if uninstalled (zero tax)
+Invoked explicitly by the user only when needed`"]:::muted
     end
 
     L1 -->|"Non-trivial coding / design / migration / idempotency"| L2
-    L2 -.->|"Explicit manual invocation for heavy workflows"| L3
+    L2 -.->|"Explicit manual invocation when needed"| L3
 
     classDef std fill:transparent,stroke:#64748b,stroke-width:1px
     classDef muted fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:3 3

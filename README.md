@@ -26,20 +26,28 @@ flowchart TD
         direction TB
         L1_SOUL["`常驻底色 · core/soul.md
 三源融合，开局注入`"]:::std
-        L1_SELF["`自维护通用 Skill（auto，context-audit 手动）
-判断/推理：independent-judgment · crux-first-reasoning · interview-me
-探路/调研：scout · research · codegraph · external-tools
-写作/视图：crux-first-writing · direct-prose · inline-visual
-编排/治理：skill-composer · evolve-agent-rules · subagent-delegation`"]:::std
+        L1_J["`判断与推理
+自维护 auto（详见下表）`"]:::std
+        L1_I["`探路与调研
+自维护 auto（详见下表）`"]:::std
+        L1_W["`写作与视图
+自维护 auto（详见下表）`"]:::std
+        L1_G["`编排与治理
+auto（context-audit 手动）`"]:::std
         L1_EXT["`可选外部白名单（registry/external.yaml）
-auto_install: false，用户确认后按端原生安装`"]:::std
-        L1_SOUL ~~~ L1_SELF ~~~ L1_EXT
+auto_install: false，用户确认后原生安装`"]:::std
+        L1_SOUL ~~~ L1_J
+        L1_SOUL ~~~ L1_I
+        L1_J ~~~ L1_W
+        L1_I ~~~ L1_G
+        L1_W ~~~ L1_EXT
+        L1_G ~~~ L1_EXT
     end
 
     subgraph L2["L2 · 基础工程方法论 · engineering-principles（编程 auto）"]
         direction TB
-        L2_SCOPE["`完全自包含 · 随主包跨平台分发（.agents / Plugin / Pi）
-非平凡编码/架构/迁移/幂等场景触发，仅激活 1–3 条`"]:::std
+        L2_SCOPE["`完全自包含 · .agents / Plugin / Pi 分发
+非平凡编程场景仅激活 1–3 条`"]:::std
         L2_G1["`组 1 · 数据、类型、边界与体验（6 条）
 数据结构先行 · 领域建模 · 系统边界校验
 静态类型约束 · 降低读者负载 · 体验优先`"]:::std
@@ -51,12 +59,12 @@ auto_install: false，用户确认后按端原生安装`"]:::std
 
     subgraph L3["L3 · 可选重型外部命令包（显式手动触发）"]
         direction TB
-        L3_MANUAL["`默认不常驻、不自动启用（零常驻税）
-仅在需要重型全套工作流时由用户显式手动调用`"]:::muted
+        L3_MANUAL["`非本仓分发，未安装即忽略（零常驻税）
+仅在需要重型全套流程时由用户显式调用`"]:::muted
     end
 
     L1 -->|"非平凡编码 / 设计 / 迁移 / 幂等"| L2
-    L2 -.->|"需要重型全套流程时显式手动调用"| L3
+    L2 -.->|"按需显式手动调用"| L3
 
     classDef std fill:transparent,stroke:#64748b,stroke-width:1px
     classDef muted fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:3 3
