@@ -1,16 +1,16 @@
 # 自维护 Skill
 
 本目录是本仓库自己维护的 **15 个 Skill** 的源码，以 [`registry/skills.yaml`](../registry/skills.yaml) 为唯一正交分类真源（`invocation` 触发轴 × `domain` 职责域轴 + `auto_budget` 物理硬帽 `<= 12` 项 / `<= 4,000` 字符）：
-- **`invocation: auto`（11 / 12 席，当前 3,696 / 4,000c）**：
+- **`invocation: auto`（10 / 12 席，当前 3,271 / 4,000c）**：
   - `cognition`（3）：`independent-judgment`、`crux-first-reasoning`、`interview-me`
   - `investigation`（2）：`scout`、`research`
   - `engineering`（1）：`engineering-principles`
   - `writing`（2）：`crux-first-writing`、`direct-prose`
   - `presentation`（1）：`inline-visual`
-  - `agent-ops`（2）：`subagent-delegation`、`evolve-agent-rules`（安全闸门）
-- **`invocation: manual`（4 项，不计入 `auto` 描述上下文预算，`disable-model-invocation: true` / `allow_implicit_invocation: false`）**：
+  - `agent-ops`（1）：`subagent-delegation`
+- **`invocation: manual`（5 项，不计入 `auto` 描述上下文预算，`disable-model-invocation: true` / `allow_implicit_invocation: false`）**：
   - `engineering`（2）：`codegraph`、`external-tools`
-  - `agent-ops`（2）：`context-audit`、`skill-composer`
+  - `agent-ops`（3）：`context-audit`、`skill-composer`、`evolve-agent-rules`（安全闸门，默认停用自动触发）
 
 原 `philosophical-foundation` 已从按需 Skill 退役，升格为单源常驻 Soul（[`core/soul.md`](../core/soul.md)，深度思想源流见 [`docs/soul/README.md`](../docs/soul/README.md)）。
 
@@ -28,9 +28,9 @@
 
 `context-audit` 为**仅限显式手动或定时调用**的跨仓静态上下文审计 Skill（`disable-model-invocation: true` / `allow_implicit_invocation: false`）：围绕单一真源、机械归代码与零代理测试、查现实不信声明、默认只读与人工把关四条原则，分两步核查加三桶输出——① `git ls-files` + `realpath` 去重盘点（排除生成镜像/submodule/vendored/`LICENSE`，单独列报 gitignored 本地运行态与冻结归档，按常驻/按需混合/交付分层并报精确 UTF-8 字符与行数），同时检查被引用的非 `.md` 静态资产漂移、手工同步的多源并行清单，以及同路径冲突写层级或跨目录重名裸链歧义；② 只读双向校验约束与现实——删前 grep 保护运行时解析的 Markdown，读实际 CI/hook/linter/测试源码核查虚假弱检查与脚本存在性（不跑写缓存工具），把锁死 Markdown 字面措辞、焊死并行清单的 parity test 及数字替代行为的代理测试标为删减候选，并抽检生效配置与近期 `git log --stat`；③ 按三互斥桶（删冗余/已强制/漂移/并行副本与代理测试、转写时阻断或离线/延后检查、留极简判断并按需交已装外部 `writing-for-agents` 或就地收紧）输出人工把关清单。不调试业务脚本逻辑、不跨软链深扫外部兄弟仓库，与单篇写作润色、单会话复盘及 `evolve-agent-rules` 正交。
 
-`evolve-agent-rules` 为 `agent-ops` 域的控制面变更治理安全闸门（`invocation: auto`，零样式纯拓扑 Mermaid 骨架 + 双轨精简规则）：仅在创建或修改 `AGENTS.md`、`SKILL.md`、`core/soul.md`、Hook、注册表 `description_override` 或定时/后台 Agent 提示词的行为规则时生效（跳过纯错别字/断链修复、普通业务代码改动与有效行为不变的纯措辞润色）。按来源归属（谁率先发起，跨批准与委派保留）与最终 diff 有效影响面分流双轨（边界不清默认走完整流程，机械规则彻底下沉代码/CI 且无剩余行为散文时干净退出）：① **交互轻路径（L1–L4）**（人类当前会话率先发起且最终 diff 仅触及单个仓内/普通 `SKILL.md` 或单仓 `AGENTS.md`）：分诊（禁代理测试）→ 隔离分支起草与指令写作工艺（装有外部 `writing-for-agents` 时交接，否则就地按工艺原则打磨）→ 仅在用户要求或有实质取舍/层次疑虑时运行 1 轮快速跨供应商审查（未要求则跳过单改动盲检）→ 纯文本精简 Human Decision Gate 待人工拍板；② **完整 5 步硬流程（F1–F5）**（无人值守/Agent 率先提议，或即便人工发起但触及高影响面目标）：零错门禁与代码下沉分诊 → 隔离起草与指令写作工艺 → 强制去框定跨供应商红队审查 → 按最高风险分支分级验证（高影响面在显式授权后按按需参考 `references/blinded-check.md` 执行单改动盲检并如实记 verdict）→ 委托 `inline-visual` 呈现“先拆台后立论”的可视化 Human Decision Gate。双轨共守禁自降级、禁认知代理测试、绝不混入业务 PR、委托不内联且 AI 绝不自合并/自推送/自发布/自解锁。
+`evolve-agent-rules` 为 `agent-ops` 域 **显式手动调用** 的控制面变更治理安全闸门（`invocation: manual`，`disable-model-invocation: true` / `allow_implicit_invocation: false`，不计入 `auto` 描述上下文预算；零样式纯拓扑 Mermaid 骨架 + 双轨精简规则）：仅在用户显式调用以治理 `AGENTS.md`、`SKILL.md`、`core/soul.md`、Hook、注册表 `description_override` 或定时/后台 Agent 提示词的行为规则变更时启动（跳过纯错别字/断链修复、普通业务代码改动与有效行为不变的纯措辞润色）。按来源归属（谁率先发起，跨批准与委派保留）与最终 diff 有效影响面分流双轨（边界不清默认走完整流程，机械规则彻底下沉代码/CI 且无剩余行为散文时干净退出）：① **交互轻路径（L1–L4）**（人类当前会话率先发起且最终 diff 仅触及单个仓内/普通 `SKILL.md` 或单仓 `AGENTS.md`）：分诊（禁代理测试）→ 隔离分支起草与指令写作工艺（装有外部 `writing-for-agents` 时交接，否则就地按工艺原则打磨）→ 仅在用户要求或有实质取舍/层次疑虑时运行 1 轮快速跨供应商审查（未要求则跳过单改动盲检）→ 纯文本精简 Human Decision Gate 待人工拍板；② **完整 5 步硬流程（F1–F5）**（无人值守/Agent 率先提议，或即便人工发起但触及高影响面目标）：零错门禁与代码下沉分诊 → 隔离起草与指令写作工艺 → 强制去框定跨供应商红队审查 → 按最高风险分支分级验证（高影响面在显式授权后按按需参考 `references/blinded-check.md` 执行单改动盲检并如实记 verdict）→ 委托 `inline-visual` 呈现“先拆台后立论”的可视化 Human Decision Gate。双轨共守禁自降级、禁认知代理测试、绝不混入业务 PR、委托不内联且 AI 绝不自合并/自推送/自发布/自解锁。
 
-`external-tools` 为 `engineering` 域 **显式手动调用**（`invocation: manual`，`disable-model-invocation: true` / `allow_implicit_invocation: false`，不计入 `auto` 描述上下文预算）的可扩展外部重型软件目录 Skill（首批收录 `storytold/craft-anything`）：承接“平时默认不安装、需要时由用户显式调用查阅”的分工（区别于自维护主包 `registry/skills.yaml` 与“要装但不自维护的外部插件/Skill”清单 `registry/external.yaml`），以后新增同类重型外部软件只往该目录追加条目，不每发现一个工具就多占一个主包 Skill 名额；明示取舍：放弃遇逆向场景时的自动发现，换取不计入 `auto` 描述预算、仅通过显式手动调用触发（恢复为 `auto` 时因 `3,696 + 372 = 4,068c > 4,000c`，需先腾出 ≥68 字符或调高预算帽）；坚持只读先查本机可用性、经用户明确同意后再装或临时运行、绝不静默安装、绝不把重型工具 MCP 挂成全局常驻，并明示洁净室授权/法律红线与 early alpha 边界。
+`external-tools` 为 `engineering` 域 **显式手动调用**（`invocation: manual`，`disable-model-invocation: true` / `allow_implicit_invocation: false`，不计入 `auto` 描述上下文预算）的可扩展外部重型软件目录 Skill（首批收录 `storytold/craft-anything`）：承接“平时默认不安装、需要时由用户显式调用查阅”的分工（区别于自维护主包 `registry/skills.yaml` 与“要装但不自维护的外部插件/Skill”清单 `registry/external.yaml`），以后新增同类重型外部软件只往该目录追加条目，不每发现一个工具就多占一个主包 Skill 名额；明示取舍：放弃遇逆向场景时的自动发现，换取不计入 `auto` 描述预算、仅通过显式手动调用触发（若恢复为 `auto`，须确保满足 `auto_budget` 硬帽）；坚持只读先查本机可用性、经用户明确同意后再装或临时运行、绝不静默安装、绝不把重型工具 MCP 挂成全局常驻，并明示洁净室授权/法律红线与 early alpha 边界。
 
 `codegraph` 为 `engineering` 域 **显式手动调用**（`invocation: manual`，`disable-model-invocation: true` / `allow_implicit_invocation: false`，不计入 `auto` 描述上下文预算）的本地 CodeGraph CLI/MCP 适配 Skill：仅在用户显式调用做跨文件调用链、影响半径、受影响测试或经同意的 CodeGraph 配置时加载；工具或索引不可用时无阻塞降级为常规代码搜索，绝不静默安装、建索引或改全局 MCP。
 
@@ -38,7 +38,7 @@
 
 `engineering-principles` 为 `engineering` 域基础软件工程方法论自动触发 Skill（`invocation: auto`，完全自包含、跨平台跨语言通用）：分两组收拢 11 条与 `core/soul.md` 及外部白名单（`tdd`、`prototype`）零重叠的工程硬工艺启发（组 1 数据/类型/边界/体验：数据结构先行、领域建模、系统边界校验、静态类型约束、降低读者负载、体验优先；组 2 演进/可靠/杠杆：先造可重跑工具、幂等收敛——本地文件用临时文件+原子重命名、DB/API/云端用幂等键/upsert/状态收敛、可验证小单元排序、无在途跨版本/滚动发布/回滚兼容/外部契约时同波次迁移删旧、明确阶段边界下目标态收敛）；按需仅激活 1–3 条并按任务相称验证（未跑层级直标 `unverified`），严守角色/写授权与人工闸门，跳过非编程任务与简单机械小改。
 
-`skill-composer` 为 `agent-ops` 域 **显式手动调用**（`invocation: manual`，`disable-model-invocation: true` / `allow_implicit_invocation: false`，不计入 `auto` 描述上下文预算）的轻量动态元编排 Skill：维护主包 15 个自维护 Skill 的正交套件地图（`auto` 11 项按 `domain` + `manual` 4 项）以及对 `registry/external.yaml` 外部 Skill 的可选软交接（未装则按核心原则就地完成），仅在用户显式调用以编排跨 ≥2 个职责域任务或询问如何组合套件时启动（映射真实缺口 → 逐段执行并显式交接/遵守人工闸门 → 仅剩单技能时立即退出），绝不内联原子 Skill 正文或物化为重型编排引擎，与 `scout`（纯多轮探路）、单技能和简单任务划清边界。
+`skill-composer` 为 `agent-ops` 域 **显式手动调用**（`invocation: manual`，`disable-model-invocation: true` / `allow_implicit_invocation: false`，不计入 `auto` 描述上下文预算）的轻量动态元编排 Skill：维护主包 15 个自维护 Skill 的正交套件地图（`auto` 10 项按 `domain` + `manual` 5 项）以及对 `registry/external.yaml` 外部 Skill 的可选软交接（未装则按核心原则就地完成），仅在用户显式调用以编排跨 ≥2 个职责域任务或询问如何组合套件时启动（映射真实缺口 → 逐段执行并显式交接/遵守人工闸门 → 仅剩单技能时立即退出），绝不内联原子 Skill 正文或物化为重型编排引擎，与 `scout`（纯多轮探路）、单技能和简单任务划清边界。
 
 外部第三方插件与指定上游 Skill 不再放进 `upstream/` 打包，统一声明在 [`registry/external.yaml`](../registry/external.yaml)；`.agents/skills/` 和 `plugins/oydodo-skills/skills/` 为构建生成产物（源头与生成目录规矩见 [AGENTS.md](../AGENTS.md)）。
 

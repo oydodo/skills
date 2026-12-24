@@ -8,9 +8,9 @@ disable-model-invocation: true
 
 **Goal:** Upon explicit user invocation, assemble the smallest sequence of existing skills needed to close a multi-stage gap—one stage at a time with explicit handoffs—and exit composition the moment one atomic skill can finish the job.
 
-## Orthogonal Suite Map (`registry/skills.yaml`: 11 Auto + 4 Manual + Optional External Handoffs)
+## Orthogonal Suite Map (`registry/skills.yaml`: 10 Auto + 5 Manual + Optional External Handoffs)
 
-- **`invocation: auto` (11 maintained · subject to `auto_budget` cap + `core/soul.md`):**
+- **`invocation: auto` (10 maintained · subject to `auto_budget` cap + `core/soul.md`):**
   - *`cognition` (3):*
     - Unchecked premise / dubious directive → `independent-judgment` → evidence-backed pushback or scoped go-ahead.
     - Dominant constraint / root-cause tradeoff → `crux-first-reasoning` → crux verdict + flip conditions.
@@ -25,15 +25,15 @@ disable-model-invocation: true
     - Sharp English/Chinese essay or critique → `direct-prose` → stance-clear plain prose.
   - *`presentation` (1):*
     - Human-facing inline architecture/comparison → `inline-visual` → Mermaid (L0) or compact HTML (L1) + key call.
-  - *`agent-ops` (2):*
+  - *`agent-ops` (1):*
     - Subagent dispatch / parallel research / model-tier choice → `subagent-delegation` → direct handling vs. parallel fast-model subagent dispatch + citation spot-checks (preserving role/authorization boundaries).
-    - Agent-instruction behavioral change (safety gate) → `evolve-agent-rules` → Light Path or Full 5-Step Pipeline → Human Decision Gate (delegates instruction craft to `writing-for-agents` if installed, otherwise applies craft directly; delegates visuals to `inline-visual`; loads `references/blinded-check.md` on demand for authorized high-reach verification).
-- **`invocation: manual` (4 maintained · explicit-only, excluded from `auto` description budget):**
+- **`invocation: manual` (5 maintained · explicit-only, excluded from `auto` description budget):**
   - *`engineering` (2):*
     - `codegraph` *(manual)* — cross-file call graph / blast radius → structural impact map (when local tool/index exists; nonblocking fallback).
     - `external-tools` *(manual)* — optional uninstalled-by-default heavy external software catalog (e.g., `craft-anything`) → read-only availability check + user-consented CLI/app guidance.
-  - *`agent-ops` (2):*
+  - *`agent-ops` (3):*
     - `context-audit` *(manual/scheduled)* — explicit repo context / check audit → read-only 3-bucket action list.
+    - `evolve-agent-rules` *(manual · safety gate)* — explicit agent-instruction behavioral change → Light Path or Full 5-Step Pipeline → Human Decision Gate (delegates instruction craft to `writing-for-agents` if installed, otherwise applies craft directly; delegates visuals to `inline-visual`; loads `references/blinded-check.md` on demand for authorized high-reach verification).
     - `skill-composer` *(this skill, manual)* — multi-domain gap → minimal stage chain → atomic handoff.
 - **Optional External Skills *(only if installed locally; see `registry/external.yaml` — never a prerequisite)*:**
   - When installed on the host, hand off narrowly to: `grilling` (stress-test a draft plan), `domain-modeling` (Glossary/ADR domain boundaries), `prototype` (throwaway UI/state probe), `ponytail` (smallest complete code + tests), `diagnosing-bugs` (reproducible red→green root-cause fix), `writing-for-agents` (agent-doc craft), `retro` *(manual-only)* (session retrospective), `visual-explainer` (standalone full-page HTML report/deck, L2), or external writing skills (`technical-writing`, `technical-language`).
@@ -50,6 +50,6 @@ disable-model-invocation: true
 - **Never inline atomic skill instructions:** Invoke skills by name; keep every skill's rules in its own `SKILL.md`.
 - **Never materialize into a heavy orchestration engine:** No custom state machine, ticket tracker, or mandatory ceremony; respect `core/soul.md` emergence discipline.
 - **Clean boundary with `scout` & simple tasks:** Pure multi-turn fog clearing with an unsettled destination belongs to `scout`; single-skill, standalone `evolve-agent-rules`, or routine tasks bypass `skill-composer` entirely.
-- **Complete when:** Only genuinely needed stages ran sequentially with verified handoff artifacts (degrading cleanly in place for any optional external skill not installed), any behavioral control-plane change (excluding pure typo/broken-link fixes) routed through `evolve-agent-rules` with human gating, manual-only skills (`context-audit`, `skill-composer`, `codegraph`, `external-tools`, and `retro` if installed) were never silently auto-fired, and composition exited once down to one atomic skill.
+- **Complete when:** Only genuinely needed stages ran sequentially with verified handoff artifacts (degrading cleanly in place for any optional external skill not installed), any behavioral control-plane change (excluding pure typo/broken-link fixes) routed through `evolve-agent-rules` with human gating, manual-only skills (`context-audit`, `skill-composer`, `evolve-agent-rules`, `codegraph`, `external-tools`, and `retro` if installed) were never silently auto-fired, and composition exited once down to one atomic skill.
 
 For evaluation cases, see `references/evaluation.md`.

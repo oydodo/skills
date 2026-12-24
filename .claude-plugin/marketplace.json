@@ -8,7 +8,7 @@
     {
       "name": "oydodo-skills",
       "source": "./plugins/oydodo-skills",
-      "description": "Fifteen self-maintained independent skills (11 auto across six domains under an enforced context budget + 4 explicit-only manual tools: context-audit, skill-composer, codegraph, external-tools) plus an always-on Soul."
+      "description": "Fifteen self-maintained independent skills (10 auto across six domains under an enforced context budget + 5 explicit-only manual tools: context-audit, skill-composer, evolve-agent-rules, codegraph, external-tools) plus an always-on Soul."
     }
   ]
 }
