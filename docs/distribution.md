@@ -1,6 +1,6 @@
 # Unified portable Agents / ChatGPT / Claude distribution
 
-`registry/skills.yaml` is the source of truth for the **15 self-maintained Skills** in the `oydodo-skills` bundle: two reasoning cores (`independent-judgment`, `crux-first-reasoning`), `interview-me`, `scout`, `research`, `crux-first-writing`, `direct-prose`, `inline-visual`, foundational software craft (`engineering-principles`), the CodeGraph adapter (`codegraph`), the on-demand external software catalog (`external-tools`), explicit-only `context-audit`, `subagent-delegation`, middle-layer `evolve-agent-rules`, and top-level `skill-composer` — all living in `skills/`. The canonical always-on Soul and optional Plugin hook definition live in `core/soul.md` and `core/hooks.json` (with deep philosophical references in `docs/soul/`).
+`registry/skills.yaml` is the source of truth for the **15 self-maintained Skills** (11 auto-triggered + 4 explicit-only) in the `oydodo-skills` bundle: L1 global auto (7: `independent-judgment`, `crux-first-reasoning`, `interview-me`, `scout`, `research`, `subagent-delegation`, `inline-visual`), L2 domain auto (4: `engineering-principles`, `crux-first-writing`, `direct-prose`, `evolve-agent-rules`), and L3 explicit manual only (4: `context-audit`, `skill-composer`, `codegraph`, `external-tools`) — all living in `skills/`. The canonical always-on Soul and optional Plugin hook definition live in `core/soul.md` and `core/hooks.json` (with deep philosophical references in `docs/soul/`).
 
 External third-party plugins and selected upstream skills are **not** bundled into `oydodo-skills`; they are tracked declaratively in [`registry/external.yaml`](../registry/external.yaml) for user-confirmed native installation on each client. Both generated distributions (`plugins/oydodo-skills/skills/` and `.agents/skills/`) come from one staging build (source-only editing rules live in [`AGENTS.md`](../AGENTS.md)); `.agents/skills/` is the preferred native Codex, Pi, and DSH path.
 
@@ -67,7 +67,7 @@ pi update --extensions
 
 ## Explicit-only invocation controls
 
-For Claude, the build preserves `disable-model-invocation: true` in `SKILL.md` for explicit-only skills (currently `context-audit` in the main bundle). For Codex, it keeps or adds `policy.allow_implicit_invocation: false` in the packaged `agents/openai.yaml`. This is an intentionally narrow portability exception beyond the common `name` and `description` fields; client behavior still requires real-world testing, particularly in Web.
+For Claude, the build preserves `disable-model-invocation: true` in `SKILL.md` for explicit-only L3 skills (currently four in the main bundle: `context-audit`, `skill-composer`, `codegraph`, and `external-tools`). For Codex, it keeps or adds `policy.allow_implicit_invocation: false` in the packaged `agents/openai.yaml`. This is an intentionally narrow portability exception beyond the common `name` and `description` fields; client behavior still requires real-world testing, particularly in Web.
 
 ## External plugins and skills (`registry/external.yaml`)
 
@@ -79,7 +79,7 @@ Third-party plugins and upstream skills (`DietrichGebert/ponytail`, `nicobailon/
 
 ## CodeGraph adapter & on-demand external software catalog (optional local tools)
 
-The [`codegraph` Skill](../skills/codegraph/SKILL.md) guides an Agent through the separately installed [colbymchenry/codegraph](https://github.com/colbymchenry/codegraph) CLI/MCP. The [`external-tools` Skill](../skills/external-tools/SKILL.md) maintains an extensible catalog of heavy external software kept **uninstalled by default** (starting with `storytold/craft-anything`) so the Agent can recognize matching specialized tasks without putting uninstalled software into `registry/external.yaml` or adding one Skill per tool. The Plugin includes neither executables nor MCP servers, never auto-installs listed software, and forbids wiring heavy tool MCPs into global always-on configurations. Installing the Plugin alone cannot enable local CLI/desktop tools in a Web-only chat.
+The explicit-only [`codegraph` Skill](../skills/codegraph/SKILL.md) guides an Agent through the separately installed [colbymchenry/codegraph](https://github.com/colbymchenry/codegraph) CLI/MCP. The explicit-only [`external-tools` Skill](../skills/external-tools/SKILL.md) maintains an extensible catalog of heavy external software kept **uninstalled by default** (starting with `storytold/craft-anything`) for on-demand user-invoked lookup without putting uninstalled software into `registry/external.yaml`, adding always-on description tax, or adding one Skill per tool. The Plugin includes neither executables nor MCP servers, never auto-installs listed software, and forbids wiring heavy tool MCPs into global always-on configurations. Installing the Plugin alone cannot enable local CLI/desktop tools in a Web-only chat.
 
 ## Visual skills (`inline-visual` + optional `visual-explainer`)
 

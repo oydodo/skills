@@ -1,3 +1,5 @@
 interface:
   display_name: Skill Composer
-  short_description: Dynamically compose 2+ skill layers on demand with explicit handoffs and early exit.
+  short_description: Explicit-only dynamic composition of 2+ skill stages with handoffs and early exit.
+policy:
+  allow_implicit_invocation: false

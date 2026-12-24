@@ -6,6 +6,24 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.46] - 2026-12-24
+
+### Changed — 15 项自维护 Skill 三层路由重划与常驻减负（auto `14 → 11`、显式手动 `1 → 4`，常驻描述 `-1,148c / -23.7%`）
+
+- 情景与决策依据：本次改动源于维护者主导的三层路由重划与常驻上下文减负决策——按“通用层级”而非“来源”统一梳理主包 15 项自维护 Skill，将低频工具、元编排与重型软件目录从每轮自动注入中移出以减少常驻注意力税，同时保留 L1 通用认知/协作底座与 L2 垂直领域方法论及控制面安全闸门的自动触发低心智负担；**本次为主动路由重划与减负，并非由历史反复故障日志触发（不编造 F1 故障样本）**，服务 [PRODUCT.md](PRODUCT.md)“少而精”“任务明确时不套无关流程”与“一个来源，多端分发”方向，**零改动 `core/soul.md`、`core/hooks.json`、`registry/external.yaml` 与 `registry/skills.yaml`**（`registry/skills.yaml` 保持与 `context-audit` 一致的零重复触发字段契约，以 `SKILL.md` frontmatter 与 `agents/openai.yaml` 为唯一真源）。
+- **三层路由净结果（自维护常驻自动触发 `14 → 11` 项，每轮常驻 `description` 由 `4,844 → 3,696` 字符，直减 `-1,148` 字符 / `-23.7%`）**：
+  - **L1 · 通用认知与协作底座（7 项自维护全局 auto + `core/soul.md`）**：`independent-judgment`、`crux-first-reasoning`、`interview-me`、`scout`、`research`、`subagent-delegation`、`inline-visual`（保持现有 auto 不变）。
+  - **L2 · 垂直领域方法论与安全闸门（4 项自维护域级 auto）**：软件工程域 `engineering-principles`、写作与文档域 `crux-first-writing` + `direct-prose`、Agent 控制面治理安全闸门 `evolve-agent-rules`（保持现有 auto 不变，守住安全闸门与低心智负担）。
+  - **L3 · 低频工具 / 审计 / 元编排 / 重型目录（4 项自维护全为显式手动，`0c` 常驻税 + 可选外部重型命令包）**：保留已有手动 `context-audit`，并将 `skill-composer`（原 `440c`）、`codegraph`（原 `349c`）、`external-tools`（原 `359c`）统一转为显式手动触发。
+- **3 项 L3 Skill 转为显式手动触发（与 `context-audit` schema 完全一致）**：
+  - [`skills/skill-composer/`](skills/skill-composer/SKILL.md)、[`skills/codegraph/`](skills/codegraph/SKILL.md)、[`skills/external-tools/`](skills/external-tools/SKILL.md)：frontmatter 统一补齐 `disable-model-invocation: true`，`agents/openai.yaml` 同步补齐 `policy.allow_implicit_invocation: false`，并清理 `description`、正文与 `references/evaluation.md` 中与“显式手动调用”冲突的旧表述；同步更新 `skill-composer` 的 3-Tier Routing Map 为 L1 7 项 auto / L2 4 项 auto / L3 4 项显式手动。
+  - **明确取舍记录（`external-tools`）**：将 `external-tools` 转为显式手动意味着主动放弃遇逆向/拆解场景时的自动发现能力，换取全局零常驻上下文税；若后续实战需要恢复自动提醒，删去 `disable-model-invocation: true`（及对应 `allow_implicit_invocation: false`）即可 1 行回滚。
+- **文档、架构图、契约单测与镜像同步**：
+  - 更新 [`README.md`](README.md) 与 [`plugins/oydodo-skills/README.md`](plugins/oydodo-skills/README.md) 的展开三层原生 Mermaid 架构图（遵循 `inline-visual` L0 便携规则：短标签防缩放、特殊字符双引号、零 HTML、透明描边无硬编码明暗文字色、零本机私有配置泄漏）与显式调用边界说明；同步更新 [`skills/README.md`](skills/README.md)、[`docs/distribution.md`](docs/distribution.md)、[`docs/skill-lifecycle.md`](docs/skill-lifecycle.md)、[`registry/pruning.md`](registry/pruning.md)、[`tests/README.md`](tests/README.md)、[`tests/core-routing.md`](tests/core-routing.md) 及 Plugin/Marketplace 清单描述。
+  - 同步更新现有机械契约单测 [`tests/test_build_plugins.py`](tests/test_build_plugins.py) 与 [`tests/test_portable_agents.py`](tests/test_portable_agents.py) 中的显式手动集合为 4 项（`codegraph`、`context-audit`、`external-tools`、`skill-composer`）；不新增任何代理子串/行数单测。
+  - 通过 `scripts/build_plugins.py --write` 重建 15 项自维护主包的 `plugins/oydodo-skills/`（`v0.1.45` → `v0.1.46`）与 `.agents/` 镜像。
+- 未验证：本次本地验证仅覆盖构建（`--write`）、镜像一致性校验（`--check`）、版本递增门禁（`--check-release-bump main`）、全量机械单元测试与三端 ZIP 打包；因涉及全局自动 Skill 触发策略调整及共享 `skill-composer`，按 `evolve-agent-rules` 适用的 F4 分支「获授权的 single-change blinded check + Negative Control」尚未获授权执行，明确记为 `unverified`；此外，独立跨供应商红队复审、GitHub Mermaid 实渲染、四端冷启动真实触发实效、GitHub Release 发布与四端本机同步均未验证（`unverified`），交由后续红队审查与 F5 人工批准闸门拍板。
+
 ## [0.1.45] - 2026-12-24
 
 ### Added — 新增第二层基础软件工程方法论自动触发 Skill `engineering-principles`（主包 14 → 15）

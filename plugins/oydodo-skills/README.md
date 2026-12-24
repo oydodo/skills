@@ -1,66 +1,67 @@
 # oydodo Skills Plugin
 
-**One Plugin, fifteen self-maintained Skills, plus one always-on Soul (`core/soul.md`).** Individual `skills/<name>/SKILL.md` entrypoints remain intact. This is not a merged umbrella Skill or a mandatory fifteen-step workflow. External third-party plugins and upstream skills intended for native installation are tracked separately in [`registry/external.yaml`](../../registry/external.yaml), while optional heavy external software kept uninstalled by default is cataloged in [`skills/external-tools/SKILL.md`](skills/external-tools/SKILL.md).
+**One Plugin, fifteen self-maintained Skills (11 auto-triggered + 4 explicit-only), plus one always-on Soul (`core/soul.md`).** Individual `skills/<name>/SKILL.md` entrypoints remain intact. This is not a merged umbrella Skill or a mandatory fifteen-step workflow. External third-party plugins and upstream skills intended for native installation are tracked separately in [`registry/external.yaml`](../../registry/external.yaml), while optional heavy external software kept uninstalled by default is cataloged in explicit-only [`skills/external-tools/SKILL.md`](skills/external-tools/SKILL.md).
 
 **Formal release history & Claude handoff:** see the bundled [CHANGELOG.md](CHANGELOG.md). It preserves design decisions, Soul vs on-demand Skill boundaries, and actual deployment/test limits. Read it when onboarding or reviewing changes; it is **not** injected on every session.
 
 This is a **skills-only** Agent Plugin using root `plugin.json` and a backward-compatible `.codex-plugin/plugin.json`. All fifteen maintained Skill contents and references are included directly: Git submodules are NOT required by consumers. The plugin has no connected MCP server or secrets. The bundled [Engineering Principles Skill](skills/engineering-principles/SKILL.md) supplies 11 self-contained foundational software craft heuristics for non-trivial coding, architecture/data/type/boundary design, refactoring, migrations, and idempotent workflows (activating only the 1–3 governing rules and skipping non-coding or trivial edits, while leaving behavior-first testing and throwaway prototyping to optional external `tdd` and `prototype`). The bundled [CodeGraph Skill](skills/codegraph/SKILL.md) and [External Tools Skill](skills/external-tools/SKILL.md) are guidance for separately installed tools (the latter keeping heavy external software like `craft-anything` uninstalled by default); neither ever auto-installs executables, creates indexes, or wires global MCP servers. The [inline-visual Skill](skills/inline-visual/SKILL.md) draws lightweight native Mermaid or compact non-card HTML visuals for humans (skipping single-point Q&A, routine receipts, and HTML visuals in Agent-to-Agent traffic, while allowing dense Mermaid source for structural specs), while standalone reports hand off to an optionally installed upstream `visual-explainer` skill (see `registry/external.yaml`) or fall back cleanly to standalone static HTML / structured Markdown. It bundles optional, fail-open **SessionStart / SubagentStart Hooks** for supported local runtimes; web-only installs do not deploy executable hooks.
 
-**Agent quality, governance & explicit-only skills:** `evolve-agent-rules` is the middle-layer two-track governance workflow for behavioral changes to `AGENTS.md`, `SKILL.md`, `core/soul.md`, hooks, registry overrides, or scheduled agent prompts (strictly human-gated; delegates instruction craft to an installed `writing-for-agents` skill or applies those principles directly); `skill-composer` is the ultra-thin top-level meta-skill that dynamically composes 2+ capability layers on demand (degrading cleanly in place for any optional external skill not installed) and exits once down to one atomic skill; `subagent-delegation` is the cross-agent auto-triggered playbook for deciding when to handle tasks directly vs. spawn parallel subagents, downgrading read-only exploration models, and verifying via citations while preserving role and authorization boundaries; `context-audit` is explicit manual or scheduled invocation only for read-only static repo context auditing. Claude's `disable-model-invocation: true` is retained for `context-audit`, and Codex receives `policy.allow_implicit_invocation: false` in its `agents/openai.yaml`. Packaging checks are not proof of Web runtime routing.
+**Governance, delegation & L3 explicit-only skills:** `evolve-agent-rules` (L2 domain auto) is the two-track control-plane safety gate for behavioral changes to `AGENTS.md`, `SKILL.md`, `core/soul.md`, hooks, registry overrides, or scheduled agent prompts (strictly human-gated; delegates instruction craft to an installed `writing-for-agents` skill or applies those principles directly); `subagent-delegation` (L1 global auto) is the cross-agent playbook for deciding when to handle tasks directly vs. spawn parallel subagents, downgrading read-only exploration models, and verifying via citations while preserving role and authorization boundaries. Four L3 low-frequency maintained skills are **explicit manual invocation only (zero always-on description tax)**: `context-audit` (read-only static repo context audit), `skill-composer` (dynamic 2+ stage composition with early exit), `codegraph` (local CodeGraph CLI/MCP navigation), and `external-tools` (uninstalled-by-default heavy external software catalog). Claude's `disable-model-invocation: true` is retained for all four, and Codex receives `policy.allow_implicit_invocation: false` in their `agents/openai.yaml`. Packaging checks are not proof of Web runtime routing.
 
-## Three-Layer Capability Architecture (L1 / L2 / L3)
+## Three-Layer Routing Architecture (L1 / L2 / L3)
 
 ```mermaid
 flowchart TD
-    subgraph L1["L1 · Values & General Cognition Base (auto)"]
+    subgraph L1["L1 · General Cognition & Collaboration Base (7 auto + Soul)"]
         direction TB
         L1_SOUL["`Always-on Soul · core/soul.md
 Session-start epistemology & boundaries`"]:::std
-        L1_J["`Judgment & Reasoning
-Auto (see bundled list)`"]:::std
-        L1_I["`Exploration & Research
-Auto (see bundled list)`"]:::std
-        L1_W["`Writing & Visuals
-Auto (see bundled list)`"]:::std
-        L1_G["`Composition & Governance
-Auto (context-audit manual)`"]:::std
+        L1_J["`Judgment & Clarity (3)
+independent-judgment
+crux-first-reasoning · interview-me`"]:::std
+        L1_I["`Exploration & Research (2)
+scout · research`"]:::std
+        L1_C["`Collaboration & Visuals (2)
+subagent-delegation · inline-visual`"]:::std
         L1_EXT["`Optional external allowlist (registry/external.yaml)
-auto_install: false; user-confirmed native install`"]:::std
+auto_install: false; user-confirmed native install`"]:::muted
         L1_SOUL ~~~ L1_J
         L1_SOUL ~~~ L1_I
-        L1_J ~~~ L1_W
-        L1_I ~~~ L1_G
-        L1_W ~~~ L1_EXT
-        L1_G ~~~ L1_EXT
+        L1_J ~~~ L1_C
+        L1_I ~~~ L1_EXT
     end
 
-    subgraph L2["L2 · Foundational Engineering Craft · engineering-principles (auto)"]
+    subgraph L2["L2 · Domain Methodology & Safety Gate (4 auto)"]
         direction TB
-        L2_SCOPE["`Self-contained · .agents / Plugins / Pi
-Auto on non-trivial coding; activates 1-3 rules`"]:::std
-        L2_G1["`Group 1 · Data, Types, Boundaries & Experience (6)
-Foundational data · Domain modeling · Boundaries
-Type discipline · Reader load · Experience first`"]:::std
-        L2_G2["`Group 2 · Evolution, Reliability & Leverage (5)
-Build levers · Idempotency · Verifiable units
-Safe same-wave deletion · Outcome-oriented execution`"]:::std
-        L2_SCOPE ~~~ L2_G1 ~~~ L2_G2
+        L2_ENG["`Software Engineering · engineering-principles
+11 heuristics; activates 1-3 on non-trivial coding`"]:::std
+        L2_WRT["`Writing & Docs (2)
+crux-first-writing · direct-prose`"]:::std
+        L2_GOV["`Control-Plane Safety Gate (1)
+evolve-agent-rules (two-track human gate)`"]:::gate
+        L2_ENG ~~~ L2_WRT ~~~ L2_GOV
     end
 
-    subgraph L3["L3 · Optional Heavy External Command Packs (explicit manual)"]
+    subgraph L3["L3 · Explicit Manual Only (4 maintained + optional packs · 0 tax)"]
         direction TB
-        L3_MANUAL["`Not bundled here; ignored if uninstalled (zero tax)
-Invoked explicitly by the user only when needed`"]:::muted
+        L3_OWN["`Maintained Manual (4 · disable-model-invocation)
+context-audit · skill-composer
+codegraph · external-tools`"]:::muted
+        L3_EXT["`Optional Heavy External Command Packs
+Not bundled here; ignored if uninstalled (0 tax)`"]:::muted
+        L3_OWN ~~~ L3_EXT
     end
 
-    L1 -->|"Non-trivial coding / design / migration / idempotency"| L2
-    L2 -.->|"Explicit manual invocation when needed"| L3
+    L1 -->|"Coding / writing / control-plane edits"| L2
+    L1 -.->|"Explicit manual invocation"| L3
+    L2 -.->|"Explicit manual invocation"| L3
 
     classDef std fill:transparent,stroke:#64748b,stroke-width:1px
     classDef muted fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:3 3
+    classDef gate fill:#ef4444,fill-opacity:0.08,stroke:#ef4444,stroke-width:1px,stroke-dasharray:4 3
 ```
 
-*Strict non-overlapping boundaries: L1 governs cross-domain reasoning, gates, and optional allowlisted externals; L2 adds 11 self-contained coding heuristics (skipping non-coding and trivial edits); and L3 stays off until explicitly invoked.*
+*Three-tier routing by generality (not provenance): L1 covers cross-domain cognition and collaboration (7 auto + Soul + optional external allowlist); L2 covers vertical domain craft and the control-plane safety gate (4 auto); L3 keeps low-frequency tools, audit, meta-composition, and optional heavy packs explicit-only for zero always-on context tax.*
 
 ## Preferred local Codex / Pi / DSH use: native `.agents`
 
@@ -147,7 +148,7 @@ Docs: [Use plugins in Claude](https://support.claude.com/en/articles/13837440-us
 
 The [publishing workflow](../../.github/workflows/publish-plugins.yml)
 regenerates both platform distributions from the curated registry,
-the always-on Soul (`core/soul.md`), and the fifteen self-maintained Skills (two reasoning cores, `interview-me`, `scout`, `research`, `crux-first-writing`, `direct-prose`, `inline-visual`, foundational `engineering-principles`, the CodeGraph adapter, the `external-tools` directory, explicit-only `context-audit`, `subagent-delegation`, `evolve-agent-rules`, and `skill-composer`; source-only editing rules live in [`AGENTS.md`](../../AGENTS.md)). External plugins and upstream skills are tracked separately in [`registry/external.yaml`](../../registry/external.yaml).
+the always-on Soul (`core/soul.md`), and the fifteen self-maintained Skills (L1 7 global auto: `independent-judgment`, `crux-first-reasoning`, `interview-me`, `scout`, `research`, `subagent-delegation`, `inline-visual`; L2 4 domain auto: `engineering-principles`, `crux-first-writing`, `direct-prose`, `evolve-agent-rules`; L3 4 explicit-only: `context-audit`, `skill-composer`, `codegraph`, `external-tools`; source-only editing rules live in [`AGENTS.md`](../../AGENTS.md)). External plugins and upstream skills are tracked separately in [`registry/external.yaml`](../../registry/external.yaml).
 
 On a selected source change, the workflow:
 

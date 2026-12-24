@@ -1,3 +1,5 @@
 interface:
   display_name: External Tools
-  short_description: On-demand catalog of optional heavy external tools (uninstalled by default, e.g. craft-anything).
+  short_description: Explicit-only catalog of optional heavy external tools (uninstalled by default, e.g. craft-anything).
+policy:
+  allow_implicit_invocation: false

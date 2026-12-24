@@ -89,7 +89,7 @@ class BuildAndRegistryContractTest(unittest.TestCase):
         )
         self.assertEqual(list_submodules, "")
 
-        explicit_only = {"context-audit"}
+        explicit_only = {"codegraph", "context-audit", "external-tools", "skill-composer"}
         all_names = {entry["name"] for entry in entries}
         self.assertTrue(explicit_only <= all_names)
 

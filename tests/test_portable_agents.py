@@ -39,7 +39,7 @@ class PortableAgentsTest(unittest.TestCase):
 
     def test_cross_harness_invocation_policy_and_resources(self):
         expected = {entry["name"] for entry in catalog()[1]}
-        manual_only = {"context-audit"}
+        manual_only = {"codegraph", "context-audit", "external-tools", "skill-composer"}
         for name in sorted(manual_only):
             with self.subTest(manual=name):
                 meta = yaml.safe_load(
