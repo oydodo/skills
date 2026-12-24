@@ -1,11 +1,11 @@
 # 精选与剪枝
 
-**当前主包精选 14 个自维护独立 Skill + 1 份常驻 Soul**（另以 [`registry/external.yaml`](external.yaml) 声明要装但不自维护的外部原生插件与指定上游 Skill，不打入主包；默认不装、仅按需提醒的重型外部软件则统一收纳于自维护目录 Skill `skills/external-tools/`）：原 `philosophical-foundation` 已退役为常驻 Soul（[`core/soul.md`](../core/soul.md)），按需判断核心保留 `independent-judgment` 与 `crux-first-reasoning` 两项；主包采用三层积木组合结构（12 个自维护原子积木 + 1 个中层控制面硬流程 `evolve-agent-rules` + 1 个顶层动态元编排 `skill-composer`），所有能力仍按实际任务独立触发；对已外移的第三方 Skill 保持软交接（本机已安装时交接，未安装时按核心原则就地完成）。
+**当前主包精选 15 个自维护独立 Skill + 1 份常驻 Soul**（另以 [`registry/external.yaml`](external.yaml) 声明要装但不自维护的外部原生插件与指定上游 Skill，不打入主包；默认不装、仅按需提醒的重型外部软件则统一收纳于自维护目录 Skill `skills/external-tools/`）：原 `philosophical-foundation` 已退役为常驻 Soul（[`core/soul.md`](../core/soul.md)），按需判断核心保留 `independent-judgment` 与 `crux-first-reasoning` 两项；主包采用三层积木组合结构（13 个自维护原子积木 + 1 个中层控制面硬流程 `evolve-agent-rules` + 1 个顶层动态元编排 `skill-composer`），所有能力仍按实际任务独立触发；对已外移的第三方 Skill 保持软交接（本机已安装时交接，未安装时按核心原则就地完成）。
 
 | 状态 | 数量 | 说明 |
 | --- | ---: | --- |
 | 常驻 Soul | 1 | `core/soul.md`（非按需 Skill；三源融合：毛泽东《矛盾论》《实践论》、老子《道德经》、霍兰德《涌现》） |
-| 主包精选 Skill（纯自维护） | 14 | 编排 1（`skill-composer`）/ 治理 1（`evolve-agent-rules`）/ 判断 1 / 认知 2 / 探路调研 2 / 代码图谱 1 / 按需外部软件目录 1（`external-tools`）/ 上下文审计 1 / 子代理委派 1（`subagent-delegation`）/ 写作 2 / 轻量内联图 1 |
+| 主包精选 Skill（纯自维护） | 15 | 编排 1（`skill-composer`）/ 治理 1（`evolve-agent-rules`）/ 判断 1 / 认知 2 / 探路调研 2 / 基础工程方法论 1（`engineering-principles`）/ 代码图谱 1 / 按需外部软件目录 1（`external-tools`）/ 上下文审计 1 / 子代理委派 1（`subagent-delegation`）/ 写作 2 / 轻量内联图 1 |
 | 外部声明清单（`registry/external.yaml`） | 5 项来源（11 个 Skill，均为 `active`） | 不打入主包，经用户确认后原生安装：核心外部 3 项（`DietrichGebert/ponytail` 全量原生插件、`nicobailon/visual-explainer` 原生插件/Skill、`mattpocock/skills` 严格 7 项，含 `tdd` 试装）+ 写作外部 2 项（`technical-writing`、`technical-language`） |
 | Matt 未选中 | 23 | 如 wayfinder、code-review、implement-spec；避免无需求地引入完整工程编排或前置式盘问（外部清单严禁整仓全装） |
 | DSH 项目专用 | 19 | 已移除 Git submodule，仅以普通参考链接保留在 `registry/external.yaml` `references` 段与 `registry/other-sources.md`，不进入主包 |
@@ -14,6 +14,8 @@
 | Codas 排除 | 12 | 含 10 个 `codas-*`、`code-explainer` 及历史项目内 `codas/codegraph`（区别于开源 `codegraph` 适配），不与通用精选混合 |
 
 ## 本轮取舍与保留边界
+
+- **新增第二层基础软件工程方法论自动触发 Skill `engineering-principles`（主包 14 → 15，归入 `development` / `coding`）**：按三层架构分工，第一层（`core/soul.md` + 现有判断/推理/写作/编排 Skill + 常驻 `ponytail` + `mattpocock` 白名单）保持零改动，第三层（本机 `pstack` 完整 24 路由 + 60 命令）保持手动触发（三端默认停用自动加载），第二层由自包含、跨端跨语言通用的 `engineering-principles` 承接 13 条与第一层真正互补的软件工程硬工艺启发（数据结构先行、领域建模、系统边界校验、静态类型约束、降低读者负载、造可重跑工具、幂等收敛、可验证小单元排序、内调方同波次迁移删旧、明确阶段边界下目标态收敛、体验优先、无先例并排原型、测试行为而非实现），按需仅激活 1–3 条并附防教条/防越权护栏，跳过非编程任务与简单机械小改，不依赖本机是否安装 `pstack`。
 
 - **将上游 Matt `tdd` 纳入 [`registry/external.yaml`](external.yaml) 原生试装（`mattpocock-selected` 6 → 7，主包仍为 14 项零改动）**：不自维护同类 `behavior-first-testing` Skill，避免重复造轮子与新增常驻上下文；先通过 `registry/external.yaml` 的声明式白名单原生试装 `mattpocock/skills` 的 `skills/engineering/tdd`（须经用户明确确认后才在本机安装），继续严禁整仓全装并继续排除 `wayfinder`、`code-review` 等未选项；试装期重点观测上游当前已知摩擦 `#607`（前置询问 seam/mock 边界）与 `#746`（缺少针对琐碎/非 TDD 任务的显式跳过门禁）。
 
@@ -37,6 +39,6 @@
 - `retro`：基于会话证据优化指令、工具和检查。**只由用户主动调用**；上游依赖的 `writing-for-agents` 已一并精选。
 - `code-review`、`codebase-design` 等继续保留为候选；其中的方法论可借鉴，但不因此自动绑定完整 Matt 工程流程。
 
-**停用原则**：先通过正例与负例检验主包十四个自维护 Skill 与常驻 Soul（以及按需安装的外部 Skill）的路由和实际行为，再做可逆剪枝。精选与 Plugin 分发并未改变旧版本机 80 项安装快照；不得声称客户端当前仅加载这十四项。
+**停用原则**：先通过正例与负例检验主包十五个自维护 Skill 与常驻 Soul（以及按需安装的外部 Skill）的路由和实际行为，再做可逆剪枝。精选与 Plugin 分发并未改变旧版本机 80 项安装快照；不得声称客户端当前仅加载这十五项。
 
 [主包精选清单](skills.yaml) · [外部原生安装清单](external.yaml) · [本机盘点快照](installed-snapshot.md) · [其他来源核实](other-sources.md) · [路由测试](../tests/core-routing.md) · [统一更新 SOP](../docs/skill-lifecycle.md)

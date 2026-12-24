@@ -6,6 +6,25 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.45] - 2026-12-24
+
+### Added — 新增第二层基础软件工程方法论自动触发 Skill `engineering-principles`（主包 14 → 15）
+
+- 情景：按维护者拍板的三层架构分工，为 `oydodo/skills` 补齐第二层“基础软件工程方法论”自动触发能力：① 第一层（`core/soul.md` + 现有判断/推理/写作/编排类自有自动触发 Skill + 常驻 `ponytail` + `mattpocock` 白名单）保持零改动；② 第三层（本机 `pstack` 完整 24 路由 + 60 命令）已在三端停用自动加载，仅保留用户手动调用 `/poteto-mode` 或 `/principle-*`；③ 第二层由全新自包含、跨语言/跨端（含 Pi）统一分发的 `engineering-principles` 承接，只收拢与第一层**真正互补**的 13 条软件工程硬工艺启发，彻底剥离 Cursor 私有路径/模型名/`poteto-mode`/越权条款，且零依赖本机是否安装 `pstack`。本次改动服务 [PRODUCT.md](PRODUCT.md)“少而精”“任务复杂时抓住关键、任务明确时不套无关流程”与“一个来源，多端分发”方向，**零改动 `core/soul.md`、`core/hooks.json` 与 `registry/external.yaml`**。
+- **新建 [`skills/engineering-principles/`](skills/engineering-principles/SKILL.md)**（含 `SKILL.md`、`agents/openai.yaml`、`references/evaluation.md`）：
+  - **门禁式自动触发 `description`**（不设 `disable-model-invocation: true`，`334` 字符 / `334` 字节 ≤ 360）：精准覆盖非平凡编码、架构/数据/类型/边界设计、重构、API 迁移、幂等流程与编写/审查测试，每次仅激活 1–3 条支配原则；显式跳过非编程工作（笔记、规划、文档、日常问答）与简单机械小改（改名、修拼写、明显几行小修）。
+  - **精简正文（`34` 行 / `4,436` 字节，第一性原理权衡开篇 + 防教条防越权护栏 + 3 组 13 条紧凑路由 + `Done when` 收口）**：
+    - *Data, Types & Boundaries*：`Foundational data first`（写逻辑前先定核心数据结构与并发隔离）、`Model the domain`（状态机/类型化模型/查表替代散落布尔与条件分支）、`Boundary discipline`（系统边界解析为领域类型，内部信任类型、业务逻辑保持纯函数）、`Type-system discipline`（让非法状态不可表示、区分语义原始类型、穷举分支、从权威 Schema 派生）、`Minimize reader load`（折叠单调用包装、缩小可变作用域）。
+    - *Evolution, Reliability & Leverage*：`Build the lever`（非平凡改动/迁移/核查先做可重跑脚本或检查）、`Idempotent operations`（面向崩溃/重启/重试按现态差分收敛、原子写入与陈旧产物自愈）、`Sequence verifiable units`（渐进改动切为逐步验绿的小单元）、`Migrate callers, then delete legacy APIs`（无外部兼容契约时同波次迁移内调方并删旧 API）、`Outcome-oriented execution`（有明确阶段边界的计划重写直接收敛到目标态，不写一次性过渡兼容桥）。
+    - *Experience, Exploration & Testing*：`Experience first`（消费方体验优先于实现省事，少而精）、`Exhaust the design space`（无本地先例的新 UI/架构先做 2–3 个可丢弃原型并排比较）、`Test behavior, not implementation`（通过公有接口断言可观测行为与契约，改写或删除锁死内部实现的脆弱测试）。
+  - **防教条与边界护栏**：明确每条规则仅为条件启发而非硬命令——外部公共 API 兼容优先于同波次删旧、有本地先例不硬做多原型、几行小改不硬造脚本，严守既有角色/写授权、人工确认闸门与 `core/soul.md`。
+  - **配套资产**：[`skills/engineering-principles/agents/openai.yaml`](skills/engineering-principles/agents/openai.yaml) 与 [`skills/engineering-principles/references/evaluation.md`](skills/engineering-principles/references/evaluation.md)（覆盖正例、非编程/机械小改跳过负控、1–3 条选择性与外部兼容/本地先例/审批红线边界用例及 5 项 Rubric）。
+- **注册、全仓同步与构建**：
+  - 更新 [`registry/skills.yaml`](registry/skills.yaml)（v30）：注册 `engineering-principles`（`source: maintained`、`category: development`、`capability_layer: coding`），主包自维护 Skill 由 **14 项增至 15 项**（全仓零 Git submodule）。
+  - 同步更新 [`skills/skill-composer/SKILL.md`](skills/skill-composer/SKILL.md)（3-Tier Suite Map 14 → 15 / Tier 1 12 → 13）、[`README.md`](README.md)、[`skills/README.md`](skills/README.md)、[`docs/distribution.md`](docs/distribution.md)、[`docs/skill-lifecycle.md`](docs/skill-lifecycle.md)、[`registry/pruning.md`](registry/pruning.md)、[`plugins/oydodo-skills/README.md`](plugins/oydodo-skills/README.md)、[`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)、`plugins/oydodo-skills/{plugin.json,.claude-plugin/plugin.json,.codex-plugin/plugin.json}` 描述及 [`tests/core-routing.md`](tests/core-routing.md)。
+  - 通过 `scripts/build_plugins.py --write` 重建 15 项自维护主包的 `plugins/oydodo-skills/`（`v0.1.44` → `v0.1.45`）与 `.agents/` 镜像；不新增代理子串/行数单测。
+- 未验证：本次本地验证仅覆盖构建（`--write`）、镜像一致性校验（`--check`）、版本递增门禁（`--check-release-bump main`）、全量机械单元测试与三端 ZIP 打包；独立 Codex 红队复审、多客户端冷启动真实触发与实效、GitHub Release 发布与本机四端同步均未验证（`unverified`）。
+
 ## [0.1.44] - 2026-12-22
 
 ### Changed — 真减法原地精简 3 个重型 Skill 正文，并移除已退订的外部 Skill `technical-documentation`
