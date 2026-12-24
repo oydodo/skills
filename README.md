@@ -18,6 +18,55 @@
 
 常驻 Soul 提供认识、实践校验、涌现与边界的总视角；独立判断约束**判断是否可靠**，关键问题推理负责**识别主要矛盾、辨析主次并解释关键判断依据**。其余能力按任务选取，不强制每次都经过澄清、分析、开发、审查、写作的完整流程。
 
+## 三层能力分工（L1 通用底座 / L2 工程方法论 / L3 手动重流程）
+
+```mermaid
+flowchart TD
+    subgraph L1["第一层（L1）· 价值观与通用认知底座 · auto 自动识别"]
+        direction TB
+        L1_SOUL["`常驻底色 · core/soul.md
+三源融合（矛盾论/实践论 · 道德经 · 涌现），开局注入`"]:::std
+        L1_SELF["`自维护通用自动触发 Skill 分组
+判断与推理：independent-judgment / crux-first-reasoning / interview-me
+探路与调研：scout / research / codegraph / external-tools
+写作与视图：crux-first-writing / direct-prose / inline-visual
+编排与治理：skill-composer / evolve-agent-rules / subagent-delegation
+（注：context-audit 仅显式手动/定时）`"]:::std
+        L1_EXT["`外部常驻互补栈（registry/external.yaml，原生安装）
+ponytail（默认常驻）· mattpocock 7 项白名单 · visual-explainer · 2 项写作上游`"]:::std
+        L1_SOUL ~~~ L1_SELF ~~~ L1_EXT
+    end
+
+    subgraph L2["第二层（L2）· 基础工程方法论 · engineering-principles · 编程场景 auto"]
+        direction TB
+        L2_SCOPE["`跨四端（含 Pi）自包含分发 · 零依赖 pstack
+非平凡编码/架构/重构/迁移/测试触发，每次仅激活 1–3 条`"]:::std
+        L2_G1["`组 1 · 数据、类型与边界（5 条）
+数据结构先行 · 领域建模 · 系统边界校验 · 静态类型约束 · 降低读者负载`"]:::std
+        L2_G2["`组 2 · 演进、可靠与杠杆（5 条）
+先造可重跑工具 · 幂等收敛 · 可验证小步排序 · 内调方同波迁移删旧 · 阶段边界终态收敛`"]:::std
+        L2_G3["`组 3 · 体验、探索与测试（3 条）
+体验优先 · 无先例并排 2–3 原型 · 测试可观测行为而非内部实现`"]:::std
+        L2_SCOPE ~~~ L2_G1 ~~~ L2_G2 ~~~ L2_G3
+    end
+
+    subgraph L3["第三层（L3）· pstack 完整 24 路由 + 60 命令 · 显式手动触发"]
+        direction TB
+        L3_OFF["`默认全端关闭自动启用（零常驻税）`"]:::muted
+        L3_MANUAL["`需要完整原版或重型流程时手动触发
+/poteto-mode · /sharpen · /reframe · /principle-*`"]:::muted
+        L3_OFF --> L3_MANUAL
+    end
+
+    L1 -->|"非平凡编码 / 设计 / 迁移 / 测试"| L2
+    L2 -.->|"需要完整原版重型流程时显式手敲"| L3
+
+    classDef std fill:transparent,stroke:#64748b,stroke-width:1px
+    classDef muted fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:3 3
+```
+
+*三层定位严格互补、绝不越层重复：L1 管跨领域认识与协作边界，L2 仅在非平凡编程决策中按需激活互补工程启发（跳过非编程与机械小改），L3 默认静默以保零常驻上下文开销。*
+
 ## 怎么组织：自维护主包与外部清单分离
 
 ```mermaid
