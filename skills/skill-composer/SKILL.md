@@ -7,11 +7,11 @@ description: "Compose 2+ skill stages when a request genuinely spans distinct ca
 
 **Goal:** Assemble the smallest sequence of existing skills needed to close a multi-stage gap—one stage at a time with explicit handoffs—and exit composition the moment one atomic skill can finish the job.
 
-## 3-Tier Suite Map (14 Maintained Skills + Optional External Handoffs)
+## 3-Tier Suite Map (15 Maintained Skills + Optional External Handoffs)
 
 - **Tier 3 · Meta-Composer (this skill):** `skill-composer` — multi-layer gap → minimal stage chain → atomic handoff.
 - **Tier 2 · Middle Hard Pipeline:** `evolve-agent-rules` — agent-instruction behavioral change → Light Path or Full 5-Step Pipeline → Human Decision Gate (delegates instruction craft to `writing-for-agents` if installed, otherwise applies craft directly; delegates visuals to `inline-visual`; loads `references/blinded-check.md` on demand for authorized high-reach verification).
-- **Tier 1 · Maintained Atomic Building Blocks (12):**
+- **Tier 1 · Maintained Atomic Building Blocks (13):**
   - *Judgment & Framing:*
     - Unchecked premise / dubious directive → `independent-judgment` → evidence-backed pushback or scoped go-ahead.
     - Dominant constraint / root-cause tradeoff → `crux-first-reasoning` → crux verdict + flip conditions.
@@ -21,6 +21,7 @@ description: "Compose 2+ skill stages when a request genuinely spans distinct ca
     - External facts / tool evaluation → `research` → cited both-sides Markdown note.
     - Optional heavy external software awareness (uninstalled by default) → `external-tools` → read-only availability check + user-consented CLI/app guidance (e.g. `craft-anything`).
   - *Coding & Structure:*
+    - Non-trivial code/architecture/type/boundary/migration/idempotency craft → `engineering-principles` → 1–3 governing software heuristics applied cleanly.
     - Cross-file call graph / blast radius → `codegraph` → structural impact map (when local tool/index exists).
   - *Agent Quality:*
     - Explicit repo context / check audit → `context-audit` *(manual/scheduled)* → read-only 3-bucket action list.

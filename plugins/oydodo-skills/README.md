@@ -1,16 +1,70 @@
 # oydodo Skills Plugin
 
-**One Plugin, fourteen self-maintained Skills, plus one always-on Soul (`core/soul.md`).** Individual `skills/<name>/SKILL.md` entrypoints remain intact. This is not a merged umbrella Skill or a mandatory fourteen-step workflow. External third-party plugins and upstream skills intended for native installation are tracked separately in [`registry/external.yaml`](../../registry/external.yaml), while optional heavy external software kept uninstalled by default is cataloged in [`skills/external-tools/SKILL.md`](skills/external-tools/SKILL.md).
+**One Plugin, fifteen self-maintained Skills, plus one always-on Soul (`core/soul.md`).** Individual `skills/<name>/SKILL.md` entrypoints remain intact. This is not a merged umbrella Skill or a mandatory fifteen-step workflow. External third-party plugins and upstream skills intended for native installation are tracked separately in [`registry/external.yaml`](../../registry/external.yaml), while optional heavy external software kept uninstalled by default is cataloged in [`skills/external-tools/SKILL.md`](skills/external-tools/SKILL.md).
 
 **Formal release history & Claude handoff:** see the bundled [CHANGELOG.md](CHANGELOG.md). It preserves design decisions, Soul vs on-demand Skill boundaries, and actual deployment/test limits. Read it when onboarding or reviewing changes; it is **not** injected on every session.
 
-This is a **skills-only** Agent Plugin using root `plugin.json` and a backward-compatible `.codex-plugin/plugin.json`. All fourteen maintained Skill contents and references are included directly: Git submodules are NOT required by consumers. The plugin has no connected MCP server or secrets. The bundled [CodeGraph Skill](skills/codegraph/SKILL.md) and [External Tools Skill](skills/external-tools/SKILL.md) are guidance for separately installed tools (the latter keeping heavy external software like `craft-anything` uninstalled by default); neither ever auto-installs executables, creates indexes, or wires global MCP servers. The [inline-visual Skill](skills/inline-visual/SKILL.md) draws lightweight native Mermaid or compact non-card HTML visuals for humans (skipping single-point Q&A, routine receipts, and HTML visuals in Agent-to-Agent traffic, while allowing dense Mermaid source for structural specs), while standalone reports hand off to an optionally installed upstream `visual-explainer` skill (see `registry/external.yaml`) or fall back cleanly to standalone static HTML / structured Markdown. It bundles optional, fail-open **SessionStart / SubagentStart Hooks** for supported local runtimes; web-only installs do not deploy executable hooks.
+This is a **skills-only** Agent Plugin using root `plugin.json` and a backward-compatible `.codex-plugin/plugin.json`. All fifteen maintained Skill contents and references are included directly: Git submodules are NOT required by consumers. The plugin has no connected MCP server or secrets. The bundled [Engineering Principles Skill](skills/engineering-principles/SKILL.md) supplies 11 self-contained foundational software craft heuristics for non-trivial coding, architecture/data/type/boundary design, refactoring, migrations, and idempotent workflows (activating only the 1–3 governing rules and skipping non-coding or trivial edits, while leaving behavior-first testing and throwaway prototyping to optional external `tdd` and `prototype`). The bundled [CodeGraph Skill](skills/codegraph/SKILL.md) and [External Tools Skill](skills/external-tools/SKILL.md) are guidance for separately installed tools (the latter keeping heavy external software like `craft-anything` uninstalled by default); neither ever auto-installs executables, creates indexes, or wires global MCP servers. The [inline-visual Skill](skills/inline-visual/SKILL.md) draws lightweight native Mermaid or compact non-card HTML visuals for humans (skipping single-point Q&A, routine receipts, and HTML visuals in Agent-to-Agent traffic, while allowing dense Mermaid source for structural specs), while standalone reports hand off to an optionally installed upstream `visual-explainer` skill (see `registry/external.yaml`) or fall back cleanly to standalone static HTML / structured Markdown. It bundles optional, fail-open **SessionStart / SubagentStart Hooks** for supported local runtimes; web-only installs do not deploy executable hooks.
 
 **Agent quality, governance & explicit-only skills:** `evolve-agent-rules` is the middle-layer two-track governance workflow for behavioral changes to `AGENTS.md`, `SKILL.md`, `core/soul.md`, hooks, registry overrides, or scheduled agent prompts (strictly human-gated; delegates instruction craft to an installed `writing-for-agents` skill or applies those principles directly); `skill-composer` is the ultra-thin top-level meta-skill that dynamically composes 2+ capability layers on demand (degrading cleanly in place for any optional external skill not installed) and exits once down to one atomic skill; `subagent-delegation` is the cross-agent auto-triggered playbook for deciding when to handle tasks directly vs. spawn parallel subagents, downgrading read-only exploration models, and verifying via citations while preserving role and authorization boundaries; `context-audit` is explicit manual or scheduled invocation only for read-only static repo context auditing. Claude's `disable-model-invocation: true` is retained for `context-audit`, and Codex receives `policy.allow_implicit_invocation: false` in its `agents/openai.yaml`. Packaging checks are not proof of Web runtime routing.
 
+## Three-Layer Capability Architecture (L1 / L2 / L3)
+
+```mermaid
+flowchart TD
+    subgraph L1["L1 · Values & General Cognition Base (auto)"]
+        direction TB
+        L1_SOUL["`Always-on Soul · core/soul.md
+Session-start epistemology & boundaries`"]:::std
+        L1_J["`Judgment & Reasoning
+Auto (see bundled list)`"]:::std
+        L1_I["`Exploration & Research
+Auto (see bundled list)`"]:::std
+        L1_W["`Writing & Visuals
+Auto (see bundled list)`"]:::std
+        L1_G["`Composition & Governance
+Auto (context-audit manual)`"]:::std
+        L1_EXT["`Optional external allowlist (registry/external.yaml)
+auto_install: false; user-confirmed native install`"]:::std
+        L1_SOUL ~~~ L1_J
+        L1_SOUL ~~~ L1_I
+        L1_J ~~~ L1_W
+        L1_I ~~~ L1_G
+        L1_W ~~~ L1_EXT
+        L1_G ~~~ L1_EXT
+    end
+
+    subgraph L2["L2 · Foundational Engineering Craft · engineering-principles (auto)"]
+        direction TB
+        L2_SCOPE["`Self-contained · .agents / Plugins / Pi
+Auto on non-trivial coding; activates 1-3 rules`"]:::std
+        L2_G1["`Group 1 · Data, Types, Boundaries & Experience (6)
+Foundational data · Domain modeling · Boundaries
+Type discipline · Reader load · Experience first`"]:::std
+        L2_G2["`Group 2 · Evolution, Reliability & Leverage (5)
+Build levers · Idempotency · Verifiable units
+Safe same-wave deletion · Outcome-oriented execution`"]:::std
+        L2_SCOPE ~~~ L2_G1 ~~~ L2_G2
+    end
+
+    subgraph L3["L3 · Optional Heavy External Command Packs (explicit manual)"]
+        direction TB
+        L3_MANUAL["`Not bundled here; ignored if uninstalled (zero tax)
+Invoked explicitly by the user only when needed`"]:::muted
+    end
+
+    L1 -->|"Non-trivial coding / design / migration / idempotency"| L2
+    L2 -.->|"Explicit manual invocation when needed"| L3
+
+    classDef std fill:transparent,stroke:#64748b,stroke-width:1px
+    classDef muted fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:3 3
+```
+
+*Strict non-overlapping boundaries: L1 governs cross-domain reasoning, gates, and optional allowlisted externals; L2 adds 11 self-contained coding heuristics (skipping non-coding and trivial edits); and L3 stays off until explicitly invoked.*
+
 ## Preferred local Codex / Pi / DSH use: native `.agents`
 
-For **local Codex**, Pi, and DeepSeek Harness, prefer the root [`.agents/skills/`](../../.agents/skills/) generated from the same curated registry (with `.agents/SOUL.md` mirrored from `core/soul.md`). The [portable Agents ZIP](https://github.com/oydodo/skills/releases/latest) can be extracted into a target project or home directory; submodule initialization is not required by consumers. The Plugin remains necessary or useful for ChatGPT Web / Claude Plugin installation and optional Plugin hooks. **Do not install the same 14 Skill names as both native `.agents` and Plugin Skills in one local scope.** DSH may shadow an `.agents` entry with its project `.dsh/skills` copy.
+For **local Codex**, Pi, and DeepSeek Harness, prefer the root [`.agents/skills/`](../../.agents/skills/) generated from the same curated registry (with `.agents/SOUL.md` mirrored from `core/soul.md`). The [portable Agents ZIP](https://github.com/oydodo/skills/releases/latest) can be extracted into a target project or home directory; submodule initialization is not required by consumers. The Plugin remains necessary or useful for ChatGPT Web / Claude Plugin installation and optional Plugin hooks. **Do not install the same 15 Skill names as both native `.agents` and Plugin Skills in one local scope.** DSH may shadow an `.agents` entry with its project `.dsh/skills` copy.
 
 ## Alternative Plugin installation on ChatGPT desktop (macOS)
 
@@ -36,7 +90,7 @@ For account-level deployment across ChatGPT surfaces (not just local desktop), a
 1. Open **Admin → Plugins → Add → Import marketplace**.
 2. Set **Source** to `https://github.com/oydodo/skills`; leave **Path** blank because `.agents/plugins/marketplace.json` is at the repository root. Use branch `main` for updates.
 3. Import and review the **single** `oydodo-skills` plugin. Set its **Installation policy** to **Installed** for the intended eligible roles, or let users install this single plugin from the workspace directory.
-4. Open a new ChatGPT conversation and confirm that the fourteen self-maintained Skills are available. Workspace policy and product eligibility still apply.
+4. Open a new ChatGPT conversation and confirm that the fifteen self-maintained Skills are available. Workspace policy and product eligibility still apply.
 
 The plugin bundles no MCP servers, so it does not opt into the MCP-related **Desktop only** restriction. GitHub workspace marketplaces can sync updates automatically (typically daily). The user subsequently confirmed ChatGPT Web import, and a Web conversation demonstrated `grilling` activation. Future sync cadence and iOS support still depend on workspace policy and product availability.
 
@@ -44,17 +98,17 @@ Official docs: [Plugin management — GitHub import](https://learn.chatgpt.com/d
 
 ## Claude Web and Claude Code — one-plugin distribution
 
-The **same fourteen independent `skills/<name>/SKILL.md` files** are compatible with
+The **same fifteen independent `skills/<name>/SKILL.md` files** are compatible with
 Claude. Claude uses `.claude-plugin/plugin.json` while ChatGPT uses the existing
 `plugin.json` / `.codex-plugin/plugin.json`; no forked Skill content is needed.
 
 ### Claude Web (Pro / Max / Team / Enterprise)
 
-**Recommended: import the repository marketplace once, not fourteen individual Skills or repeated ZIPs.**
+**Recommended: import the repository marketplace once, not fifteen individual Skills or repeated ZIPs.**
 
 1. In Claude Web, open **Customize → Plugins → Add → Add marketplace → Add from a repository** (UI labels may differ by rollout).
 2. Enter `oydodo/skills` or `https://github.com/oydodo/skills`; add the marketplace, then add the single `oydodo-skills` plugin.
-3. Open a new Claude chat. Use `/` or the chat `+` menu to inspect the fourteen self-maintained Skills. Avoid having duplicate old standalone skills enabled.
+3. Open a new Claude chat. Use `/` or the chat `+` menu to inspect the fifteen self-maintained Skills. Avoid having duplicate old standalone skills enabled.
 
 The [Claude personal marketplace guide](https://support.claude.com/en/articles/13837440-use-plugins-in-claude) explicitly supports Git repositories on github.com. The repository-backed path simplifies updates, but **the cadence and automatic refresh of personal-marketplace installs have not been verified on this account**. Do not describe every push as an automatic install/update.
 
@@ -93,7 +147,7 @@ Docs: [Use plugins in Claude](https://support.claude.com/en/articles/13837440-us
 
 The [publishing workflow](../../.github/workflows/publish-plugins.yml)
 regenerates both platform distributions from the curated registry,
-the always-on Soul (`core/soul.md`), and the fourteen self-maintained Skills (two reasoning cores, `interview-me`, `scout`, `research`, `crux-first-writing`, `direct-prose`, `inline-visual`, the CodeGraph adapter, the `external-tools` directory, explicit-only `context-audit`, `subagent-delegation`, `evolve-agent-rules`, and `skill-composer`; source-only editing rules live in [`AGENTS.md`](../../AGENTS.md)). External plugins and upstream skills are tracked separately in [`registry/external.yaml`](../../registry/external.yaml).
+the always-on Soul (`core/soul.md`), and the fifteen self-maintained Skills (two reasoning cores, `interview-me`, `scout`, `research`, `crux-first-writing`, `direct-prose`, `inline-visual`, foundational `engineering-principles`, the CodeGraph adapter, the `external-tools` directory, explicit-only `context-audit`, `subagent-delegation`, `evolve-agent-rules`, and `skill-composer`; source-only editing rules live in [`AGENTS.md`](../../AGENTS.md)). External plugins and upstream skills are tracked separately in [`registry/external.yaml`](../../registry/external.yaml).
 
 On a selected source change, the workflow:
 
