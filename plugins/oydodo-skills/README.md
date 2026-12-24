@@ -4,7 +4,7 @@
 
 **Formal release history & Claude handoff:** see the bundled [CHANGELOG.md](CHANGELOG.md). It preserves design decisions, Soul vs on-demand Skill boundaries, and actual deployment/test limits. Read it when onboarding or reviewing changes; it is **not** injected on every session.
 
-This is a **skills-only** Agent Plugin using root `plugin.json` and a backward-compatible `.codex-plugin/plugin.json`. All fifteen maintained Skill contents and references are included directly: Git submodules are NOT required by consumers. The plugin has no connected MCP server or secrets. The bundled [Engineering Principles Skill](skills/engineering-principles/SKILL.md) supplies 13 self-contained foundational software craft heuristics for non-trivial coding, type/boundary design, refactoring, migrations, idempotent workflows, and behavior-first tests (activating only the 1–3 governing rules and skipping non-coding or trivial edits). The bundled [CodeGraph Skill](skills/codegraph/SKILL.md) and [External Tools Skill](skills/external-tools/SKILL.md) are guidance for separately installed tools (the latter keeping heavy external software like `craft-anything` uninstalled by default); neither ever auto-installs executables, creates indexes, or wires global MCP servers. The [inline-visual Skill](skills/inline-visual/SKILL.md) draws lightweight native Mermaid or compact non-card HTML visuals for humans (skipping single-point Q&A, routine receipts, and HTML visuals in Agent-to-Agent traffic, while allowing dense Mermaid source for structural specs), while standalone reports hand off to an optionally installed upstream `visual-explainer` skill (see `registry/external.yaml`) or fall back cleanly to standalone static HTML / structured Markdown. It bundles optional, fail-open **SessionStart / SubagentStart Hooks** for supported local runtimes; web-only installs do not deploy executable hooks.
+This is a **skills-only** Agent Plugin using root `plugin.json` and a backward-compatible `.codex-plugin/plugin.json`. All fifteen maintained Skill contents and references are included directly: Git submodules are NOT required by consumers. The plugin has no connected MCP server or secrets. The bundled [Engineering Principles Skill](skills/engineering-principles/SKILL.md) supplies 11 self-contained foundational software craft heuristics for non-trivial coding, architecture/data/type/boundary design, refactoring, migrations, and idempotent workflows (activating only the 1–3 governing rules and skipping non-coding or trivial edits, while leaving behavior-first testing and throwaway prototyping to optional external `tdd` and `prototype`). The bundled [CodeGraph Skill](skills/codegraph/SKILL.md) and [External Tools Skill](skills/external-tools/SKILL.md) are guidance for separately installed tools (the latter keeping heavy external software like `craft-anything` uninstalled by default); neither ever auto-installs executables, creates indexes, or wires global MCP servers. The [inline-visual Skill](skills/inline-visual/SKILL.md) draws lightweight native Mermaid or compact non-card HTML visuals for humans (skipping single-point Q&A, routine receipts, and HTML visuals in Agent-to-Agent traffic, while allowing dense Mermaid source for structural specs), while standalone reports hand off to an optionally installed upstream `visual-explainer` skill (see `registry/external.yaml`) or fall back cleanly to standalone static HTML / structured Markdown. It bundles optional, fail-open **SessionStart / SubagentStart Hooks** for supported local runtimes; web-only installs do not deploy executable hooks.
 
 **Agent quality, governance & explicit-only skills:** `evolve-agent-rules` is the middle-layer two-track governance workflow for behavioral changes to `AGENTS.md`, `SKILL.md`, `core/soul.md`, hooks, registry overrides, or scheduled agent prompts (strictly human-gated; delegates instruction craft to an installed `writing-for-agents` skill or applies those principles directly); `skill-composer` is the ultra-thin top-level meta-skill that dynamically composes 2+ capability layers on demand (degrading cleanly in place for any optional external skill not installed) and exits once down to one atomic skill; `subagent-delegation` is the cross-agent auto-triggered playbook for deciding when to handle tasks directly vs. spawn parallel subagents, downgrading read-only exploration models, and verifying via citations while preserving role and authorization boundaries; `context-audit` is explicit manual or scheduled invocation only for read-only static repo context auditing. Claude's `disable-model-invocation: true` is retained for `context-audit`, and Codex receives `policy.allow_implicit_invocation: false` in its `agents/openai.yaml`. Packaging checks are not proof of Web runtime routing.
 
@@ -12,50 +12,47 @@ This is a **skills-only** Agent Plugin using root `plugin.json` and a backward-c
 
 ```mermaid
 flowchart TD
-    subgraph L1["Layer 1 (L1) · Values & General Cognition Base · auto"]
+    subgraph L1["L1 · Values & General Cognition Base (auto)"]
         direction TB
         L1_SOUL["`Always-on Soul · core/soul.md
-Session-start epistemology, empiricism, emergence & boundary rules`"]:::std
-        L1_SELF["`Self-maintained general auto-triggered Skill groups
-Judgment & Reasoning: independent-judgment / crux-first-reasoning / interview-me
-Exploration & Research: scout / research / codegraph / external-tools
-Writing & Visuals: crux-first-writing / direct-prose / inline-visual
-Composition & Governance: skill-composer / evolve-agent-rules / subagent-delegation
-(context-audit stays explicit manual/scheduled only)`"]:::std
-        L1_EXT["`External complementary stack (registry/external.yaml, native install)
-ponytail (default on) · mattpocock 7-skill allowlist · visual-explainer · 2 writing upstreams`"]:::std
+Session-start epistemology, empiricism & boundaries`"]:::std
+        L1_SELF["`Self-maintained general Skills (auto; context-audit manual)
+Judgment & Reasoning: independent-judgment · crux-first-reasoning · interview-me
+Exploration & Research: scout · research · codegraph · external-tools
+Writing & Visuals: crux-first-writing · direct-prose · inline-visual
+Composition & Governance: skill-composer · evolve-agent-rules · subagent-delegation`"]:::std
+        L1_EXT["`Optional external allowlist (registry/external.yaml)
+auto_install: false; user-confirmed native install only`"]:::std
         L1_SOUL ~~~ L1_SELF ~~~ L1_EXT
     end
 
-    subgraph L2["Layer 2 (L2) · Foundational Engineering Craft · engineering-principles · auto on coding"]
+    subgraph L2["L2 · Foundational Engineering Craft · engineering-principles (coding auto)"]
         direction TB
-        L2_SCOPE["`Self-contained across all 4 surfaces (incl. Pi) · zero pstack dependency
-Activates only 1-3 governing rules on non-trivial code, design, migration, or tests`"]:::std
-        L2_G1["`Group 1 · Data, Types & Boundaries (5)
-Foundational data first · Model the domain · Boundary discipline · Type-system discipline · Minimize reader load`"]:::std
+        L2_SCOPE["`Self-contained · distributed via .agents, Plugins & Pi
+Activates 1-3 governing rules on non-trivial code, design, migration, or idempotency`"]:::std
+        L2_G1["`Group 1 · Data, Types, Boundaries & Experience (6)
+Foundational data first · Model the domain · Boundary discipline
+Type-system discipline · Minimize reader load · Experience first`"]:::std
         L2_G2["`Group 2 · Evolution, Reliability & Leverage (5)
-Build the lever · Idempotent operations · Sequence verifiable units · Migrate callers & delete legacy APIs · Outcome-oriented execution`"]:::std
-        L2_G3["`Group 3 · Experience, Exploration & Testing (3)
-Experience first · Exhaust the design space · Test behavior, not implementation`"]:::std
-        L2_SCOPE ~~~ L2_G1 ~~~ L2_G2 ~~~ L2_G3
+Build the lever · Idempotent operations · Sequence verifiable units
+Safe same-wave legacy deletion · Outcome-oriented execution`"]:::std
+        L2_SCOPE ~~~ L2_G1 ~~~ L2_G2
     end
 
-    subgraph L3["Layer 3 (L3) · Full pstack (24 routes + 60 commands) · explicit manual"]
+    subgraph L3["L3 · Optional Heavy External Command Packs (explicit manual)"]
         direction TB
-        L3_OFF["`Auto-enable disabled on all surfaces by default (zero always-on tax)`"]:::muted
-        L3_MANUAL["`Manually invoked only when full heavy workflows are needed
-/poteto-mode · /sharpen · /reframe · /principle-*`"]:::muted
-        L3_OFF --> L3_MANUAL
+        L3_MANUAL["`Disabled for auto-activation by default (zero always-on tax)
+Invoked explicitly by the user only when full heavy workflows are needed`"]:::muted
     end
 
-    L1 -->|"Non-trivial coding / design / migration / tests"| L2
+    L1 -->|"Non-trivial coding / design / migration / idempotency"| L2
     L2 -.->|"Explicit manual invocation for heavy workflows"| L3
 
     classDef std fill:transparent,stroke:#64748b,stroke-width:1px
     classDef muted fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:3 3
 ```
 
-*Strict non-overlapping boundaries: L1 governs cross-domain reasoning and gates, L2 adds 13 complementary coding heuristics (skipping non-coding and trivial edits), and L3 stays off until explicitly invoked.*
+*Strict non-overlapping boundaries: L1 governs cross-domain reasoning, gates, and optional allowlisted externals; L2 adds 11 self-contained coding heuristics (skipping non-coding and trivial edits); and L3 stays off until explicitly invoked.*
 
 ## Preferred local Codex / Pi / DSH use: native `.agents`
 

@@ -22,50 +22,47 @@
 
 ```mermaid
 flowchart TD
-    subgraph L1["第一层（L1）· 价值观与通用认知底座 · auto 自动识别"]
+    subgraph L1["L1 · 价值观与通用认知底座（auto）"]
         direction TB
         L1_SOUL["`常驻底色 · core/soul.md
-三源融合（矛盾论/实践论 · 道德经 · 涌现），开局注入`"]:::std
-        L1_SELF["`自维护通用自动触发 Skill 分组
-判断与推理：independent-judgment / crux-first-reasoning / interview-me
-探路与调研：scout / research / codegraph / external-tools
-写作与视图：crux-first-writing / direct-prose / inline-visual
-编排与治理：skill-composer / evolve-agent-rules / subagent-delegation
-（注：context-audit 仅显式手动/定时）`"]:::std
-        L1_EXT["`外部常驻互补栈（registry/external.yaml，原生安装）
-ponytail（默认常驻）· mattpocock 7 项白名单 · visual-explainer · 2 项写作上游`"]:::std
+三源融合，开局注入`"]:::std
+        L1_SELF["`自维护通用 Skill（auto，context-audit 手动）
+判断/推理：independent-judgment · crux-first-reasoning · interview-me
+探路/调研：scout · research · codegraph · external-tools
+写作/视图：crux-first-writing · direct-prose · inline-visual
+编排/治理：skill-composer · evolve-agent-rules · subagent-delegation`"]:::std
+        L1_EXT["`可选外部白名单（registry/external.yaml）
+auto_install: false，用户确认后按端原生安装`"]:::std
         L1_SOUL ~~~ L1_SELF ~~~ L1_EXT
     end
 
-    subgraph L2["第二层（L2）· 基础工程方法论 · engineering-principles · 编程场景 auto"]
+    subgraph L2["L2 · 基础工程方法论 · engineering-principles（编程 auto）"]
         direction TB
-        L2_SCOPE["`跨四端（含 Pi）自包含分发 · 零依赖 pstack
-非平凡编码/架构/重构/迁移/测试触发，每次仅激活 1–3 条`"]:::std
-        L2_G1["`组 1 · 数据、类型与边界（5 条）
-数据结构先行 · 领域建模 · 系统边界校验 · 静态类型约束 · 降低读者负载`"]:::std
+        L2_SCOPE["`完全自包含 · 随主包跨平台分发（.agents / Plugin / Pi）
+非平凡编码/架构/迁移/幂等场景触发，仅激活 1–3 条`"]:::std
+        L2_G1["`组 1 · 数据、类型、边界与体验（6 条）
+数据结构先行 · 领域建模 · 系统边界校验
+静态类型约束 · 降低读者负载 · 体验优先`"]:::std
         L2_G2["`组 2 · 演进、可靠与杠杆（5 条）
-先造可重跑工具 · 幂等收敛 · 可验证小步排序 · 内调方同波迁移删旧 · 阶段边界终态收敛`"]:::std
-        L2_G3["`组 3 · 体验、探索与测试（3 条）
-体验优先 · 无先例并排 2–3 原型 · 测试可观测行为而非内部实现`"]:::std
-        L2_SCOPE ~~~ L2_G1 ~~~ L2_G2 ~~~ L2_G3
+先造可重跑工具 · 幂等收敛 · 可验证小步排序
+安全同波迁移删旧 · 阶段边界终态收敛`"]:::std
+        L2_SCOPE ~~~ L2_G1 ~~~ L2_G2
     end
 
-    subgraph L3["第三层（L3）· pstack 完整 24 路由 + 60 命令 · 显式手动触发"]
+    subgraph L3["L3 · 可选重型外部命令包（显式手动触发）"]
         direction TB
-        L3_OFF["`默认全端关闭自动启用（零常驻税）`"]:::muted
-        L3_MANUAL["`需要完整原版或重型流程时手动触发
-/poteto-mode · /sharpen · /reframe · /principle-*`"]:::muted
-        L3_OFF --> L3_MANUAL
+        L3_MANUAL["`默认不常驻、不自动启用（零常驻税）
+仅在需要重型全套工作流时由用户显式手动调用`"]:::muted
     end
 
-    L1 -->|"非平凡编码 / 设计 / 迁移 / 测试"| L2
-    L2 -.->|"需要完整原版重型流程时显式手敲"| L3
+    L1 -->|"非平凡编码 / 设计 / 迁移 / 幂等"| L2
+    L2 -.->|"需要重型全套流程时显式手动调用"| L3
 
     classDef std fill:transparent,stroke:#64748b,stroke-width:1px
     classDef muted fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:3 3
 ```
 
-*三层定位严格互补、绝不越层重复：L1 管跨领域认识与协作边界，L2 仅在非平凡编程决策中按需激活互补工程启发（跳过非编程与机械小改），L3 默认静默以保零常驻上下文开销。*
+*三层定位严格互补、绝不越层重复：L1 管跨领域认识、写作编排与可选外部白名单，L2 仅在非平凡编程决策中按需激活 11 条零重叠工程启发（跳过非编程与机械小改），L3 默认静默以保零常驻上下文开销。*
 
 ## 怎么组织：自维护主包与外部清单分离
 
@@ -129,7 +126,7 @@ flowchart TB
 | [`interview-me`](skills/interview-me/SKILL.md) | 关键需求不明确，贸然执行容易理解错目标 | 缺失信息确实影响下一步或用户显式请求访谈时；压力测试已有计划时，若本机已装外部 `grilling` 则交接，否则直接批判检查 |
 | [`scout`](skills/scout/SKILL.md) | 面对模糊、多轮问题容易过早切票或陷入迷雾，需要边探边收敛并在拍板后原地沉淀 | 多轮模糊问题探路、廓清范围与按需路由；明确小任务或单一访谈/调研不触发 |
 | [`research`](skills/research/SKILL.md) | 基于一手资料开展调研与外部方案评估，等重记录正反两面证据（含否决理由、红线与盲区）并沉淀入库 | 需要一手事实调研、外部工具/模式评估或持久化研究记录时 |
-| [`engineering-principles`](skills/engineering-principles/SKILL.md) | 写代码、定类型/数据结构/边界、重构、迁移、幂等流程或写/审测试时，单轮省事会静默累积工程债，而机械全套套用又会拖慢交付 | 第二层基础工程方法论：仅在非平凡编码、架构/类型/边界设计、重构、API 迁移、幂等流程或编写/审查测试时自动触发，按需激活真正支配当前决策的 1–3 条互补工程启发（共 13 条，与第一层 `core/soul.md` 零重复、完全自包含不依赖本机 `pstack`）；跳过非编程任务与简单机械小改 |
+| [`engineering-principles`](skills/engineering-principles/SKILL.md) | 写代码、定类型/数据结构/边界、重构、迁移或做幂等流程时，单轮省事会静默累积工程债，而机械全套套用又会拖慢交付 | 第二层基础工程方法论：仅在非平凡编码、架构/数据/类型/边界设计、重构、API 迁移或幂等流程时自动触发，按需激活真正支配当前决策的 1–3 条零重叠工程启发（共 11 条，完全自包含，行为测试与多原型探索继续交由外部 `tdd`/`prototype`）；跳过非编程任务与简单机械小改 |
 | [`codegraph`](skills/codegraph/SKILL.md) | 从已有代码中追踪跨文件调用、影响范围和受影响测试 | 本地 CodeGraph 索引和 CLI/MCP 可用时，开展复杂代码结构分析；环境不具备时降级 |
 | [`external-tools`](skills/external-tools/SKILL.md) | 某些重型外部软件平时不该常装，但遇到对应场景时希望 Agent 知道它的存在与用法边界（首批收录 `storytold/craft-anything`），且避免每发现一个工具就多占一个主包 Skill 名额 | 拆解/逆向观测网页、桌面应用、游戏或二进制行为，或询问这类重型任务的外部专项工具时触发；始终先只读检测、经用户明确同意后再装或临时运行，严禁静默安装或挂成全局常驻 MCP；常规编码与普通网页开发跳过 |
 | [`inline-visual`](skills/inline-visual/SKILL.md) | 向人讲清多维关系、架构边界、状态流转或多方案取舍时，纯文字墙难以扫读 | 面向人解释复杂结构与多方案对比时主动触发（默认原生 Mermaid，布局受限时退至紧凑非卡片静态 HTML）；跳过单点简答与 Agent 间 HTML 视图（Agent 间传递结构规格可直接发高密度 Mermaid 源码，日常短回执保持纯文本）；整页报告若装有外部 `visual-explainer` 则交接，否则直接输出静态 HTML 或结构化 Markdown |

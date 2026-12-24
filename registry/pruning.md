@@ -15,7 +15,7 @@
 
 ## 本轮取舍与保留边界
 
-- **新增第二层基础软件工程方法论自动触发 Skill `engineering-principles`（主包 14 → 15，归入 `development` / `coding`）**：按三层架构分工，第一层（`core/soul.md` + 现有判断/推理/写作/编排 Skill + 常驻 `ponytail` + `mattpocock` 白名单）保持零改动，第三层（本机 `pstack` 完整 24 路由 + 60 命令）保持手动触发（三端默认停用自动加载），第二层由自包含、跨端跨语言通用的 `engineering-principles` 承接 13 条与第一层真正互补的软件工程硬工艺启发（数据结构先行、领域建模、系统边界校验、静态类型约束、降低读者负载、造可重跑工具、幂等收敛、可验证小单元排序、内调方同波次迁移删旧、明确阶段边界下目标态收敛、体验优先、无先例并排原型、测试行为而非实现），按需仅激活 1–3 条并附防教条/防越权护栏，跳过非编程任务与简单机械小改，不依赖本机是否安装 `pstack`。
+- **新增第二层基础软件工程方法论自动触发 Skill `engineering-principles`（主包 14 → 15，归入 `development` / `coding`）**：按三层架构分工，L1（`core/soul.md` + 现有通用认知/写作/编排/治理 Skill + `registry/external.yaml` 可选外部白名单）保持零改动，L3（可选重型外部命令包）默认保持显式手动触发（零常驻税），L2 由完全自包含、随主包跨平台分发的 `engineering-principles` 承接 **11 条**真正零重叠的软件工程硬工艺启发（组 1 数据/类型/边界/体验 6 条 + 组 2 演进/可靠/杠杆 5 条）；刻意不收录行为测试（恪守下方“不自维护同类 `behavior-first-testing`”口径，继续交由外部白名单 `tdd`）与多原型探路（避免与外部 `prototype` 争抢自动路由）；按需仅激活 1–3 条并附生产级防教条/防越权护栏（有在途跨版本消费者/滚动发布窗口/回滚兼容/外部契约时保留过渡窗口、非文件 DB/API/云端幂等用幂等键/upsert/状态收敛而不强求本地文件 rename、按任务相称验证或直标 `unverified`），跳过非编程任务与简单机械小改。
 
 - **将上游 Matt `tdd` 纳入 [`registry/external.yaml`](external.yaml) 原生试装（`mattpocock-selected` 6 → 7，主包仍为 14 项零改动）**：不自维护同类 `behavior-first-testing` Skill，避免重复造轮子与新增常驻上下文；先通过 `registry/external.yaml` 的声明式白名单原生试装 `mattpocock/skills` 的 `skills/engineering/tdd`（须经用户明确确认后才在本机安装），继续严禁整仓全装并继续排除 `wayfinder`、`code-review` 等未选项；试装期重点观测上游当前已知摩擦 `#607`（前置询问 seam/mock 边界）与 `#746`（缺少针对琐碎/非 TDD 任务的显式跳过门禁）。
 

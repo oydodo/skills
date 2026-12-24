@@ -21,7 +21,7 @@ description: "Compose 2+ skill stages when a request genuinely spans distinct ca
     - External facts / tool evaluation → `research` → cited both-sides Markdown note.
     - Optional heavy external software awareness (uninstalled by default) → `external-tools` → read-only availability check + user-consented CLI/app guidance (e.g. `craft-anything`).
   - *Coding & Structure:*
-    - Non-trivial code/architecture/type/boundary/migration/test craft → `engineering-principles` → 1–3 governing software heuristics applied cleanly.
+    - Non-trivial code/architecture/type/boundary/migration/idempotency craft → `engineering-principles` → 1–3 governing software heuristics applied cleanly.
     - Cross-file call graph / blast radius → `codegraph` → structural impact map (when local tool/index exists).
   - *Agent Quality:*
     - Explicit repo context / check audit → `context-audit` *(manual/scheduled)* → read-only 3-bucket action list.
