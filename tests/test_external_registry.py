@@ -106,17 +106,9 @@ class ExternalRegistryContractTest(unittest.TestCase):
         main_doc, ext_doc = self.load_registries()
         main_names = {item["name"] for item in main_doc["skills"]}
 
-        ext_names: set[str] = set()
-        for entry in ext_doc["entries"]:
-            for skill in entry["skills"]:
-                ext_names.add(skill["name"])
-                if skill.get("legacy_alias"):
-                    ext_names.add(skill["legacy_alias"])
+        # Reuse the shared validator so boundary_exemptions stay consistent across code and tests.
+        validate_external_boundaries(ROOT, main_doc=main_doc, ext_doc=ext_doc, check_mirrors=True)
 
-        self.assertTrue(
-            main_names.isdisjoint(ext_names),
-            f"Name collision between skills.yaml and external.yaml: {main_names & ext_names}",
-        )
         self.assertTrue(
             main_names.isdisjoint(MIGRATED_EXTERNAL_SKILLS),
             f"Migrated third-party skills still present in registry/skills.yaml: {main_names & MIGRATED_EXTERNAL_SKILLS}",

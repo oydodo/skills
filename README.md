@@ -153,7 +153,7 @@ ChatGPT 的单个 Skill 上传入口不能直接识别包含多个 Skill 的仓�
 
 **可视化分工**：日常面向人解释架构边界、时序/状态流转或多方案取舍使用 [`inline-visual`](skills/inline-visual/SKILL.md)（默认原生 Mermaid，必要时用 ≤150 行零 SVG 非卡片静态 HTML；跳过单点简答与 Agent 间 HTML 视图，Agent 间传递结构规格可直接发高密度 Mermaid 源码，日常短回执保持纯文本）；独立整页报告或演示文稿若本机安装了外部 `visual-explainer`（见 [`registry/external.yaml`](registry/external.yaml)）则交接，否则直接生成干净的静态 HTML 或结构化 Markdown（不声称生成了未创建的文件）。
 
-**显式调用边界与单源硬校验**：主包 4 项 `invocation: manual` Skill（`context-audit`、`skill-composer`、`codegraph`、`external-tools`）以 [`registry/skills.yaml`](registry/skills.yaml) 为唯一真源，`build_plugins.py --check` 与单测强制校验其 `SKILL.md` 的 `disable-model-invocation: true` 与 `agents/openai.yaml` 的 `policy.allow_implicit_invocation: false` 严格一致——**不计入 `auto` 描述上下文预算（模型自动触发列表零占位；显式手动命令仍可被宿主斜杠菜单索引）**；同时强制校验 11 项 `invocation: auto` 的物理上下文预算帽（`auto_budget`：`<= 12` 项、`<= 4,000` 字符）及与 `registry/external.yaml` 的名称/别名/已声明重叠边界；ChatGPT/Claude Web 的实际触发仍须分别验证。
+**显式调用边界与单源硬校验**：主包 4 项 `invocation: manual` Skill（`context-audit`、`skill-composer`、`codegraph`、`external-tools`）以 [`registry/skills.yaml`](registry/skills.yaml) 为唯一真源，`build_plugins.py --check` 与单测强制校验其 `SKILL.md` 的 `disable-model-invocation: true` 与 `agents/openai.yaml` 的 `policy.allow_implicit_invocation: false` 严格一致——**不计入 `auto` 描述预算，仅通过显式手动调用触发**；同时强制校验 11 项 `invocation: auto` 的物理上下文预算帽（`auto_budget`：`<= 12` 项、`<= 4,000` 字符）及与 `registry/external.yaml` 的名称/别名/已声明重叠边界；ChatGPT/Claude Web 的实际触发仍须分别验证。
 
 **CodeGraph 与外部重型软件目录均不自动安装**：[`codegraph`](skills/codegraph/SKILL.md) 只教 Agent 在显式调用且环境可用时使用 [CodeGraph CLI/MCP](https://github.com/colbymchenry/codegraph)，不会自动安装程序、连接 MCP 或创建本地索引；[`external-tools`](skills/external-tools/SKILL.md) 收录默认不装、按需显式查阅的外部重型软件（首批收录 `storytold/craft-anything`），绝不静默安装或将其重型 MCP 挂成全局常驻；Web 对话均不能据此访问本地仓库或软件。
 
