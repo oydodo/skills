@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "oydodo-skills",
   "version": "0.1.46",
-  "description": "Fifteen self-maintained skills (11 auto-triggered across L1 general cognition/collaboration and L2 domain methodology/governance + 4 explicit-only L3 tools: context-audit, skill-composer, codegraph, external-tools) plus an always-on Soul.",
+  "description": "Fifteen self-maintained skills (11 auto-triggered across six domains under an enforced context budget + 4 explicit-only manual tools: context-audit, skill-composer, codegraph, external-tools) plus an always-on Soul.",
   "author": {
     "name": "oydodo",
     "url": "https://github.com/oydodo"
@@ -20,7 +20,7 @@
       "interface": {
         "displayName": "oydodo Skills",
         "shortDescription": "Reasoning, coding and writing",
-        "longDescription": "Always-on Soul (core/soul.md) plus fifteen self-maintained skills organized into three routing tiers: L1 global auto (7: independent-judgment, crux-first-reasoning, interview-me, scout, research, subagent-delegation, inline-visual); L2 domain methodology and safety gate auto (4: engineering-principles, crux-first-writing, direct-prose, evolve-agent-rules); and L3 explicit manual only with zero always-on tax (4: context-audit, skill-composer, codegraph, external-tools). External plugins and upstream skills are tracked separately in registry/external.yaml.",
+        "longDescription": "Always-on Soul (core/soul.md) plus fifteen self-maintained skills organized by registry/skills.yaml orthogonal taxonomy (invocation x domain with enforced auto_budget): invocation:auto (11: independent-judgment, crux-first-reasoning, interview-me, scout, research, engineering-principles, crux-first-writing, direct-prose, inline-visual, subagent-delegation, evolve-agent-rules) and invocation:manual with zero always-on tax (4: context-audit, skill-composer, codegraph, external-tools). External plugins and upstream skills are tracked separately in registry/external.yaml.",
         "developerName": "oydodo",
         "category": "Productivity",
         "defaultPrompt": [

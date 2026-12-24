@@ -1,7 +1,7 @@
 {
   "name": "oydodo-skills",
   "version": "0.1.46",
-  "description": "Fifteen self-maintained, independently triggered skills (11 auto-triggered across L1 general cognition/collaboration and L2 domain methodology/governance + 4 explicit-only L3 tools: context-audit, skill-composer, codegraph, external-tools) plus an always-on Soul.",
+  "description": "Fifteen self-maintained, independently triggered skills (11 auto-triggered across six domains under an enforced context budget + 4 explicit-only manual tools: context-audit, skill-composer, codegraph, external-tools) plus an always-on Soul.",
   "author": {
     "name": "oydodo",
     "url": "https://github.com/oydodo"

@@ -38,8 +38,10 @@ class PortableAgentsTest(unittest.TestCase):
         self.assertFalse((PORTABLE / ".dsh").exists())
 
     def test_cross_harness_invocation_policy_and_resources(self):
-        expected = {entry["name"] for entry in catalog()[1]}
-        manual_only = {"codegraph", "context-audit", "external-tools", "skill-composer"}
+        entries = catalog()[1]
+        expected = {entry["name"] for entry in entries}
+        manual_only = {entry["name"] for entry in entries if entry["invocation"] == "manual"}
+        self.assertTrue(manual_only)
         for name in sorted(manual_only):
             with self.subTest(manual=name):
                 meta = yaml.safe_load(

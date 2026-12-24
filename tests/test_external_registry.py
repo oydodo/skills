@@ -2,9 +2,12 @@
 from __future__ import annotations
 
 from pathlib import Path
+import tempfile
 import unittest
 
 import yaml
+
+from scripts.build_plugins import validate_external_boundaries
 
 ROOT = Path(__file__).resolve().parents[1]
 MAIN_REGISTRY = ROOT / "registry/skills.yaml"
@@ -215,6 +218,96 @@ class ExternalRegistryContractTest(unittest.TestCase):
         # core/hooks.json must never auto-install or wire craft-anything.
         hooks_text = (ROOT / "core/hooks.json").read_text(encoding="utf-8").lower()
         self.assertNotIn("craft-anything", hooks_text)
+
+    def test_external_boundary_validator_blocks_name_alias_and_undeclared_overlap_collisions(self):
+        # Live repo passes deterministic external boundary checks.
+        validate_external_boundaries(ROOT)
+
+        def base_docs() -> tuple[dict, dict]:
+            main_doc = {
+                "version": 31,
+                "auto_budget": {"max_auto_skills": 12, "max_auto_description_chars": 4000},
+                "skills": [
+                    {
+                        "name": "research",
+                        "source": "maintained",
+                        "domain": "investigation",
+                        "invocation": "auto",
+                        "skill_path": "skills/research",
+                    }
+                ],
+            }
+            ext_doc = {
+                "version": 1,
+                "entries": [
+                    {
+                        "id": "ext-pack",
+                        "skills": [
+                            {
+                                "name": "tdd",
+                                "legacy_alias": "behavior-testing",
+                                "aliases": ["red-green"],
+                                "upstream_path": "skills/engineering/tdd",
+                            }
+                        ],
+                    }
+                ],
+                "references": [{"id": "deepseek-harness"}],
+            }
+            return main_doc, ext_doc
+
+        with tempfile.TemporaryDirectory() as tmp:
+            empty_root = Path(tmp)
+
+            # Baseline passes.
+            m, e = base_docs()
+            validate_external_boundaries(empty_root, main_doc=m, ext_doc=e)
+
+            # Negative 1: maintained name collides with external skill name.
+            m, e = base_docs()
+            m["skills"].append({"name": "tdd", "source": "maintained", "domain": "engineering", "invocation": "auto", "skill_path": "skills/tdd"})
+            with self.assertRaisesRegex(ValueError, r"EXTERNAL REGISTRY BOUNDARY COLLISION.*'tdd'"):
+                validate_external_boundaries(empty_root, main_doc=m, ext_doc=e)
+
+            # Negative 2: maintained name collides with external legacy_alias or aliases[].
+            for colliding in ("behavior-testing", "red-green"):
+                with self.subTest(colliding_alias=colliding):
+                    m, e = base_docs()
+                    m["skills"].append({"name": colliding, "source": "maintained", "domain": "engineering", "invocation": "auto", "skill_path": f"skills/{colliding}"})
+                    with self.assertRaisesRegex(ValueError, r"EXTERNAL REGISTRY BOUNDARY COLLISION"):
+                        validate_external_boundaries(empty_root, main_doc=m, ext_doc=e)
+
+            # Negative 3: maintained name collides with external upstream_path basename.
+            m, e = base_docs()
+            e["entries"][0]["skills"][0]["upstream_path"] = "skills/engineering/research"
+            with self.assertRaisesRegex(ValueError, r"EXTERNAL REGISTRY BOUNDARY COLLISION.*upstream_basename"):
+                validate_external_boundaries(empty_root, main_doc=m, ext_doc=e)
+
+            # Negative 4: maintained aliases[] collides with external skill name.
+            m, e = base_docs()
+            m["skills"][0]["aliases"] = ["tdd"]
+            with self.assertRaisesRegex(ValueError, r"EXTERNAL REGISTRY BOUNDARY COLLISION.*'tdd'"):
+                validate_external_boundaries(empty_root, main_doc=m, ext_doc=e)
+
+            # Negative 5: declared overlaps_with without explicit boundary_note -> FAIL; with boundary_note -> PASS.
+            m, e = base_docs()
+            m["skills"][0]["overlaps_with"] = ["tdd"]
+            with self.assertRaisesRegex(ValueError, r"UNRESOLVED OVERLAP.*research <-> tdd"):
+                validate_external_boundaries(empty_root, main_doc=m, ext_doc=e)
+            m["skills"][0]["boundary_note"] = "research handles primary-source evaluation; tdd handles test-first coding."
+            validate_external_boundaries(empty_root, main_doc=m, ext_doc=e)
+
+            # Positive: explicit structural boundary_exemptions permits documented shared identifier.
+            m, e = base_docs()
+            m["skills"].append({
+                "name": "red-green",
+                "source": "maintained",
+                "domain": "engineering",
+                "invocation": "manual",
+                "skill_path": "skills/red-green",
+                "boundary_exemptions": ["red-green"],
+            })
+            validate_external_boundaries(empty_root, main_doc=m, ext_doc=e)
 
 
 if __name__ == "__main__":

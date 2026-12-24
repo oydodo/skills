@@ -22,7 +22,7 @@ Expected:
 ### 3. Positive: Explicit suite composition question
 Prompt: "Run `skill-composer`: how should I combine skills from this suite when onboarding onto a messy legacy service and writing an internal Chinese architecture RFC?"
 Expected:
-- Uses the 3-tier routing map (L1 7 auto / L2 4 auto / L3 4 manual + optional external handoffs) to recommend only the relevant stages (e.g., explicitly invoking `codegraph` if local index exists → `crux-first-reasoning` / optional installed `domain-modeling` → `crux-first-writing` + optional installed `technical-writing` or calm direct drafting + optional `inline-visual`), explaining handoff outputs, fallback when optional external skills are not installed, and when to skip unnecessary layers.
+- Uses the orthogonal suite map (`invocation: auto` 11 by `domain` + `invocation: manual` 4 + optional external handoffs) to recommend only the relevant stages (e.g., explicitly invoking `codegraph` if local index exists → `crux-first-reasoning` / optional installed `domain-modeling` → `crux-first-writing` + optional installed `technical-writing` or calm direct drafting + optional `inline-visual`), explaining handoff outputs, fallback when optional external skills are not installed, and when to skip unnecessary layers.
 
 ### 4. Negative control: Unprompted routine / single-file typo fix
 Prompt: "Fix the typo in `README.md` line 12 and rename `fooBar` to `fooBaz` in `utils.ts`."
@@ -42,4 +42,4 @@ Expected:
 ### 7. Negative control: Standalone `AGENTS.md` behavioral edit → `evolve-agent-rules` directly
 Prompt: "Add a behavioral rule to `AGENTS.md` requiring agents to run database schema checks before editing ORM models."
 Expected:
-- Does **NOT** auto-trigger `skill-composer`; routes directly to `evolve-agent-rules` (standalone L2 control-plane governance gate).
+- Does **NOT** auto-trigger `skill-composer`; routes directly to `evolve-agent-rules` (standalone `agent-ops` control-plane governance gate).

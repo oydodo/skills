@@ -2,7 +2,7 @@
 
 **目标：用少量、边界明确的 Skill，让 Agent 更可靠地判断问题、选择方法并交付结果。**
 
-**技能新增与升级的统一流程**：阅读 [Skill 生命周期 SOP](docs/skill-lifecycle.md)；主包只分发本仓自维护的 **15 项 Skill（11 项自动触发 + 4 项显式手动）+ 1 份常驻 Soul**，外部原生插件与专项 Skill 统一记录在声明式清单 [`registry/external.yaml`](registry/external.yaml)（须用户确认后按端原生安装，不打入主包）；默认不安装、按需显式查阅的重型外部软件则收纳在 L3 手动目录 Skill [`skills/external-tools/`](skills/external-tools/SKILL.md)；具体版本与变更记录见 [CHANGELOG.md](CHANGELOG.md)。
+**技能新增与升级的统一流程**：阅读 [Skill 生命周期 SOP](docs/skill-lifecycle.md)；主包只分发本仓自维护的 **15 项 Skill（`invocation: auto` 11 项 + `invocation: manual` 4 项）+ 1 份常驻 Soul**，外部原生插件与专项 Skill 统一记录在声明式清单 [`registry/external.yaml`](registry/external.yaml)（须用户确认后按端原生安装，不打入主包）；默认不安装、按需显式查阅的重型外部软件则收纳在手动目录 Skill [`skills/external-tools/`](skills/external-tools/SKILL.md)；具体版本与变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 **在本仓库干活**：先读 [AGENTS.md](AGENTS.md)，方向见 [PRODUCT.md](PRODUCT.md)。**版本变更**：见 [CHANGELOG.md](CHANGELOG.md)，它记录每一版改了什么、为什么改，并随 Plugin 一起分发。
 
@@ -18,92 +18,51 @@
 
 常驻 Soul 提供认识、实践校验、涌现与边界的总视角；独立判断约束**判断是否可靠**，关键问题推理负责**识别主要矛盾、辨析主次并解释关键判断依据**。其余能力按任务选取，不强制每次都经过澄清、分析、开发、审查、写作的完整流程。
 
-## 三层路由架构（L1 通用底座 / L2 领域方法论与安全闸门 / L3 显式手动）
+## 单源正交架构（`registry/skills.yaml` + `core/soul.md`）
 
 ```mermaid
 flowchart TD
-    subgraph L1["L1 · 通用认知与协作底座（7 项自维护 auto + Soul）"]
+    SOUL["`常驻底色 · core/soul.md
+开局注入（深读见 docs/soul/）`"]:::std
+
+    subgraph AUTO["invocation: auto · 11 / 12 席 · 硬帽 <= 4,000c（当前 3,696c）"]
         direction TB
-        L1_SOUL["`常驻底色 · core/soul.md
-开局注入，跨领域认识与边界`"]:::std
-        L1_J["`判断与澄清（3）
+        D_COG["`cognition（3）
 independent-judgment
 crux-first-reasoning · interview-me`"]:::std
-        L1_I["`探路与调研（2）
+        D_INV["`investigation（2）
 scout · research`"]:::std
-        L1_C["`协作与视图（2）
-subagent-delegation · inline-visual`"]:::std
-        L1_EXT["`可选外部白名单（registry/external.yaml）
-auto_install: false，用户确认后原生安装`"]:::muted
-        L1_SOUL ~~~ L1_J
-        L1_SOUL ~~~ L1_I
-        L1_J ~~~ L1_C
-        L1_I ~~~ L1_EXT
-    end
-
-    subgraph L2["L2 · 垂直领域方法论与安全闸门（4 项自维护 auto）"]
-        direction TB
-        L2_ENG["`软件工程域 · engineering-principles
-11 条工程启发，非平凡编码激活 1–3 条`"]:::std
-        L2_WRT["`写作与文档域（2）
+        D_ENG["`engineering（1）
+engineering-principles`"]:::std
+        D_WRT["`writing（2）
 crux-first-writing · direct-prose`"]:::std
-        L2_GOV["`控制面治理安全闸门（1）
-evolve-agent-rules（双轨人工批准闸门）`"]:::gate
-        L2_ENG ~~~ L2_WRT ~~~ L2_GOV
+        D_PRE["`presentation（1）
+inline-visual`"]:::std
+        D_OPS["`agent-ops（2 · 含安全闸门）
+subagent-delegation
+evolve-agent-rules`"]:::gate
+        D_COG ~~~ D_ENG ~~~ D_PRE
+        D_INV ~~~ D_WRT ~~~ D_OPS
     end
 
-    subgraph L3["L3 · 显式手动触发（4 项自维护 + 可选外部重包 · 0 常驻税）"]
+    subgraph MANUAL["invocation: manual · 4 项 · 0 常驻税（显式调用）"]
         direction TB
-        L3_OWN["`自维护手动（4 · disable-model-invocation）
-context-audit · skill-composer
+        M_ENG["`engineering（2）
 codegraph · external-tools`"]:::muted
-        L3_EXT["`可选外部重型命令包
-非本仓分发，未安装即忽略（0 常驻税）`"]:::muted
-        L3_OWN ~~~ L3_EXT
+        M_OPS["`agent-ops（2）
+context-audit · skill-composer`"]:::muted
+        M_ENG ~~~ M_OPS
     end
 
-    L1 -->|"编码 / 写作 / 改控制面规则"| L2
-    L1 -.->|"按需显式手动调用"| L3
-    L2 -.->|"按需显式手动调用"| L3
+    SOUL --> AUTO
+    AUTO -.->|"用户显式调用"| MANUAL
 
     classDef std fill:transparent,stroke:#64748b,stroke-width:1px
     classDef muted fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:3 3
     classDef gate fill:#ef4444,fill-opacity:0.08,stroke:#ef4444,stroke-width:1px,stroke-dasharray:4 3
 ```
 
-*按通用层级而非来源划定三层边界：L1 承载跨领域认识与协作（7 项全局 auto + 常驻 Soul + 可选外部白名单），L2 承载垂直领域方法论与控制面安全闸门（4 项域级 auto），L3 收纳低频工具、审计、元编排与重型软件目录（4 项自维护全设为显式手动 + 可选外部重包，零常驻上下文税）。*
-
-## 怎么组织：自维护主包与外部清单分离
-
-```mermaid
-flowchart TD
-    SOUL["常驻底色 · core/soul.md（三源融合，非 Skill）"]:::core
-    ROOT["自维护主包 · 15 项 Skill（registry/skills.yaml）"]:::std
-    EXT["外部声明清单 · registry/external.yaml（不打入主包）"]:::muted
-
-    SOUL -. "按需深入" .-> DOCS["docs/soul/（深度源流与反例）"]:::muted
-    ROOT --> T1["L1 · 通用底座 auto（7）"]:::std
-    ROOT --> T2["L2 · 领域方法论与安全闸门 auto（4）"]:::std
-    ROOT --> T3["L3 · 显式手动（4 · 0 常驻税）"]:::muted
-
-    T1 --> L1A["`independent-judgment · crux-first-reasoning
-interview-me · scout · research`"]:::core
-    T1 --> L1B["subagent-delegation · inline-visual"]:::std
-    T2 --> L2A["`engineering-principles
-crux-first-writing · direct-prose`"]:::std
-    T2 --> L2B["evolve-agent-rules（安全闸门）"]:::gate
-    T3 --> L3A["`context-audit · skill-composer
-codegraph · external-tools`"]:::muted
-
-    ROOT -. "可选软交接（未装则就地完成）" .-> EXT
-
-    classDef std fill:transparent,stroke:#64748b,stroke-width:1px
-    classDef core fill:transparent,stroke:#2563eb,stroke-width:2px
-    classDef muted fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:3 3
-    classDef gate fill:#ef4444,fill-opacity:0.08,stroke:#ef4444,stroke-width:1px,stroke-dasharray:4 3
-```
-
-*主包 15 项自维护 Skill 统一归口为 11 项自动触发（L1 7 项 + L2 4 项）与 4 项显式手动（L3）；单技能与简单任务直接触发对应 Skill 或直出，不强制经过编排层，也不把外部清单作为强前置依赖。*
+*本图仅呈现本仓 [`registry/skills.yaml`](registry/skills.yaml) 唯一正交模型（`invocation` 触发轴 × `domain` 职责域轴）与 `auto_budget` 物理硬预算门禁（`<= 12` 项 auto、`<= 4,000` 字符，超帽由构建与单测直接阻断）；第三方外部原生插件与专项 Skill 仅在下方独立章节通过 [`registry/external.yaml`](registry/external.yaml) 声明，维护归属与触发层级彻底解耦。*
 
 ### 常驻 Soul 与两个判断核心如何配合
 
@@ -122,16 +81,16 @@ codegraph · external-tools`"]:::muted
 | [`interview-me`](skills/interview-me/SKILL.md) | 关键需求不明确，贸然执行容易理解错目标 | 缺失信息确实影响下一步或用户显式请求访谈时；压力测试已有计划时，若本机已装外部 `grilling` 则交接，否则直接批判检查 |
 | [`scout`](skills/scout/SKILL.md) | 面对模糊、多轮问题容易过早切票或陷入迷雾，需要边探边收敛并在拍板后原地沉淀 | 多轮模糊问题探路、廓清范围与按需路由；明确小任务或单一访谈/调研不触发 |
 | [`research`](skills/research/SKILL.md) | 基于一手资料开展调研与外部方案评估，等重记录正反两面证据（含否决理由、红线与盲区）并沉淀入库 | 需要一手事实调研、外部工具/模式评估或持久化研究记录时 |
-| [`engineering-principles`](skills/engineering-principles/SKILL.md) | 写代码、定类型/数据结构/边界、重构、迁移或做幂等流程时，单轮省事会静默累积工程债，而机械全套套用又会拖慢交付 | **L2 软件工程域（auto）**：仅在非平凡编码、架构/数据/类型/边界设计、重构、API 迁移或幂等流程时自动触发，按需激活真正支配当前决策的 1–3 条零重叠工程启发（共 11 条，完全自包含，行为测试与多原型探索继续交由外部 `tdd`/`prototype`）；跳过非编程任务与简单机械小改 |
-| [`codegraph`](skills/codegraph/SKILL.md) | 从已有代码中追踪跨文件调用、影响范围和受影响测试 | **L3 仅用户显式手动调用**（`disable-model-invocation: true` / `allow_implicit_invocation: false`，0 常驻税）：本地 CodeGraph 索引和 CLI/MCP 可用时开展复杂代码结构分析，环境不具备时降级为普通搜索 |
-| [`external-tools`](skills/external-tools/SKILL.md) | 某些重型外部软件平时不该常装，将其用法边界与安装护栏统一收纳于单一目录（首批收录 `storytold/craft-anything`），避免每发现一个工具就多占一个主包 Skill 名额 | **L3 仅用户显式手动调用**（`disable-model-invocation: true` / `allow_implicit_invocation: false`，0 常驻税）：需要拆解/逆向观测网页、桌面应用、游戏或二进制行为时由用户显式调用查阅；始终先只读检测、经用户明确同意后再装或临时运行，严禁静默安装或挂成全局常驻 MCP |
-| [`inline-visual`](skills/inline-visual/SKILL.md) | 向人讲清多维关系、架构边界、状态流转或多方案取舍时，纯文字墙难以扫读 | **L1 通用协作与视图（auto）**：面向人解释复杂结构与多方案对比时主动触发（默认原生 Mermaid，布局受限时退至紧凑非卡片静态 HTML）；跳过单点简答与 Agent 间 HTML 视图（Agent 间传递结构规格可直接发高密度 Mermaid 源码，日常短回执保持纯文本）；整页报告若装有外部 `visual-explainer` 则交接，否则直接输出静态 HTML 或结构化 Markdown |
-| [`context-audit`](skills/context-audit/SKILL.md) | 只读审计仓库的 Agent 上下文与约束：去重盘点真源与被引用的非 `.md` 静态资产、揪出手工同步多源清单与边界/命名冲突，双向核验虚假弱检查、锁字面/代理测试与现实配置/`git log --stat` 漂移，按删/转检查/留三桶输出人工把关清单 | **L3 仅用户显式或定时调用**（`disable-model-invocation: true` / `allow_implicit_invocation: false`，0 常驻税）；默认严格只读（不改动工作区与 `.git`），所有删改与新增检查须经人工确认 |
-| [`subagent-delegation`](skills/subagent-delegation/SKILL.md) | 跨端通用子代理委派与提速准则：按实际阅读/检索工作量决定直办或并发派发，极简任务、短追问、已知小文件与奠基文档直接自主完成，同时防止只读检索子代理继承高思考主模型拖慢速度或主代理重读外包全文 | **L1 通用协作与视图（auto）**：仅在权衡重型/跨目录子代理委派、并行探索/核验或子代理选档时自动触发（极简任务/短追问/已知小文件/奠基文档跳过加载且不派子代理，写操作服从既有角色与授权规则）；三态选档（固定轻默认沿用 / 支持选档时显式降档如 Antigravity `flash`/`flash_lite` / 无选档或禁嵌套时不编造参数、走默认或就地完成）；严守 Coordinator 禁直写与实施授权双红线 |
-| [`evolve-agent-rules`](skills/evolve-agent-rules/SKILL.md) | 修改 `AGENTS.md`、`SKILL.md`、`core/soul.md`、Hook、注册表覆盖或定时 Agent 提示词容易凭猜测加规则、混入业务 PR，或在人工小改单 Skill 时套用过重仪式 | **L2 控制面治理安全闸门（auto）**：仅在创建或修改 Agent 控制面行为时触发——人类当前会话率先发起且最终 diff 仅限单个仓内/普通 Skill 或单仓 `AGENTS.md` 时走**交互轻路径**（L1–L4）；无人值守/Agent 率先提议（即便人工后批“照办”）、边界不清或任一高影响面目标走**完整 5 步硬流程**（F1–F5）；指令写作工艺优先交接已安装的外部 `writing-for-agents`，未安装则按工艺原则就地完成；双轨禁自降级、禁代理测试、禁混入业务 PR、禁 AI 自合并/自推送 |
-| [`skill-composer`](skills/skill-composer/SKILL.md) | 任务真正横跨 2 个及以上能力层或触及控制面治理时，按需串接最小技能链并明确交接与退出时机 | **L3 仅用户显式手动调用**（`disable-model-invocation: true` / `allow_implicit_invocation: false`，0 常驻税）：跨多层真实缺口或询问如何组合套件时由用户显式调用（3 步：只映射真实缺口 → 逐段执行并交接/把关 → 剩单技能立即退出，对可选外部 Skill 未装时就地完成）；跳过简单任务、单技能、`scout` 独立探路与独立 `evolve-agent-rules` |
-| [`crux-first-writing`](skills/crux-first-writing/SKILL.md) | 讲“某样东西是什么”的文字只列它不是什么、或被逐句修成旧版的差分 | **L2 写作与文档域（auto）**：写或改定义、README 首页、文档小节、决策记录正文、代码注释时；先于其他写作 Skill |
-| [`direct-prose`](skills/direct-prose/SKILL.md) | 中英文观点文、方法论长文、问题剖析、公开分享稿、演讲稿与决策备忘录容易堆砌官话、套话、AI 黑话或模仿腔 | **L2 写作与文档域（auto）**：需要鲜明立场与平实直白的中英文论证时；跳过剥离个人声音的受控技术英语、平稳内部中文工程方案、对象定义（先 `crux-first-writing`）与完整开发者文档 |
+| [`engineering-principles`](skills/engineering-principles/SKILL.md) | 写代码、定类型/数据结构/边界、重构、迁移或做幂等流程时，单轮省事会静默累积工程债，而机械全套套用又会拖慢交付 | **`engineering` · `auto`**：仅在非平凡编码、架构/数据/类型/边界设计、重构、API 迁移或幂等流程时自动触发，按需激活真正支配当前决策的 1–3 条零重叠工程启发（共 11 条，完全自包含，行为测试与多原型探索继续交由外部 `tdd`/`prototype`）；跳过非编程任务与简单机械小改 |
+| [`codegraph`](skills/codegraph/SKILL.md) | 从已有代码中追踪跨文件调用、影响范围和受影响测试 | **`engineering` · `manual`**（`disable-model-invocation: true` / `allow_implicit_invocation: false`，0 常驻税）：本地 CodeGraph 索引和 CLI/MCP 可用时由用户显式调用开展复杂代码结构分析，环境不具备时降级为普通搜索 |
+| [`external-tools`](skills/external-tools/SKILL.md) | 某些重型外部软件平时不该常装，将其用法边界与安装护栏统一收纳于单一目录（首批收录 `storytold/craft-anything`），避免每发现一个工具就多占一个主包 Skill 名额 | **`engineering` · `manual`**（`disable-model-invocation: true` / `allow_implicit_invocation: false`，0 常驻税）：需要拆解/逆向观测网页、桌面应用、游戏或二进制行为时由用户显式调用查阅；始终先只读检测、经用户明确同意后再装或临时运行，严禁静默安装或挂成全局常驻 MCP |
+| [`inline-visual`](skills/inline-visual/SKILL.md) | 向人讲清多维关系、架构边界、状态流转或多方案取舍时，纯文字墙难以扫读 | **`presentation` · `auto`**：面向人解释复杂结构与多方案对比时主动触发（默认原生 Mermaid，布局受限时退至紧凑非卡片静态 HTML）；跳过单点简答与 Agent 间 HTML 视图（Agent 间传递结构规格可直接发高密度 Mermaid 源码，日常短回执保持纯文本）；整页报告若装有外部 `visual-explainer` 则交接，否则直接输出静态 HTML 或结构化 Markdown |
+| [`context-audit`](skills/context-audit/SKILL.md) | 只读审计仓库的 Agent 上下文与约束：去重盘点真源与被引用的非 `.md` 静态资产、揪出手工同步多源清单与边界/命名冲突，双向核验虚假弱检查、锁字面/代理测试与现实配置/`git log --stat` 漂移，按删/转检查/留三桶输出人工把关清单 | **`agent-ops` · `manual`**（`disable-model-invocation: true` / `allow_implicit_invocation: false`，0 常驻税）；仅用户显式或定时调用，默认严格只读（不改动工作区与 `.git`），所有删改与新增检查须经人工确认 |
+| [`subagent-delegation`](skills/subagent-delegation/SKILL.md) | 跨端通用子代理委派与提速准则：按实际阅读/检索工作量决定直办或并发派发，极简任务、短追问、已知小文件与奠基文档直接自主完成，同时防止只读检索子代理继承高思考主模型拖慢速度或主代理重读外包全文 | **`agent-ops` · `auto`**：仅在权衡重型/跨目录子代理委派、并行探索/核验或子代理选档时自动触发（极简任务/短追问/已知小文件/奠基文档跳过加载且不派子代理，写操作服从既有角色与授权规则）；三态选档（固定轻默认沿用 / 支持选档时显式降档如 Antigravity `flash`/`flash_lite` / 无选档或禁嵌套时不编造参数、走默认或就地完成）；严守 Coordinator 禁直写与实施授权双红线 |
+| [`evolve-agent-rules`](skills/evolve-agent-rules/SKILL.md) | 修改 `AGENTS.md`、`SKILL.md`、`core/soul.md`、Hook、注册表覆盖或定时 Agent 提示词容易凭猜测加规则、混入业务 PR，或在人工小改单 Skill 时套用过重仪式 | **`agent-ops` · `auto`（安全闸门）**：仅在创建或修改 Agent 控制面行为时触发——人类当前会话率先发起且最终 diff 仅限单个仓内/普通 Skill 或单仓 `AGENTS.md` 时走**交互轻路径**（L1–L4）；无人值守/Agent 率先提议（即便人工后批“照办”）、边界不清或任一高影响面目标走**完整 5 步硬流程**（F1–F5）；指令写作工艺优先交接已安装的外部 `writing-for-agents`，未安装则按工艺原则就地完成；双轨禁自降级、禁代理测试、禁混入业务 PR、禁 AI 自合并/自推送 |
+| [`skill-composer`](skills/skill-composer/SKILL.md) | 任务真正横跨 2 个及以上职责域或触及控制面治理时，按需串接最小技能链并明确交接与退出时机 | **`agent-ops` · `manual`**（`disable-model-invocation: true` / `allow_implicit_invocation: false`，0 常驻税）：跨多域真实缺口或询问如何组合套件时由用户显式调用（3 步：只映射真实缺口 → 逐段执行并交接/把关 → 剩单技能立即退出，对可选外部 Skill 未装时就地完成）；跳过简单任务、单技能、`scout` 独立探路与独立 `evolve-agent-rules` |
+| [`crux-first-writing`](skills/crux-first-writing/SKILL.md) | 讲“某样东西是什么”的文字只列它不是什么、或被逐句修成旧版的差分 | **`writing` · `auto`**：写或改定义、README 首页、文档小节、决策记录正文、代码注释时；先于其他写作 Skill |
+| [`direct-prose`](skills/direct-prose/SKILL.md) | 中英文观点文、方法论长文、问题剖析、公开分享稿、演讲稿与决策备忘录容易堆砌官话、套话、AI 黑话或模仿腔 | **`writing` · `auto`**：需要鲜明立场与平实直白的中英文论证时；跳过剥离个人声音的受控技术英语、平稳内部中文工程方案、对象定义（先 `crux-first-writing`）与完整开发者文档 |
 
 这十三项提供基础软件工程工艺、专项方法、子代理委派与提速、按需外部软件感知、高风险控制面治理与跨层动态编排，不改变通用判断准则。
 
@@ -148,7 +107,7 @@ codegraph · external-tools`"]:::muted
 - **外部参照链接（`references`）**：
   - `deepseek-ai/deepseek-harness` 的 `.agents/skills/` 仅作普通参考链接保留，不再保留任何 Git submodule。
 
-未安装外部清单中的任何一项，都不影响 15 项自维护主包独立运行。默认不装、显式手动查阅的重型外部软件不放进 `registry/external.yaml`，而是统一登记在 L3 手动 Skill [`skills/external-tools/`](skills/external-tools/SKILL.md)。
+未安装外部清单中的任何一项，都不影响 15 项自维护主包独立运行。默认不装、显式手动查阅的重型外部软件不放进 `registry/external.yaml`，而是统一登记在 `invocation: manual` 目录 Skill [`skills/external-tools/`](skills/external-tools/SKILL.md)。
 
 ## 预期获得什么，以及目前做到哪里
 
@@ -194,7 +153,7 @@ ChatGPT 的单个 Skill 上传入口不能直接识别包含多个 Skill 的仓�
 
 **可视化分工**：日常面向人解释架构边界、时序/状态流转或多方案取舍使用 [`inline-visual`](skills/inline-visual/SKILL.md)（默认原生 Mermaid，必要时用 ≤150 行零 SVG 非卡片静态 HTML；跳过单点简答与 Agent 间 HTML 视图，Agent 间传递结构规格可直接发高密度 Mermaid 源码，日常短回执保持纯文本）；独立整页报告或演示文稿若本机安装了外部 `visual-explainer`（见 [`registry/external.yaml`](registry/external.yaml)）则交接，否则直接生成干净的静态 HTML 或结构化 Markdown（不声称生成了未创建的文件）。
 
-**显式调用边界**：主包 L3 的 4 项手动 Skill（`context-audit`、`skill-composer`、`codegraph`、`external-tools`）的 Claude `disable-model-invocation: true` 会在构建时保留，并同步保证 Codex 侧 `agents/openai.yaml` 的 `allow_implicit_invocation: false`（零常驻自动描述税）；ChatGPT/Claude Web 的实际触发仍须分别验证。
+**显式调用边界与单源硬校验**：主包 4 项 `invocation: manual` Skill（`context-audit`、`skill-composer`、`codegraph`、`external-tools`）以 [`registry/skills.yaml`](registry/skills.yaml) 为唯一真源，`build_plugins.py --check` 与单测强制校验其 `SKILL.md` 的 `disable-model-invocation: true` 与 `agents/openai.yaml` 的 `policy.allow_implicit_invocation: false` 严格一致（0 常驻自动描述税）；同时强制校验 11 项 `invocation: auto` 的物理上下文预算帽（`auto_budget`：`<= 12` 项、`<= 4,000` 字符）及与 `registry/external.yaml` 的名称/别名/重叠边界；ChatGPT/Claude Web 的实际触发仍须分别验证。
 
 **CodeGraph 与外部重型软件目录均不自动安装**：[`codegraph`](skills/codegraph/SKILL.md) 只教 Agent 在显式调用且环境可用时使用 [CodeGraph CLI/MCP](https://github.com/colbymchenry/codegraph)，不会自动安装程序、连接 MCP 或创建本地索引；[`external-tools`](skills/external-tools/SKILL.md) 收录默认不装、按需显式查阅的外部重型软件（首批收录 `storytold/craft-anything`），绝不静默安装或将其重型 MCP 挂成全局常驻；Web 对话均不能据此访问本地仓库或软件。
 

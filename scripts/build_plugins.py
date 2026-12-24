@@ -48,26 +48,346 @@ PACKAGED_RELEASE_PATHS = (
     ".agents/SOURCES.md",
 )
 MAX_SIZE = 25 * 1024 * 1024
+VALID_INVOCATIONS = frozenset({"auto", "manual"})
+VALID_DOMAINS = frozenset({
+    "cognition",
+    "investigation",
+    "engineering",
+    "writing",
+    "presentation",
+    "agent-ops",
+})
+FORBIDDEN_LEGACY_KEYS = frozenset({"category", "capability_layer"})
 _UNSET = object()
 
 
-def catalog() -> tuple[dict, list[dict]]:
-    data = yaml.safe_load((ROOT / "registry" / "skills.yaml").read_text(encoding="utf-8"))
-    entries = data["skills"]
+def _positive_int(value: object, label: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        raise ValueError(f"{label} must be a positive integer, got: {value!r}")
+    return value
+
+
+def _string_list(value: object, label: str) -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(isinstance(v, str) and v.strip() for v in value):
+        raise ValueError(f"{label} must be a list of non-empty strings, got: {value!r}")
+    return [v.strip() for v in value]
+
+
+def catalog(root: Path = ROOT) -> tuple[dict, list[dict]]:
+    data = yaml.safe_load((root / "registry" / "skills.yaml").read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("registry/skills.yaml must be a YAML mapping")
+    budget = data.get("auto_budget")
+    if not isinstance(budget, dict):
+        raise ValueError("registry/skills.yaml must declare auto_budget mapping")
+    _positive_int(budget.get("max_auto_skills"), "auto_budget.max_auto_skills")
+    _positive_int(budget.get("max_auto_description_chars"), "auto_budget.max_auto_description_chars")
+    entries = data.get("skills")
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("Skill registry must contain distinct named entries")
     names = [entry["name"] for entry in entries]
-    if not names or len(names) != len(set(names)):
+    if len(names) != len(set(names)):
         raise ValueError("Skill registry must contain distinct named entries")
     upstreams = data.get("upstreams") or {}
     for item in entries:
-        if not re.fullmatch(r"[a-z][a-z0-9-]*", item["name"]):
-            raise ValueError(f"Invalid skill name: {item['name']}")
+        name = item["name"]
+        if not re.fullmatch(r"[a-z][a-z0-9-]*", name):
+            raise ValueError(f"Invalid skill name: {name}")
+        legacy_present = sorted(FORBIDDEN_LEGACY_KEYS & set(item))
+        if legacy_present:
+            raise ValueError(
+                f"Skill {name} uses removed legacy classification field(s): {legacy_present}; "
+                "use single orthogonal domain + invocation instead"
+            )
+        if item.get("domain") not in VALID_DOMAINS:
+            raise ValueError(
+                f"Skill {name} has invalid domain {item.get('domain')!r}; "
+                f"expected one of {sorted(VALID_DOMAINS)}"
+            )
+        if item.get("invocation") not in VALID_INVOCATIONS:
+            raise ValueError(
+                f"Skill {name} has invalid invocation {item.get('invocation')!r}; "
+                f"expected one of {sorted(VALID_INVOCATIONS)}"
+            )
+        if "aliases" in item:
+            for alias in _string_list(item["aliases"], f"{name}.aliases"):
+                if not re.fullmatch(r"[a-z][a-z0-9-]*", alias):
+                    raise ValueError(f"Invalid alias for {name}: {alias!r}")
         if "source_name" in item:
             sn = item["source_name"]
             if not isinstance(sn, str) or not sn.strip() or not re.fullmatch(r"[a-z][a-z0-9-]*", sn):
-                raise ValueError(f"Invalid source_name for {item['name']}: {sn!r}")
+                raise ValueError(f"Invalid source_name for {name}: {sn!r}")
         if item["source"] != "maintained" and item["source"] not in upstreams:
-            raise ValueError(f"Unrecognized source for {item['name']}")
+            raise ValueError(f"Unrecognized source for {name}")
     return data, entries
+
+
+def parse_skill_frontmatter(raw: bytes | str, name: str) -> tuple[dict, str]:
+    value = raw.decode("utf-8") if isinstance(raw, bytes) else raw
+    match = re.match(r"\A---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*\r?\n", value)
+    if not match:
+        raise ValueError(f"Missing YAML frontmatter: {name}")
+    header = yaml.safe_load(match.group(1))
+    if not isinstance(header, dict):
+        raise ValueError(f"Invalid YAML frontmatter mapping: {name}")
+    return header, value[match.end():]
+
+
+def validate_auto_budget(root: Path = ROOT, *, data: dict | None = None) -> dict:
+    """Enforce physical always-on auto skill count and folded description char caps."""
+    if data is None:
+        data, entries = catalog(root)
+    else:
+        entries = data["skills"]
+    budget = data["auto_budget"]
+    max_skills = _positive_int(budget.get("max_auto_skills"), "auto_budget.max_auto_skills")
+    max_chars = _positive_int(
+        budget.get("max_auto_description_chars"),
+        "auto_budget.max_auto_description_chars",
+    )
+    per_skill: dict[str, int] = {}
+    for entry in entries:
+        if entry["invocation"] != "auto":
+            continue
+        name = entry["name"]
+        skill_md = root / entry["skill_path"] / "SKILL.md"
+        header, _ = parse_skill_frontmatter(skill_md.read_bytes(), name)
+        description = entry.get("description_override") or header.get("description")
+        if not isinstance(description, str) or not description.strip():
+            raise ValueError(f"Skill {name} has no description")
+        per_skill[name] = len(description)
+
+    auto_count = len(per_skill)
+    total_chars = sum(per_skill.values())
+    violations = []
+    if auto_count > max_skills:
+        violations.append(
+            f"auto skill count {auto_count} exceeds max_auto_skills {max_skills} (+{auto_count - max_skills})"
+        )
+    if total_chars > max_chars:
+        violations.append(
+            f"auto description chars {total_chars} exceeds max_auto_description_chars {max_chars} (+{total_chars - max_chars})"
+        )
+    if violations:
+        breakdown = ", ".join(f"{k}={v}c" for k, v in sorted(per_skill.items(), key=lambda kv: (-kv[1], kv[0])))
+        raise ValueError(
+            "AUTO CONTEXT BUDGET EXCEEDED: "
+            + "; ".join(violations)
+            + f". Breakdown ({auto_count} auto skills): {breakdown}"
+        )
+    return {
+        "auto_count": auto_count,
+        "max_auto_skills": max_skills,
+        "total_auto_chars": total_chars,
+        "max_auto_description_chars": max_chars,
+        "per_skill": per_skill,
+    }
+
+
+def _check_skill_invocation_pair(skill_dir: Path, name: str, invocation: str, *, require_openai_yaml: bool) -> None:
+    expected_manual = invocation == "manual"
+    skill_md = skill_dir / "SKILL.md"
+    header, _ = parse_skill_frontmatter(skill_md.read_bytes(), name)
+    raw_dmi = header.get("disable-model-invocation", False)
+    if not isinstance(raw_dmi, bool):
+        raise ValueError(f"{skill_md}: invalid disable-model-invocation={raw_dmi!r} for {name}")
+    if expected_manual and raw_dmi is not True:
+        raise ValueError(
+            f"INVOCATION DRIFT ({name}): registry invocation='manual' requires "
+            f"disable-model-invocation: true in {skill_md}"
+        )
+    if not expected_manual and raw_dmi is True:
+        raise ValueError(
+            f"INVOCATION DRIFT ({name}): registry invocation='auto' forbids "
+            f"disable-model-invocation: true in {skill_md}"
+        )
+
+    meta_path = skill_dir / "agents" / "openai.yaml"
+    if not meta_path.is_file():
+        if require_openai_yaml:
+            raise ValueError(f"Missing OpenAI metadata for {name}: {meta_path}")
+        return
+    meta = yaml.safe_load(meta_path.read_text(encoding="utf-8"))
+    if not isinstance(meta, dict):
+        raise ValueError(f"Invalid OpenAI metadata for {name}: {meta_path}")
+    policy = meta.get("policy")
+    allow_implicit = policy.get("allow_implicit_invocation") if isinstance(policy, dict) else None
+    if expected_manual and allow_implicit is not False:
+        raise ValueError(
+            f"INVOCATION DRIFT ({name}): registry invocation='manual' requires "
+            f"policy.allow_implicit_invocation: false in {meta_path}"
+        )
+    if not expected_manual and allow_implicit is False:
+        raise ValueError(
+            f"INVOCATION DRIFT ({name}): registry invocation='auto' forbids "
+            f"policy.allow_implicit_invocation: false in {meta_path}"
+        )
+
+
+def validate_invocation_policy(
+    root: Path = ROOT,
+    *,
+    entries: list[dict] | None = None,
+    check_mirrors: bool = False,
+) -> None:
+    """Enforce single-source invocation consistency from registry/skills.yaml across sources and mirrors."""
+    if entries is None:
+        _, entries = catalog(root)
+    for entry in entries:
+        name = entry["name"]
+        invocation = entry["invocation"]
+        source_dir = root / entry["skill_path"]
+        _check_skill_invocation_pair(
+            source_dir,
+            name,
+            invocation,
+            require_openai_yaml=(entry["source"] == "maintained"),
+        )
+        if check_mirrors:
+            for mirror_root in (root / ".agents" / "skills", root / "plugins" / "oydodo-skills" / "skills"):
+                _check_skill_invocation_pair(
+                    mirror_root / name,
+                    name,
+                    invocation,
+                    require_openai_yaml=True,
+                )
+
+
+def _check_declared_overlaps(entries: list[dict], other_ids: set[str], label: str) -> None:
+    for item in entries:
+        item_id = item.get("name") or item.get("id") or "<unknown>"
+        overlaps = item.get("overlaps_with")
+        if overlaps is None:
+            continue
+        targets = _string_list(overlaps, f"{label}:{item_id}.overlaps_with")
+        boundary = item.get("boundary_note") or item.get("boundary_exemption")
+        has_boundary = isinstance(boundary, str) and bool(boundary.strip())
+        for target in targets:
+            if target in other_ids and not has_boundary:
+                raise ValueError(
+                    f"UNRESOLVED OVERLAP ({label}:{item_id} <-> {target}): "
+                    "declare explicit non-empty boundary_note or boundary_exemption"
+                )
+
+
+def validate_external_boundaries(
+    root: Path = ROOT,
+    *,
+    main_doc: dict | None = None,
+    ext_doc: dict | None = None,
+) -> None:
+    """Enforce structural name/alias/upstream-basename disjointness and explicit overlap boundaries."""
+    if main_doc is None:
+        main_doc, _ = catalog(root)
+    if ext_doc is None:
+        ext_path = root / "registry" / "external.yaml"
+        if not ext_path.is_file():
+            raise ValueError(f"Missing external registry manifest: {ext_path}")
+        ext_doc = yaml.safe_load(ext_path.read_text(encoding="utf-8"))
+    if not isinstance(ext_doc, dict):
+        raise ValueError("registry/external.yaml must be a YAML mapping")
+
+    main_entries = main_doc["skills"]
+    main_ids: dict[str, tuple[str, str]] = {}
+    main_exemptions: dict[str, set[str]] = {}
+    for item in main_entries:
+        name = item["name"]
+        exempt = set(_string_list(item.get("boundary_exemptions"), f"skills.yaml:{name}.boundary_exemptions"))
+        main_exemptions[name] = exempt
+        candidates = [(name, "name")]
+        if item.get("source_name"):
+            candidates.append((item["source_name"], "source_name"))
+        for alias in _string_list(item.get("aliases"), f"skills.yaml:{name}.aliases"):
+            candidates.append((alias, "alias"))
+        for ident, kind in candidates:
+            if ident in main_ids and main_ids[ident][0] != name:
+                raise ValueError(
+                    f"INTERNAL COLLISION in registry/skills.yaml: {ident!r} claimed by "
+                    f"{main_ids[ident][0]} ({main_ids[ident][1]}) and {name} ({kind})"
+                )
+            main_ids[ident] = (name, kind)
+
+    ext_ids: dict[str, tuple[str, str]] = {}
+    ext_skill_and_alias_names: set[str] = set()
+    ext_exemptions: dict[str, set[str]] = {}
+    for entry in ext_doc.get("entries") or []:
+        eid = entry["id"]
+        entry_exempt = set(_string_list(entry.get("boundary_exemptions"), f"external.yaml:{eid}.boundary_exemptions"))
+        ext_exemptions[eid] = entry_exempt
+        entry_candidates: list[tuple[str, str, str]] = [(eid, eid, "entry.id")]
+        for alias in _string_list(entry.get("aliases"), f"external.yaml:{eid}.aliases"):
+            entry_candidates.append((alias, eid, "entry.alias"))
+            ext_skill_and_alias_names.add(alias)
+        for skill in entry.get("skills") or []:
+            sname = skill["name"]
+            ext_skill_and_alias_names.add(sname)
+            entry_candidates.append((sname, sname, "skill.name"))
+            if skill.get("legacy_alias"):
+                la = skill["legacy_alias"]
+                if not isinstance(la, str) or not la.strip():
+                    raise ValueError(f"Invalid legacy_alias for external skill {sname}: {la!r}")
+                ext_skill_and_alias_names.add(la.strip())
+                entry_candidates.append((la.strip(), sname, "skill.legacy_alias"))
+            for alias in _string_list(skill.get("aliases"), f"external.yaml:{sname}.aliases"):
+                ext_skill_and_alias_names.add(alias)
+                entry_candidates.append((alias, sname, "skill.alias"))
+            upath = skill.get("upstream_path")
+            if isinstance(upath, str) and upath.strip() and upath.strip() != ".":
+                base = Path(upath.strip()).name
+                if base and base != sname:
+                    entry_candidates.append((base, sname, "skill.upstream_basename"))
+
+        for ident, owner, kind in entry_candidates:
+            if ident in ext_ids:
+                prev_owner, prev_kind = ext_ids[ident]
+                same_single_entry = (
+                    (kind == "entry.id" and prev_owner == eid)
+                    or (prev_kind == "entry.id" and owner == eid)
+                )
+                if not same_single_entry and prev_owner != owner:
+                    raise ValueError(
+                        f"INTERNAL COLLISION in registry/external.yaml: {ident!r} claimed by "
+                        f"{prev_owner} ({prev_kind}) and {owner} ({kind})"
+                    )
+            ext_ids[ident] = (owner, kind)
+
+    for ref in ext_doc.get("references") or []:
+        rid = ref["id"]
+        for ident, kind in [(rid, "reference.id"), *((a, "reference.alias") for a in _string_list(ref.get("aliases"), f"external.yaml:ref:{rid}.aliases"))]:
+            if ident in ext_ids and ext_ids[ident][0] != rid:
+                raise ValueError(
+                    f"INTERNAL COLLISION in registry/external.yaml: {ident!r} claimed by "
+                    f"{ext_ids[ident][0]} ({ext_ids[ident][1]}) and reference {rid} ({kind})"
+                )
+            ext_ids[ident] = (rid, kind)
+
+    collisions = sorted(set(main_ids) & set(ext_ids))
+    unexempted = []
+    for ident in collisions:
+        main_owner, main_kind = main_ids[ident]
+        ext_owner, ext_kind = ext_ids[ident]
+        if ident in main_exemptions.get(main_owner, set()) or ident in ext_exemptions.get(ext_owner, set()):
+            continue
+        unexempted.append(f"{ident!r} (skills.yaml {main_owner}:{main_kind} <-> external.yaml {ext_owner}:{ext_kind})")
+    if unexempted:
+        raise ValueError("EXTERNAL REGISTRY BOUNDARY COLLISION: " + "; ".join(unexempted))
+
+    _check_declared_overlaps(main_entries, set(ext_ids), "skills.yaml")
+    ext_overlap_items = []
+    for entry in ext_doc.get("entries") or []:
+        ext_overlap_items.append(entry)
+        ext_overlap_items.extend(entry.get("skills") or [])
+    _check_declared_overlaps(ext_overlap_items, set(main_ids), "external.yaml")
+
+    for mirror in (root / ".agents" / "skills", root / "plugins" / "oydodo-skills" / "skills"):
+        if not mirror.is_dir():
+            continue
+        installed = {p.parent.name for p in mirror.glob("*/SKILL.md")}
+        leaked = sorted(installed & ext_skill_and_alias_names)
+        if leaked:
+            raise ValueError(f"EXTERNAL SKILL LEAKED INTO MIRROR {mirror}: {leaked}")
 
 
 def source_modules() -> list[str]:
@@ -122,18 +442,14 @@ def normalized_skill(
     description_override: str | None,
     source_name: str | object = _UNSET,
 ) -> bytes:
-    value = original.decode("utf-8")
-    m = re.match(r"\A---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*\r?\n", value)
-    if not m:
-        raise ValueError(f"Missing YAML frontmatter: {name}")
-    header = yaml.safe_load(m.group(1))
+    header, body = parse_skill_frontmatter(original, name)
     if source_name is _UNSET:
         expected_source_name = name
     else:
         if not isinstance(source_name, str) or not source_name.strip():
             raise ValueError(f"Invalid source_name for {name}: {source_name!r}")
         expected_source_name = source_name
-    if not isinstance(header, dict) or header.get("name") != expected_source_name:
+    if header.get("name") != expected_source_name:
         raise ValueError(f"Source SKILL.md name mismatch: {name}")
     description = description_override or header.get("description")
     if not isinstance(description, str) or not description.strip():
@@ -148,7 +464,7 @@ def normalized_skill(
     if manual:
         front += "disable-model-invocation: true\n"
     front += "---\n"
-    return (front + value[m.end():]).encode("utf-8")
+    return (front + body).encode("utf-8")
 
 def rewrite_renamed_support_file(content: bytes, relfile: Path, source_name: str, name: str) -> bytes:
     """Rewrite skill install paths and skill-name advisories in packaged README.md and hooks/*.sh."""
@@ -430,6 +746,9 @@ def check_release_bump(base_ref: str, *, root: Path = ROOT) -> None:
 
 def sync(check: bool) -> None:
     old_version, manifests = versions()
+    budget = validate_auto_budget()
+    validate_invocation_policy(check_mirrors=False)
+    validate_external_boundaries()
     with tempfile.TemporaryDirectory(prefix="oydodo-build-") as temp:
         staging = Path(temp)
         names = make_tree(staging)
@@ -454,7 +773,12 @@ def sync(check: bool) -> None:
                                   if left[k] != right[k])
                 raise SystemExit(f"{label} OUT OF SYNC: missing={missing}, "
                                  f"removed={removed}, changed={modified}")
-            print(f"OK: plugin and .agents mirror match; {len(names)} skills; v{old_version}")
+            validate_invocation_policy(check_mirrors=True)
+            print(
+                f"OK: plugin and .agents mirror match; {len(names)} skills "
+                f"({budget['auto_count']}/{budget['max_auto_skills']} auto, "
+                f"{budget['total_auto_chars']}/{budget['max_auto_description_chars']}c); v{old_version}"
+            )
             return
         if changed:
             next_version = next_patch(old_version)
