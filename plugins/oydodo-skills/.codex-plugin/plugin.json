@@ -6,7 +6,7 @@
   "interface": {
     "displayName": "oydodo Skills",
     "shortDescription": "Reasoning, coding and writing",
-    "longDescription": "Always-on Soul (core/soul.md) plus fifteen self-maintained skills organized by registry/skills.yaml orthogonal taxonomy (invocation x domain with enforced auto_budget): invocation:auto (11: independent-judgment, crux-first-reasoning, interview-me, scout, research, engineering-principles, crux-first-writing, direct-prose, inline-visual, subagent-delegation, evolve-agent-rules) and invocation:manual with zero always-on tax (4: context-audit, skill-composer, codegraph, external-tools). External plugins and upstream skills are tracked separately in registry/external.yaml.",
+    "longDescription": "Always-on Soul (core/soul.md) plus fifteen self-maintained skills organized by registry/skills.yaml orthogonal taxonomy (invocation x domain with enforced auto_budget): invocation:auto (11: independent-judgment, crux-first-reasoning, interview-me, scout, research, engineering-principles, crux-first-writing, direct-prose, inline-visual, subagent-delegation, evolve-agent-rules) and invocation:manual excluded from the auto description budget (4: context-audit, skill-composer, codegraph, external-tools). External plugins and upstream skills are tracked separately in registry/external.yaml.",
     "developerName": "oydodo",
     "category": "Productivity",
     "defaultPrompt": [

@@ -212,8 +212,23 @@ def _check_skill_invocation_pair(skill_dir: Path, name: str, invocation: str, *,
     meta = yaml.safe_load(meta_path.read_text(encoding="utf-8"))
     if not isinstance(meta, dict):
         raise ValueError(f"Invalid OpenAI metadata for {name}: {meta_path}")
-    policy = meta.get("policy")
-    allow_implicit = policy.get("allow_implicit_invocation") if isinstance(policy, dict) else None
+    if "policy" in meta:
+        policy = meta["policy"]
+        if not isinstance(policy, dict):
+            raise ValueError(
+                f"{meta_path}: invalid policy={policy!r} for {name}; expected mapping"
+            )
+        if "allow_implicit_invocation" in policy:
+            allow_implicit = policy["allow_implicit_invocation"]
+            if not isinstance(allow_implicit, bool):
+                raise ValueError(
+                    f"{meta_path}: invalid policy.allow_implicit_invocation={allow_implicit!r} "
+                    f"for {name}; expected boolean"
+                )
+        else:
+            allow_implicit = None
+    else:
+        allow_implicit = None
     if expected_manual and allow_implicit is not False:
         raise ValueError(
             f"INVOCATION DRIFT ({name}): registry invocation='manual' requires "
@@ -231,10 +246,12 @@ def validate_invocation_policy(
     *,
     entries: list[dict] | None = None,
     check_mirrors: bool = False,
+    mirror_dirs: tuple[Path, ...] | None = None,
 ) -> None:
     """Enforce single-source invocation consistency from registry/skills.yaml across sources and mirrors."""
     if entries is None:
         _, entries = catalog(root)
+    targets = mirror_dirs or (root / ".agents" / "skills", root / "plugins" / "oydodo-skills" / "skills")
     for entry in entries:
         name = entry["name"]
         invocation = entry["invocation"]
@@ -246,7 +263,7 @@ def validate_invocation_policy(
             require_openai_yaml=(entry["source"] == "maintained"),
         )
         if check_mirrors:
-            for mirror_root in (root / ".agents" / "skills", root / "plugins" / "oydodo-skills" / "skills"):
+            for mirror_root in targets:
                 _check_skill_invocation_pair(
                     mirror_root / name,
                     name,
@@ -255,7 +272,12 @@ def validate_invocation_policy(
                 )
 
 
-def _check_declared_overlaps(entries: list[dict], other_ids: set[str], label: str) -> None:
+def _check_declared_overlaps(
+    entries: list[dict],
+    other_ids: set[str],
+    label: str,
+    other_label: str,
+) -> None:
     for item in entries:
         item_id = item.get("name") or item.get("id") or "<unknown>"
         overlaps = item.get("overlaps_with")
@@ -265,7 +287,12 @@ def _check_declared_overlaps(entries: list[dict], other_ids: set[str], label: st
         boundary = item.get("boundary_note") or item.get("boundary_exemption")
         has_boundary = isinstance(boundary, str) and bool(boundary.strip())
         for target in targets:
-            if target in other_ids and not has_boundary:
+            if target not in other_ids:
+                raise ValueError(
+                    f"UNKNOWN OVERLAP TARGET ({label}:{item_id} -> {target!r}): "
+                    f"not found in {other_label}"
+                )
+            if not has_boundary:
                 raise ValueError(
                     f"UNRESOLVED OVERLAP ({label}:{item_id} <-> {target}): "
                     "declare explicit non-empty boundary_note or boundary_exemption"
@@ -277,6 +304,8 @@ def validate_external_boundaries(
     *,
     main_doc: dict | None = None,
     ext_doc: dict | None = None,
+    check_mirrors: bool = True,
+    mirror_dirs: tuple[Path, ...] | None = None,
 ) -> None:
     """Enforce structural name/alias/upstream-basename disjointness and explicit overlap boundaries."""
     if main_doc is None:
@@ -315,13 +344,15 @@ def validate_external_boundaries(
     for entry in ext_doc.get("entries") or []:
         eid = entry["id"]
         entry_exempt = set(_string_list(entry.get("boundary_exemptions"), f"external.yaml:{eid}.boundary_exemptions"))
-        ext_exemptions[eid] = entry_exempt
+        ext_exemptions.setdefault(eid, set()).update(entry_exempt)
         entry_candidates: list[tuple[str, str, str]] = [(eid, eid, "entry.id")]
         for alias in _string_list(entry.get("aliases"), f"external.yaml:{eid}.aliases"):
             entry_candidates.append((alias, eid, "entry.alias"))
             ext_skill_and_alias_names.add(alias)
         for skill in entry.get("skills") or []:
             sname = skill["name"]
+            skill_exempt = set(_string_list(skill.get("boundary_exemptions"), f"external.yaml:{sname}.boundary_exemptions"))
+            ext_exemptions.setdefault(sname, set()).update(entry_exempt | skill_exempt)
             ext_skill_and_alias_names.add(sname)
             entry_candidates.append((sname, sname, "skill.name"))
             if skill.get("legacy_alias"):
@@ -355,6 +386,8 @@ def validate_external_boundaries(
 
     for ref in ext_doc.get("references") or []:
         rid = ref["id"]
+        ref_exempt = set(_string_list(ref.get("boundary_exemptions"), f"external.yaml:ref:{rid}.boundary_exemptions"))
+        ext_exemptions.setdefault(rid, set()).update(ref_exempt)
         for ident, kind in [(rid, "reference.id"), *((a, "reference.alias") for a in _string_list(ref.get("aliases"), f"external.yaml:ref:{rid}.aliases"))]:
             if ident in ext_ids and ext_ids[ident][0] != rid:
                 raise ValueError(
@@ -363,35 +396,60 @@ def validate_external_boundaries(
                 )
             ext_ids[ident] = (rid, kind)
 
+    def _is_exempt(ident: str, main_owner: str | None, ext_owner: str | None) -> bool:
+        return (
+            (main_owner is not None and ident in main_exemptions.get(main_owner, set()))
+            or (ext_owner is not None and ident in ext_exemptions.get(ext_owner, set()))
+        )
+
     collisions = sorted(set(main_ids) & set(ext_ids))
     unexempted = []
     for ident in collisions:
         main_owner, main_kind = main_ids[ident]
         ext_owner, ext_kind = ext_ids[ident]
-        if ident in main_exemptions.get(main_owner, set()) or ident in ext_exemptions.get(ext_owner, set()):
+        if _is_exempt(ident, main_owner, ext_owner):
             continue
         unexempted.append(f"{ident!r} (skills.yaml {main_owner}:{main_kind} <-> external.yaml {ext_owner}:{ext_kind})")
     if unexempted:
         raise ValueError("EXTERNAL REGISTRY BOUNDARY COLLISION: " + "; ".join(unexempted))
 
-    _check_declared_overlaps(main_entries, set(ext_ids), "skills.yaml")
+    _check_declared_overlaps(
+        main_entries,
+        set(ext_ids),
+        "skills.yaml",
+        "registry/external.yaml (entries, skills, aliases, and references)",
+    )
     ext_overlap_items = []
     for entry in ext_doc.get("entries") or []:
         ext_overlap_items.append(entry)
         ext_overlap_items.extend(entry.get("skills") or [])
-    _check_declared_overlaps(ext_overlap_items, set(main_ids), "external.yaml")
+    ext_overlap_items.extend(ext_doc.get("references") or [])
+    _check_declared_overlaps(
+        ext_overlap_items,
+        set(main_ids),
+        "external.yaml",
+        "registry/skills.yaml (skills, source_name, and aliases)",
+    )
 
-    for mirror in (root / ".agents" / "skills", root / "plugins" / "oydodo-skills" / "skills"):
-        if not mirror.is_dir():
-            continue
-        installed = {p.parent.name for p in mirror.glob("*/SKILL.md")}
-        leaked = sorted(installed & ext_skill_and_alias_names)
-        if leaked:
-            raise ValueError(f"EXTERNAL SKILL LEAKED INTO MIRROR {mirror}: {leaked}")
+    if check_mirrors:
+        targets = mirror_dirs or (root / ".agents" / "skills", root / "plugins" / "oydodo-skills" / "skills")
+        for mirror in targets:
+            if not mirror.is_dir():
+                continue
+            installed = {p.parent.name for p in mirror.glob("*/SKILL.md")}
+            leaked = []
+            for name in sorted(installed & ext_skill_and_alias_names):
+                main_owner = main_ids[name][0] if name in main_ids else None
+                ext_owner = ext_ids[name][0] if name in ext_ids else None
+                if main_owner is not None and _is_exempt(name, main_owner, ext_owner):
+                    continue
+                leaked.append(name)
+            if leaked:
+                raise ValueError(f"EXTERNAL SKILL LEAKED INTO MIRROR {mirror}: {leaked}")
 
 
-def source_modules() -> list[str]:
-    data, entries = catalog()
+def source_modules(root: Path | None = None) -> list[str]:
+    data, entries = catalog(ROOT if root is None else root)
     return sorted({data["upstreams"][e["source"]]["module_path"]
                    for e in entries if e["source"] != "maintained"})
 
@@ -523,9 +581,9 @@ def copy_core(stage: Path, *, root: Path = ROOT) -> None:
 
 
 def make_tree(stage: Path) -> list[str]:
-    data, entries = catalog()
-    pins = {module: pinned_commit(module) for module in source_modules()}
-    copy_core(stage)
+    data, entries = catalog(ROOT)
+    pins = {module: pinned_commit(module) for module in source_modules(ROOT)}
+    copy_core(stage, root=ROOT)
     history = ROOT / "CHANGELOG.md"
     if not history.is_file() or history.is_symlink():
         raise ValueError("Missing or unsafe canonical CHANGELOG.md")
@@ -745,10 +803,11 @@ def check_release_bump(base_ref: str, *, root: Path = ROOT) -> None:
 
 
 def sync(check: bool) -> None:
-    old_version, manifests = versions()
-    budget = validate_auto_budget()
-    validate_invocation_policy(check_mirrors=False)
-    validate_external_boundaries()
+    old_version, manifests = versions(ROOT)
+    budget = validate_auto_budget(ROOT)
+    validate_invocation_policy(ROOT, check_mirrors=False)
+    validate_external_boundaries(ROOT, check_mirrors=False)
+    mirror_dirs = (PORTABLE / "skills", BUNDLE / "skills")
     with tempfile.TemporaryDirectory(prefix="oydodo-build-") as temp:
         staging = Path(temp)
         names = make_tree(staging)
@@ -773,7 +832,8 @@ def sync(check: bool) -> None:
                                   if left[k] != right[k])
                 raise SystemExit(f"{label} OUT OF SYNC: missing={missing}, "
                                  f"removed={removed}, changed={modified}")
-            validate_invocation_policy(check_mirrors=True)
+            validate_invocation_policy(ROOT, check_mirrors=True, mirror_dirs=mirror_dirs)
+            validate_external_boundaries(ROOT, check_mirrors=True, mirror_dirs=mirror_dirs)
             print(
                 f"OK: plugin and .agents mirror match; {len(names)} skills "
                 f"({budget['auto_count']}/{budget['max_auto_skills']} auto, "
@@ -813,6 +873,8 @@ def sync(check: bool) -> None:
             for dest, src in PORTABLE_SOURCES.items():
                 shutil.copy2(staging / src, PORTABLE / dest)
             print(f"SYNCED: portable .agents distribution; {len(names)} skills")
+        validate_invocation_policy(ROOT, check_mirrors=True, mirror_dirs=mirror_dirs)
+        validate_external_boundaries(ROOT, check_mirrors=True, mirror_dirs=mirror_dirs)
 
 
 def main() -> None:

@@ -28,7 +28,7 @@ disable-model-invocation: true
   - *`agent-ops` (2):*
     - Subagent dispatch / parallel research / model-tier choice → `subagent-delegation` → direct handling vs. parallel fast-model subagent dispatch + citation spot-checks (preserving role/authorization boundaries).
     - Agent-instruction behavioral change (safety gate) → `evolve-agent-rules` → Light Path or Full 5-Step Pipeline → Human Decision Gate (delegates instruction craft to `writing-for-agents` if installed, otherwise applies craft directly; delegates visuals to `inline-visual`; loads `references/blinded-check.md` on demand for authorized high-reach verification).
-- **`invocation: manual` (4 maintained · explicit-only, 0 always-on tax):**
+- **`invocation: manual` (4 maintained · explicit-only, excluded from `auto` description budget):**
   - *`engineering` (2):*
     - `codegraph` *(manual)* — cross-file call graph / blast radius → structural impact map (when local tool/index exists; nonblocking fallback).
     - `external-tools` *(manual)* — optional uninstalled-by-default heavy external software catalog (e.g., `craft-anything`) → read-only availability check + user-consented CLI/app guidance.

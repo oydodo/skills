@@ -1,12 +1,16 @@
 """Structural and disjointness contracts for registry/external.yaml."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 import yaml
 
+import scripts.build_plugins as build_plugins
 from scripts.build_plugins import validate_external_boundaries
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -289,15 +293,28 @@ class ExternalRegistryContractTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, r"EXTERNAL REGISTRY BOUNDARY COLLISION.*'tdd'"):
                 validate_external_boundaries(empty_root, main_doc=m, ext_doc=e)
 
-            # Negative 5: declared overlaps_with without explicit boundary_note -> FAIL; with boundary_note -> PASS.
-            m, e = base_docs()
-            m["skills"][0]["overlaps_with"] = ["tdd"]
-            with self.assertRaisesRegex(ValueError, r"UNRESOLVED OVERLAP.*research <-> tdd"):
-                validate_external_boundaries(empty_root, main_doc=m, ext_doc=e)
-            m["skills"][0]["boundary_note"] = "research handles primary-source evaluation; tdd handles test-first coding."
-            validate_external_boundaries(empty_root, main_doc=m, ext_doc=e)
+            # Negative 5: misspelled / unknown overlaps_with target -> FAIL (with or without boundary_note).
+            for with_note in (False, True):
+                with self.subTest(unknown_target_with_note=with_note):
+                    m, e = base_docs()
+                    m["skills"][0]["overlaps_with"] = ["nonexistent-target"]
+                    if with_note:
+                        m["skills"][0]["boundary_note"] = "Even with a note, unknown targets must fail."
+                    with self.assertRaisesRegex(ValueError, r"UNKNOWN OVERLAP TARGET.*nonexistent-target.*references"):
+                        validate_external_boundaries(empty_root, main_doc=m, ext_doc=e)
 
-            # Positive: explicit structural boundary_exemptions permits documented shared identifier.
+            # Negative 6: declared overlaps_with (incl. references) without explicit boundary_note -> FAIL; with -> PASS.
+            for target in ("tdd", "deepseek-harness"):
+                with self.subTest(overlap_target=target):
+                    m, e = base_docs()
+                    m["skills"][0]["overlaps_with"] = [target]
+                    with self.assertRaisesRegex(ValueError, rf"UNRESOLVED OVERLAP.*research <-> {target}"):
+                        validate_external_boundaries(empty_root, main_doc=m, ext_doc=e)
+                    m["skills"][0]["boundary_note"] = f"Explicit boundary separating research from {target}."
+                    validate_external_boundaries(empty_root, main_doc=m, ext_doc=e)
+
+            # Positive & Negative 7: exempted shared alias stays consistent across source AND populated mirrors,
+            # while an unexempted external skill leaked into mirrors still FAILS.
             m, e = base_docs()
             m["skills"].append({
                 "name": "red-green",
@@ -307,7 +324,81 @@ class ExternalRegistryContractTest(unittest.TestCase):
                 "skill_path": "skills/red-green",
                 "boundary_exemptions": ["red-green"],
             })
-            validate_external_boundaries(empty_root, main_doc=m, ext_doc=e)
+            for mirror_rel in (".agents/skills/red-green", "plugins/oydodo-skills/skills/red-green"):
+                p = empty_root / mirror_rel / "SKILL.md"
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text("---\nname: red-green\ndescription: Exempted\ndisable-model-invocation: true\n---\nBody\n", encoding="utf-8")
+            validate_external_boundaries(empty_root, main_doc=m, ext_doc=e, check_mirrors=True)
+
+            leaked_skill = empty_root / ".agents/skills/tdd/SKILL.md"
+            leaked_skill.parent.mkdir(parents=True, exist_ok=True)
+            leaked_skill.write_text("---\nname: tdd\ndescription: Leaked\n---\nBody\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, r"EXTERNAL SKILL LEAKED INTO MIRROR.*tdd"):
+                validate_external_boundaries(empty_root, main_doc=m, ext_doc=e, check_mirrors=True)
+
+    def test_write_migrating_skill_to_external_prunes_stale_mirrors_without_deadlock(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            # Minimal valid repo layout: 1 kept maintained skill + stale mirrors containing a migrated skill
+            # that has been removed from registry/skills.yaml and added to registry/external.yaml.
+            (repo / "registry").mkdir()
+            (repo / "core").mkdir()
+            shutil.copy2(ROOT / "core/soul.md", repo / "core/soul.md")
+            shutil.copy2(ROOT / "core/hooks.json", repo / "core/hooks.json")
+            (repo / "CHANGELOG.md").write_text(
+                "# Changelog\n\n## [0.1.2] - 2026-12-24\n\n- Migrated legacy-tool to external.\n\n## [0.1.1] - 2026-12-23\n\n- Base.\n",
+                encoding="utf-8",
+            )
+            kept = repo / "skills/kept-skill"
+            (kept / "agents").mkdir(parents=True)
+            (kept / "SKILL.md").write_text("---\nname: kept-skill\ndescription: Kept skill\n---\nBody\n", encoding="utf-8")
+            (kept / "agents/openai.yaml").write_text(
+                "interface:\n  display_name: Kept\n  short_description: Kept\n",
+                encoding="utf-8",
+            )
+            skills_yaml = {
+                "version": 31,
+                "auto_budget": {"max_auto_skills": 12, "max_auto_description_chars": 4000},
+                "skills": [
+                    {"name": "kept-skill", "source": "maintained", "domain": "cognition", "invocation": "auto", "skill_path": "skills/kept-skill"},
+                ],
+            }
+            (repo / "registry/skills.yaml").write_text(yaml.safe_dump(skills_yaml, sort_keys=False), encoding="utf-8")
+            ext_yaml = {
+                "version": 1,
+                "entries": [
+                    {"id": "legacy-tool", "skills": [{"name": "legacy-tool", "upstream_path": "skills/legacy-tool"}]},
+                ],
+                "references": [],
+            }
+            (repo / "registry/external.yaml").write_text(yaml.safe_dump(ext_yaml, sort_keys=False), encoding="utf-8")
+
+            bundle = repo / "plugins/oydodo-skills"
+            portable = repo / ".agents"
+            for rel in build_plugins.MANIFESTS:
+                mp = bundle / rel
+                mp.parent.mkdir(parents=True, exist_ok=True)
+                mp.write_text(json.dumps({"name": "oydodo-skills", "version": "0.1.1"}) + "\n", encoding="utf-8")
+            # Seed stale mirrors with the newly externalized skill.
+            for stale_dir in (portable / "skills/legacy-tool", bundle / "skills/legacy-tool"):
+                stale_dir.mkdir(parents=True, exist_ok=True)
+                (stale_dir / "SKILL.md").write_text("---\nname: legacy-tool\ndescription: Stale\n---\nBody\n", encoding="utf-8")
+
+            with (
+                mock.patch.object(build_plugins, "ROOT", repo),
+                mock.patch.object(build_plugins, "BUNDLE", bundle),
+                mock.patch.object(build_plugins, "PORTABLE", portable),
+            ):
+                # --check detects out-of-sync stale mirror before --write.
+                with self.assertRaises(SystemExit):
+                    build_plugins.sync(check=True)
+                # --write must succeed (not deadlocked by stale mirror) and prune legacy-tool from both mirrors.
+                build_plugins.sync(check=False)
+                self.assertFalse((portable / "skills/legacy-tool").exists())
+                self.assertFalse((bundle / "skills/legacy-tool").exists())
+                self.assertTrue((portable / "skills/kept-skill/SKILL.md").is_file())
+                # Subsequent --check passes cleanly.
+                build_plugins.sync(check=True)
 
 
 if __name__ == "__main__":

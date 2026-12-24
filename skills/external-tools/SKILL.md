@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # External Tools
 
-**Purpose:** Maintain a single extensible catalog of heavy external software that stays **uninstalled by default** and **explicitly invoked on demand** (zero always-on context tax), without bloating the main bundle with one Skill per tool.
+**Purpose:** Maintain a single extensible catalog of heavy external software that stays **uninstalled by default** and **explicitly invoked on demand** (excluded from the `auto` description context budget), without bloating the main bundle with one Skill per tool.
 
 ## Core Rules (All Listed Tools)
 

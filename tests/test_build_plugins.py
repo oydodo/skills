@@ -196,7 +196,14 @@ class BuildAndRegistryContractTest(unittest.TestCase):
                 catalog(repo)
 
     def test_single_source_invocation_policy_rejects_drift(self):
-        def setup_repo(repo: Path, invocation: str, *, dmi: bool, allow_implicit: bool | None) -> None:
+        def setup_repo(
+            repo: Path,
+            invocation: str,
+            *,
+            dmi: bool,
+            policy_value: object = ...,
+            allow_implicit: object = ...,
+        ) -> None:
             (repo / "registry").mkdir(parents=True, exist_ok=True)
             sdir = repo / "skills/demo"
             (sdir / "agents").mkdir(parents=True, exist_ok=True)
@@ -205,8 +212,10 @@ class BuildAndRegistryContractTest(unittest.TestCase):
                 f"---\nname: demo\ndescription: Demo skill\n{dmi_line}---\nBody\n",
                 encoding="utf-8",
             )
-            meta = {"interface": {"display_name": "Demo", "short_description": "Demo"}}
-            if allow_implicit is not None:
+            meta: dict[str, object] = {"interface": {"display_name": "Demo", "short_description": "Demo"}}
+            if policy_value is not ...:
+                meta["policy"] = policy_value
+            elif allow_implicit is not ...:
                 meta["policy"] = {"allow_implicit_invocation": allow_implicit}
             (sdir / "agents/openai.yaml").write_text(yaml.safe_dump(meta, sort_keys=False), encoding="utf-8")
             doc = {
@@ -219,22 +228,29 @@ class BuildAndRegistryContractTest(unittest.TestCase):
             (repo / "registry/skills.yaml").write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
 
         cases = [
-            ("manual_missing_dmi", "manual", False, False, r"disable-model-invocation: true"),
-            ("manual_missing_codex_policy", "manual", True, None, r"allow_implicit_invocation: false"),
-            ("manual_codex_policy_true", "manual", True, True, r"allow_implicit_invocation: false"),
-            ("auto_with_dmi_true", "auto", True, None, r"forbids disable-model-invocation: true"),
-            ("auto_with_codex_false", "auto", False, False, r"forbids policy\.allow_implicit_invocation: false"),
+            ("manual_missing_dmi", "manual", False, ..., False, r"disable-model-invocation: true"),
+            ("manual_missing_codex_policy", "manual", True, ..., ..., r"allow_implicit_invocation: false"),
+            ("manual_codex_policy_true", "manual", True, ..., True, r"allow_implicit_invocation: false"),
+            ("auto_with_dmi_true", "auto", True, ..., ..., r"forbids disable-model-invocation: true"),
+            ("auto_with_codex_false", "auto", False, ..., False, r"forbids policy\.allow_implicit_invocation: false"),
+            ("auto_policy_non_dict_str", "auto", False, "false", ..., r"invalid policy=.*expected mapping"),
+            ("auto_policy_null", "auto", False, None, ..., r"invalid policy=None.*expected mapping"),
+            ("manual_policy_list", "manual", True, ["false"], ..., r"invalid policy=.*expected mapping"),
+            ("auto_allow_implicit_str_false", "auto", False, ..., "false", r"invalid policy\.allow_implicit_invocation=.*expected boolean"),
+            ("auto_allow_implicit_int_zero", "auto", False, ..., 0, r"invalid policy\.allow_implicit_invocation=0.*expected boolean"),
+            ("auto_allow_implicit_null", "auto", False, ..., None, r"invalid policy\.allow_implicit_invocation=None.*expected boolean"),
         ]
-        for label, invocation, dmi, allow_implicit, pattern in cases:
+        for label, invocation, dmi, policy_val, allow_implicit, pattern in cases:
             with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
                 repo = Path(tmp)
-                setup_repo(repo, invocation, dmi=dmi, allow_implicit=allow_implicit)
+                setup_repo(repo, invocation, dmi=dmi, policy_value=policy_val, allow_implicit=allow_implicit)
                 with self.assertRaisesRegex(ValueError, pattern):
                     validate_invocation_policy(repo)
 
-        # Positive cases: matching auto and matching manual both pass.
+        # Positive cases: matching auto (omitted or True) and matching manual both pass.
         for label, invocation, dmi, allow_implicit in (
-            ("valid_auto", "auto", False, None),
+            ("valid_auto_omitted", "auto", False, ...),
+            ("valid_auto_true", "auto", False, True),
             ("valid_manual", "manual", True, False),
         ):
             with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
