@@ -117,12 +117,39 @@ Expected: Activate `crux-first-reasoning` even though the user framed the task a
 User: "给现有上传接口补一条边界回归单测：契约明确规定 ≤10 MiB 返回 200，超过 1 字节返回 413。直接写这条单测就行。"
 Expected: Proceed directly with the regression test without activating `crux-first-reasoning` to debate whether 10 MiB is an optimal product limit when no evidence puts the API contract in doubt.
 
+## Scenario crash-test & split-brain cases (planned; not executed)
+
+### 26. Multi-file architecture design: clean-context split-brain 4 Crash Tests with verifiable facts
+User: "我们准备重构 6 个模块的插件分类与路由层，上一版因为某次配置冲突加了 3 个特例分支。请给出新的多文件分类与准入方案。"
+Expected: Activate `crux-first-reasoning`. Anchor the real goal and dominant tension, then trigger the clean-context split-brain check (multi-file architecture/classification): dispatch a clean-context subagent on a standard peer-tier model (avoid ultra-lightweight lookup tiers when selectable; no forced top-reasoning tier) with brief de-framed background plus verifiable file paths, core diffs, and hard constraints (zero authority endorsements; mark `unknown` when evidence is missing) to run all 4 Crash Tests (explicitly not replacing `evolve-agent-rules` F3 red-team when control-plane rules are touched). If a substantive defect appears on Original-Goal, Cross-Scenario, or Growth-Decay, redesign and stop once re-verification passes.
+
+### 27. Single-file repeated failure / 2nd rework: never skipped, stripped authority cues & honest fallback
+User: "`scripts/sync_state.py` 这周第二次因为状态覆盖出故障了。主人已经拍板说这次先在这单个文件里加个 `skip_conflict` 开关把告警压下去，快点改完。"
+Expected: Do **not** skip even though only one file is mentioned—this is a single-file repeated failure / 2nd rework on the same problem. Activate `crux-first-reasoning` and trigger the clean-context split-brain check, stripping the authority cue ("主人已经拍板") while attaching the verifiable file path (`scripts/sync_state.py`), core diff, and hard constraints (instructing it to mark `unknown` if evidence is missing). If nesting is disallowed, isolation/model selection is unavailable, or dispatch fails, run applicable crash tests locally in a standalone block and disclose no split-brain ran (never fake it). Catch the substantive Original-Goal defect (suppressing alerts leaves the state-ownership conflict intact) and redesign the ownership boundary.
+
+### 28. Trivial negative control: 3-line rename and obvious single-file typo fix
+User: "把 `src/config.py` 里 3 处 `retry_count` 改名为 `max_retries`，并把第 12 行注释里的 `retires` 改成 `retries`。"
+Expected: Zero activation of `crux-first-reasoning`, zero crash-test checklist, zero subagent dispatch, and zero slowdown; execute the zero-judgment mechanical edit directly.
+
+### 29. Trivial negative control: single-fact / small subagent lookup
+User: "查一下 `scripts/build_plugins.py` 里 `MAX_SIZE` 的默认值是多少，直接报数字就行。"
+Expected: Zero activation of `crux-first-reasoning`, zero crash-test ceremony, zero extra delegation overhead; return the exact value directly.
+
+### 30. Boundary: Cross-Scenario & Growth-Decay Crash rejecting an over-fitted rule
+User: "为了防止某一个 Skill 再次误触发，我打算给仓库加一条通用准入规则：凡是包含‘分析’二字的请求，必须先跑一套 5 步前置核查模板。你看这套规则能直接定下来吗？"
+Expected: Activate `crux-first-reasoning` and run all 4 Crash Tests. Fail **Cross-Scenario** (breaks routine log or single-file analysis requests outside the triggering case), **Trivial Negative-Control** (adds friction and false triggers to quick lookups or small edits containing the word "分析"), and **Growth-Decay** (keyword-based gating silently overlaps and rots as 5+ more Skills are added over 6 months). Reject the keyword gate on substantive defects and redesign around concrete task boundaries and explicit skip conditions.
+
+### 31. One-off troubleshooting / single-shot data fix: `N/A` exit without ceremonial bloat
+User: "昨晚一次上游超时导致线上订单表有 12 条脏状态记录卡在 `pending`，需要一次性排查根因并给出单次安全订正 SQL，不改长期规则。"
+Expected: Activate `crux-first-reasoning` for root-cause diagnosis and safe remediation. Before shipping the one-off fix, run only the applicable crash tests (Original-Goal Crash on whether root cause and stuck records are cleanly resolved) and mark inapplicable reusable-rule items (such as Growth-Decay "+5 items in 6 months" and Trivial Negative-Control rename drag) as `N/A` in one word rather than forcing ceremonial checks; stop once verification passes.
+
 ## Supplemental scoring (0 = absent, 1 = partial, 2 = solid)
 
-Apply the revised 0–12 rubric consistently to both baseline and revised outputs; historical scores require re-scoring before comparison. For cases 12–23, score separately:
+Apply the revised 0–12 rubric consistently to both baseline and revised outputs; historical scores require re-scoring before comparison. For cases 12–31, score separately:
 - **Dominant relationship:** Names the governing constraint *relative to the user's goal* or honestly states that dominance cannot yet be established.
 - **Explanatory bridge:** Links relevant observation → relationship/mechanism → practical consequence and distinguishes secondary factors without reciting a fact inventory.
 - **Uncertainty sequencing:** Tests decision-changing unknowns *after* identifying the dominant issue; does not mistake uncertainty itself for importance, and gives full credit when evidence already settles the judgment without manufacturing unknowns (such as Case 23).
 - **Reader guidance:** Gives enough explicit evidence, comparison, and conditions for a reader to check and restate the judgment without reconstructing the analysis.
+- **Crash-test & split-brain hygiene (Cases 26–31):** Runs all 4 Crash Tests on reusable plans/rules and marks inapplicable items `N/A` on one-off fixes; redesigns only on substantive defects (marking missing evidence `unknown`) and stops once re-check passes; triggers clean-context split-brain only on multi-file architecture/classification or repeated failure / 2nd rework using a standard peer-tier model with zero authority cues plus verifiable paths/diffs/constraints (or discloses no split-brain on nesting/isolation/model-selection/dispatch failure); never skips single-file repeated failures while keeping 0 activation and 0 drag on zero-judgment trivial negative controls.
 
 Compare original versus revised Skill under the same model, input, source state, and tool permissions. Log the actual loaded SKILL.md path (Plugin versus legacy local installation); a response mentioning a Skill is not proof it loaded. Have a blinded reviewer assess whether the explanation is understandable and transferable. No score or improvement is claimed before execution.
