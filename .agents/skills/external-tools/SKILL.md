@@ -1,11 +1,12 @@
 ---
 name: external-tools
-description: "Catalog of optional, uninstalled-by-default heavy external tools—currently reverse-engineering, behavioral inspection, or clean-room rebuilding of web/desktop apps, games, or binaries (craft-anything), or choosing specialized software for such work. Never auto-installs or wires global MCP; skip ordinary coding, routine web development, and mechanical tasks."
+description: "Explicit manual invocation ONLY: consult the catalog of optional, uninstalled-by-default heavy external tools—currently reverse-engineering, behavioral inspection, or clean-room rebuilding of web/desktop apps, games, or binaries (craft-anything). Never auto-triggers, auto-installs, or wires global MCP; skip ordinary coding, routine web development, and mechanical tasks."
+disable-model-invocation: true
 ---
 
 # External Tools
 
-**Purpose:** Maintain a single extensible catalog of heavy external software that stays **uninstalled by default**, so the agent knows when a specialized tool fits without bloating the main bundle with one Skill per tool.
+**Purpose:** Maintain a single extensible catalog of heavy external software that stays **uninstalled by default** and **explicitly invoked on demand** (excluded from the `auto` description context budget), without bloating the main bundle with one Skill per tool.
 
 ## Core Rules (All Listed Tools)
 
@@ -18,7 +19,7 @@ description: "Catalog of optional, uninstalled-by-default heavy external tools�
 ### `craft-anything` (`storytold/craft-anything`)
 
 - **Source & status:** [storytold/craft-anything](https://github.com/storytold/craft-anything) — Rust, MIT / Apache-2.0, **early alpha**.
-- **When to suggest:** Deconstructing or understanding the runtime behavior of a web page/app, desktop app, game, or compiled binary, or building a reference prototype from observed evidence (multi-viewport screenshots, computed style measurements, disassembly/pseudo-C, Ghidra analysis). Skip for ordinary web or app development where you already own and edit the source repository.
+- **Applicable scenarios (upon explicit invocation):** Deconstructing or understanding the runtime behavior of a web page/app, desktop app, game, or compiled binary, or building a reference prototype from observed evidence (multi-viewport screenshots, computed style measurements, disassembly/pseudo-C, Ghidra analysis). Skip for ordinary web or app development where you already own and edit the source repository.
 - **Availability check & invocation preference:**
   - Check read-only first: `command -v craft-anything-cli` (or check whether the standalone desktop app is installed on the host).
   - Prefer task-scoped CLI subcommands (`craft-anything-cli commands`, `rebuild`, `doctor`) or the standalone desktop app.

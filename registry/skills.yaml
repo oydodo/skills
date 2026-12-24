@@ -1,81 +1,88 @@
 # Self-maintained main bundle registry only (15 maintained Skills, zero submodules).
+# Single orthogonal source of truth:
+#   - invocation: auto | manual (enforced against SKILL.md & agents/openai.yaml)
+#   - domain: cognition | investigation | engineering | writing | presentation | agent-ops
+#   - auto_budget: physical context hard cap for always-on auto descriptions
 # Always-on Soul lives in core/soul.md (not an on-demand Skill).
 # External third-party plugins, selected skills, and external repo references
 # are declared separately in registry/external.yaml and are never bundled here.
-version: 30
+version: 31
+auto_budget:
+  max_auto_skills: 12
+  max_auto_description_chars: 4000
 skills:
   - name: independent-judgment
     source: maintained
-    category: reasoning
+    domain: cognition
+    invocation: auto
     skill_path: skills/independent-judgment
-    capability_layer: foundation
   - name: interview-me
     source: maintained
-    category: reasoning
+    domain: cognition
+    invocation: auto
     skill_path: skills/interview-me
-    capability_layer: cognition
   - name: crux-first-reasoning
     source: maintained
-    category: reasoning
+    domain: cognition
+    invocation: auto
     skill_path: skills/crux-first-reasoning
-    capability_layer: cognition
   - name: crux-first-writing
     source: maintained
-    category: writing
+    domain: writing
+    invocation: auto
     skill_path: skills/crux-first-writing
-    capability_layer: writing
   - name: scout
     source: maintained
-    category: research
+    domain: investigation
+    invocation: auto
     skill_path: skills/scout
-    capability_layer: investigation
   - name: research
     source: maintained
-    category: research
+    domain: investigation
+    invocation: auto
     skill_path: skills/research
-    capability_layer: investigation
   - name: codegraph
     source: maintained
-    category: development
+    domain: engineering
+    invocation: manual
     skill_path: skills/codegraph
-    capability_layer: coding
   - name: engineering-principles
     source: maintained
-    category: development
+    domain: engineering
+    invocation: auto
     skill_path: skills/engineering-principles
-    capability_layer: coding
   - name: external-tools
     source: maintained
-    category: development
+    domain: engineering
+    invocation: manual
     skill_path: skills/external-tools
-    capability_layer: investigation
   - name: context-audit
     source: maintained
-    category: agent-engineering
+    domain: agent-ops
+    invocation: manual
     skill_path: skills/context-audit
-    capability_layer: agent-quality
   - name: evolve-agent-rules
     source: maintained
-    category: agent-engineering
+    domain: agent-ops
+    invocation: auto
     skill_path: skills/evolve-agent-rules
-    capability_layer: agent-quality
   - name: subagent-delegation
     source: maintained
-    category: agent-engineering
+    domain: agent-ops
+    invocation: auto
     skill_path: skills/subagent-delegation
-    capability_layer: agent-quality
   - name: skill-composer
     source: maintained
-    category: composition
+    domain: agent-ops
+    invocation: manual
     skill_path: skills/skill-composer
-    capability_layer: composition
   - name: inline-visual
     source: maintained
-    category: visualization
+    domain: presentation
+    invocation: auto
     skill_path: skills/inline-visual
-    capability_layer: presentation
   - name: direct-prose
     source: maintained
-    category: writing
+    domain: writing
+    invocation: auto
     skill_path: skills/direct-prose
-    capability_layer: writing

@@ -1,6 +1,7 @@
 ---
 name: codegraph
-description: "Query a local CodeGraph CLI/MCP index for cross-file call paths, callers/callees, bug localization, dependency/change-risk/refactor impact, or affected tests; also use when the user explicitly asks to set up CodeGraph. Skip small edits; for analysis queries, fall back to normal repo search without blocking if CodeGraph or its index is unavailable."
+description: "Explicit manual invocation ONLY: query a local CodeGraph CLI/MCP index for cross-file call paths, callers/callees, bug localization, dependency/change-risk/refactor impact, or affected tests, or guide consented CodeGraph setup. Do NOT auto-trigger; skip small edits and fall back to normal repo search without blocking if CodeGraph or its index is unavailable."
+disable-model-invocation: true
 ---
 
 # CodeGraph — Repository graph navigation

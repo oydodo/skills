@@ -12,14 +12,21 @@ import unittest
 import yaml
 
 from scripts.build_plugins import (
+    FORBIDDEN_LEGACY_KEYS,
     GENERATED_DIRS,
     GENERATED_FILES,
     MANIFESTS,
     PORTABLE_DIRS,
     PORTABLE_FILES,
+    VALID_DOMAINS,
+    VALID_INVOCATIONS,
+    catalog,
     check_release_bump,
     normalized_skill,
     source_modules,
+    validate_auto_budget,
+    validate_external_boundaries,
+    validate_invocation_policy,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,14 +34,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class BuildAndRegistryContractTest(unittest.TestCase):
     def test_registry_and_maintained_skills_dirs_and_metadata(self):
-        skills_doc = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
-        entries = skills_doc["skills"]
+        skills_doc, entries = catalog()
         registry_by_name = {entry["name"]: entry for entry in entries}
         self.assertTrue(entries, "registry/skills.yaml must not be empty")
         self.assertEqual(len(entries), len(registry_by_name), "Duplicate names in registry/skills.yaml")
+        self.assertGreaterEqual(skills_doc.get("version", 0), 31)
 
         for name, entry in registry_by_name.items():
             with self.subTest(registered_skill=name):
+                self.assertIn(entry["domain"], VALID_DOMAINS)
+                self.assertIn(entry["invocation"], VALID_INVOCATIONS)
+                self.assertTrue(FORBIDDEN_LEGACY_KEYS.isdisjoint(entry))
                 self.assertTrue(
                     (ROOT / entry["skill_path"] / "SKILL.md").is_file(),
                     f"Missing SKILL.md for {name}",
@@ -74,8 +84,7 @@ class BuildAndRegistryContractTest(unittest.TestCase):
                 self.assertTrue(meta["interface"]["short_description"])
 
     def test_maintained_skills_preserve_body_invocation_policy_and_clean_mirrors(self):
-        skills_doc = yaml.safe_load((ROOT / "registry/skills.yaml").read_text(encoding="utf-8"))
-        entries = skills_doc["skills"]
+        _, entries = catalog()
         self.assertTrue(entries)
         self.assertTrue(
             all(entry["source"] == "maintained" for entry in entries),
@@ -89,9 +98,18 @@ class BuildAndRegistryContractTest(unittest.TestCase):
         )
         self.assertEqual(list_submodules, "")
 
-        explicit_only = {"context-audit"}
-        all_names = {entry["name"] for entry in entries}
-        self.assertTrue(explicit_only <= all_names)
+        # Single-source invocation & physical context budget gates (zero hardcoded skill-name lists).
+        budget = validate_auto_budget()
+        self.assertLessEqual(budget["auto_count"], budget["max_auto_skills"])
+        self.assertLessEqual(budget["total_auto_chars"], budget["max_auto_description_chars"])
+        validate_invocation_policy(check_mirrors=True)
+        validate_external_boundaries()
+
+        explicit_only = {entry["name"] for entry in entries if entry["invocation"] == "manual"}
+        auto_skills = {entry["name"] for entry in entries if entry["invocation"] == "auto"}
+        self.assertTrue(explicit_only)
+        self.assertTrue(auto_skills)
+        self.assertEqual(len(explicit_only) + len(auto_skills), len(entries))
 
         for entry in entries:
             name = entry["name"]
@@ -119,6 +137,126 @@ class BuildAndRegistryContractTest(unittest.TestCase):
         for lic_dir in (ROOT / "plugins/oydodo-skills/licenses", ROOT / ".agents/licenses"):
             if lic_dir.exists():
                 self.assertEqual([p for p in lic_dir.iterdir() if p.is_file()], [])
+
+    def test_auto_budget_and_orthogonal_schema_reject_violations(self):
+        def write_skill(repo: Path, name: str, description: str, *, manual: bool = False) -> None:
+            sdir = repo / "skills" / name
+            (sdir / "agents").mkdir(parents=True, exist_ok=True)
+            dmi_line = "disable-model-invocation: true\n" if manual else ""
+            (sdir / "SKILL.md").write_text(
+                f"---\nname: {name}\ndescription: >-\n  {description}\n{dmi_line}---\nBody\n",
+                encoding="utf-8",
+            )
+            policy_block = "policy:\n  allow_implicit_invocation: false\n" if manual else ""
+            (sdir / "agents/openai.yaml").write_text(
+                f"interface:\n  display_name: {name}\n  short_description: desc\n{policy_block}",
+                encoding="utf-8",
+            )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "registry").mkdir()
+            write_skill(repo, "alpha", "A" * 60, manual=False)
+            write_skill(repo, "beta", "B" * 60, manual=False)
+            write_skill(repo, "gamma", "G" * 500, manual=True)
+
+            # Valid baseline: 2/2 auto skills, 120/150 chars (manual skill 500c excluded from auto budget).
+            base_doc = {
+                "version": 31,
+                "auto_budget": {"max_auto_skills": 2, "max_auto_description_chars": 150},
+                "skills": [
+                    {"name": "alpha", "source": "maintained", "domain": "cognition", "invocation": "auto", "skill_path": "skills/alpha"},
+                    {"name": "beta", "source": "maintained", "domain": "writing", "invocation": "auto", "skill_path": "skills/beta"},
+                    {"name": "gamma", "source": "maintained", "domain": "engineering", "invocation": "manual", "skill_path": "skills/gamma"},
+                ],
+            }
+            (repo / "registry/skills.yaml").write_text(yaml.safe_dump(base_doc, sort_keys=False), encoding="utf-8")
+            summary = validate_auto_budget(repo)
+            self.assertEqual(summary["auto_count"], 2)
+            self.assertEqual(summary["total_auto_chars"], 120)
+
+            # Negative: exceed max_auto_description_chars -> FAIL with overage detail.
+            over_chars = dict(base_doc, auto_budget={"max_auto_skills": 2, "max_auto_description_chars": 100})
+            (repo / "registry/skills.yaml").write_text(yaml.safe_dump(over_chars, sort_keys=False), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, r"AUTO CONTEXT BUDGET EXCEEDED.*max_auto_description_chars"):
+                validate_auto_budget(repo)
+
+            # Negative: exceed max_auto_skills -> FAIL with overage detail.
+            over_count = dict(base_doc, auto_budget={"max_auto_skills": 1, "max_auto_description_chars": 1000})
+            (repo / "registry/skills.yaml").write_text(yaml.safe_dump(over_count, sort_keys=False), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, r"AUTO CONTEXT BUDGET EXCEEDED.*max_auto_skills"):
+                validate_auto_budget(repo)
+
+            # Negative: legacy category / capability_layer fields -> FAIL.
+            legacy_doc = dict(base_doc, skills=[
+                dict(base_doc["skills"][0], category="reasoning", capability_layer="cognition"),
+            ])
+            (repo / "registry/skills.yaml").write_text(yaml.safe_dump(legacy_doc, sort_keys=False), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, r"removed legacy classification field"):
+                catalog(repo)
+
+    def test_single_source_invocation_policy_rejects_drift(self):
+        def setup_repo(
+            repo: Path,
+            invocation: str,
+            *,
+            dmi: bool,
+            policy_value: object = ...,
+            allow_implicit: object = ...,
+        ) -> None:
+            (repo / "registry").mkdir(parents=True, exist_ok=True)
+            sdir = repo / "skills/demo"
+            (sdir / "agents").mkdir(parents=True, exist_ok=True)
+            dmi_line = "disable-model-invocation: true\n" if dmi else ""
+            (sdir / "SKILL.md").write_text(
+                f"---\nname: demo\ndescription: Demo skill\n{dmi_line}---\nBody\n",
+                encoding="utf-8",
+            )
+            meta: dict[str, object] = {"interface": {"display_name": "Demo", "short_description": "Demo"}}
+            if policy_value is not ...:
+                meta["policy"] = policy_value
+            elif allow_implicit is not ...:
+                meta["policy"] = {"allow_implicit_invocation": allow_implicit}
+            (sdir / "agents/openai.yaml").write_text(yaml.safe_dump(meta, sort_keys=False), encoding="utf-8")
+            doc = {
+                "version": 31,
+                "auto_budget": {"max_auto_skills": 2, "max_auto_description_chars": 500},
+                "skills": [
+                    {"name": "demo", "source": "maintained", "domain": "agent-ops", "invocation": invocation, "skill_path": "skills/demo"},
+                ],
+            }
+            (repo / "registry/skills.yaml").write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
+
+        cases = [
+            ("manual_missing_dmi", "manual", False, ..., False, r"disable-model-invocation: true"),
+            ("manual_missing_codex_policy", "manual", True, ..., ..., r"allow_implicit_invocation: false"),
+            ("manual_codex_policy_true", "manual", True, ..., True, r"allow_implicit_invocation: false"),
+            ("auto_with_dmi_true", "auto", True, ..., ..., r"forbids disable-model-invocation: true"),
+            ("auto_with_codex_false", "auto", False, ..., False, r"forbids policy\.allow_implicit_invocation: false"),
+            ("auto_policy_non_dict_str", "auto", False, "false", ..., r"invalid policy=.*expected mapping"),
+            ("auto_policy_null", "auto", False, None, ..., r"invalid policy=None.*expected mapping"),
+            ("manual_policy_list", "manual", True, ["false"], ..., r"invalid policy=.*expected mapping"),
+            ("auto_allow_implicit_str_false", "auto", False, ..., "false", r"invalid policy\.allow_implicit_invocation=.*expected boolean"),
+            ("auto_allow_implicit_int_zero", "auto", False, ..., 0, r"invalid policy\.allow_implicit_invocation=0.*expected boolean"),
+            ("auto_allow_implicit_null", "auto", False, ..., None, r"invalid policy\.allow_implicit_invocation=None.*expected boolean"),
+        ]
+        for label, invocation, dmi, policy_val, allow_implicit, pattern in cases:
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
+                repo = Path(tmp)
+                setup_repo(repo, invocation, dmi=dmi, policy_value=policy_val, allow_implicit=allow_implicit)
+                with self.assertRaisesRegex(ValueError, pattern):
+                    validate_invocation_policy(repo)
+
+        # Positive cases: matching auto (omitted or True) and matching manual both pass.
+        for label, invocation, dmi, allow_implicit in (
+            ("valid_auto_omitted", "auto", False, ...),
+            ("valid_auto_true", "auto", False, True),
+            ("valid_manual", "manual", True, False),
+        ):
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
+                repo = Path(tmp)
+                setup_repo(repo, invocation, dmi=dmi, allow_implicit=allow_implicit)
+                validate_invocation_policy(repo)
 
     def test_normalized_skill_strict_validation_and_manual_flag(self):
         sample = b"---\nname: sample-src\ndescription: Original desc\ndisable-model-invocation: true\n---\nBody text\n"

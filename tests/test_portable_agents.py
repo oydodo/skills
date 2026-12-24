@@ -12,7 +12,7 @@ import yaml
 
 import scripts.build_plugins as build_plugins
 from scripts.build_plugins import (
-    ROOT, BUNDLE, PORTABLE, catalog, portable_sig, versions,
+    ROOT, BUNDLE, PORTABLE, catalog, parse_skill_frontmatter, portable_sig, versions,
 )
 from scripts.package_plugins import package_agents
 
@@ -38,17 +38,22 @@ class PortableAgentsTest(unittest.TestCase):
         self.assertFalse((PORTABLE / ".dsh").exists())
 
     def test_cross_harness_invocation_policy_and_resources(self):
-        expected = {entry["name"] for entry in catalog()[1]}
-        manual_only = {"context-audit"}
+        entries = catalog()[1]
+        expected = {entry["name"] for entry in entries}
+        manual_only = {entry["name"] for entry in entries if entry["invocation"] == "manual"}
+        self.assertTrue(manual_only)
         for name in sorted(manual_only):
             with self.subTest(manual=name):
                 meta = yaml.safe_load(
                     (PORTABLE / "skills" / name / "agents" / "openai.yaml")
                     .read_text(encoding="utf-8")
                 )
-                front = (PORTABLE / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+                header, _ = parse_skill_frontmatter(
+                    (PORTABLE / "skills" / name / "SKILL.md").read_bytes(),
+                    name,
+                )
                 self.assertIs(meta["policy"]["allow_implicit_invocation"], False)
-                self.assertIn("disable-model-invocation: true", front.split("---", 2)[1])
+                self.assertIs(header.get("disable-model-invocation"), True)
         model_invocable = expected - manual_only
         self.assertTrue(model_invocable)
         for name in sorted(model_invocable):
@@ -57,9 +62,15 @@ class PortableAgentsTest(unittest.TestCase):
                     (PORTABLE / "skills" / name / "agents" / "openai.yaml")
                     .read_text(encoding="utf-8")
                 )
-                front = (PORTABLE / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
-                self.assertNotIn("disable-model-invocation: true", front.split("---", 2)[1])
-                self.assertIsNot(meta.get("policy", {}).get("allow_implicit_invocation"), False)
+                header, _ = parse_skill_frontmatter(
+                    (PORTABLE / "skills" / name / "SKILL.md").read_bytes(),
+                    name,
+                )
+                self.assertNotIn("disable-model-invocation", header)
+                policy = meta.get("policy")
+                if policy is not None:
+                    self.assertIsInstance(policy, dict)
+                    self.assertIsNot(policy.get("allow_implicit_invocation"), False)
         self.assertTrue((PORTABLE / "skills/codegraph/references/upstream.md").is_file())
         self.assertTrue((PORTABLE / "skills/evolve-agent-rules/references/blinded-check.md").is_file())
         self.assertTrue((PORTABLE / "skills/interview-me/LICENSE").is_file())

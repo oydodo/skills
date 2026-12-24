@@ -6,6 +6,27 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.46] - 2026-12-24
+
+### Changed — 单源正交分类重构、3 项确定性硬预算门禁与 3 项低频 Skill 转显式手动（auto `14 → 11`、manual `1 → 4`，常驻描述 `-1,148c / -23.7%`）
+
+- 情景与决策依据：本次改动源于维护者在 `2026-12-24` 拍板定案的治本升级——不仅将低频工具、元编排与重型软件目录从常驻自动注入中移出以直接减负，更通过收敛单一正交分类真源与下沉机械硬校验，根治 `category`/`capability_layer` 双重分类打架、单测硬编码手工同步列表、以及自维护主包与外部插件混画分层图的长期漂移隐患；**本次为主动治本架构收口与常驻减负，并非由历史反复故障日志触发（不编造 F1 故障样本）**，服务 [PRODUCT.md](PRODUCT.md)“少而精”“任务明确时不套无关流程”与“一个来源，多端分发”方向，**零改动 `core/soul.md`、`core/hooks.json`、`skills/evolve-agent-rules/`、`skills/crux-first-reasoning/` 与 `registry/external.yaml`**。
+- **单源正交分类真源 [`registry/skills.yaml`](registry/skills.yaml)（`v30 → v31`）**：
+  - 彻底清除互相打架的 `category` 与 `capability_layer` 双重字段（构建与单测显式拒绝旧字段回流），收敛为严格正交的两轴：`invocation: auto | manual` × 单一互斥职责域 `domain`（`cognition`、`investigation`、`engineering`、`writing`、`presentation`、`agent-ops`）。
+  - 顶层显式声明物理上下文硬预算帽 `auto_budget`（`max_auto_skills: 12`、`max_auto_description_chars: 4000`）：当前实测 **`11 / 12` 项 `auto`**、YAML 折叠后 `description` 总字符 **`3,696 / 4,000` 字符**（较 `v0.1.45` 的 `14` 项 / `4,844` 字符直减 **`-1,148` 字符 / `-23.7%`**，留 1 席与 `304c` 余量，超帽直接阻断构建与单测）。
+- **3 项低频 Skill 转为显式手动触发（不计入 `auto` 描述预算，仅通过显式手动调用触发）**：
+  - [`skills/skill-composer/`](skills/skill-composer/SKILL.md)、[`skills/codegraph/`](skills/codegraph/SKILL.md)、[`skills/external-tools/`](skills/external-tools/SKILL.md) 与既有 `context-audit` 一并在 `registry/skills.yaml` 标记 `invocation: manual`，frontmatter 统一补齐 `disable-model-invocation: true`，`agents/openai.yaml` 同步补齐 `policy.allow_implicit_invocation: false`，清理与显式调用冲突的旧表述与手动评估用例，并同步更新 `skill-composer` 的正交套件地图。
+  - **明确取舍记录（`external-tools`）**：转为 `invocation: manual` 意味着主动放弃遇逆向/拆解场景时的自动发现能力，换取不计入 `auto` 描述预算、仅通过显式手动调用触发；因当前 11 项 `auto` 描述合计 `3,696c`、`external-tools` 描述为 `372c`（合计 `4,068c > 4,000c` 硬帽），若后续实战需恢复为 `auto`，需先腾出 ≥68 字符或显式调高 `auto_budget.max_auto_description_chars` 并同步改回 `invocation: auto` 与 frontmatter/openai.yaml。
+- **3 项确定性机械硬校验下沉（[`scripts/build_plugins.py`](scripts/build_plugins.py) + `tests/`，严守零散文行数/字数代理测试红线）**：
+  - **硬校验 ①（物理上下文预算帽 `validate_auto_budget`）**：`build_plugins.py --check` / `--write` 与单测直接读取 `registry/skills.yaml` 的 `auto_budget`，统计所有 `invocation: auto` 技能数量与 `SKILL.md` YAML 折叠后 `description` 总字符数，超帽即 FAIL 并打印逐项明细；新增负向单测验证超数量、超字符均 FAIL 且 `manual` 技能不计入预算。
+  - **硬校验 ②（单源显隐式触发一致性 `validate_invocation_policy`）**：删除 `tests/test_build_plugins.py` 与 `tests/test_portable_agents.py` 中硬编码的手动技能集合；由 `registry/skills.yaml` 的 `invocation` 单源强校验全部 15 项 Skill 的源码 `SKILL.md`、`agents/openai.yaml`（含 `policy` 必须为映射、`allow_implicit_invocation` 必须为严格布尔值，拒绝 `"false"`/`0`/`null`）与 `.agents/`、`plugins/oydodo-skills/` 双镜像严格一致（`test_portable_agents.py` 改用 YAML frontmatter 解析器替代子串匹配），并新增负向单测覆盖 11 种漂移与非法类型均 FAIL。
+  - **硬校验 ③（外部清单边界冲突校验 `validate_external_boundaries`）**：扩展 `tests/test_external_registry.py` 并接入 `build_plugins.py --check` 与 `--write` 落盘后核验（`--write` 生成新镜像前仅检注册表、落盘后再检镜像，避免从主包迁往 `external.yaml` 时被旧镜像残留死锁，且 `boundary_exemptions` 在源码与镜像口径完全一致）；校验已声明的重叠目标（指向 `external.yaml` entries/skills/aliases/references 或 `skills.yaml` 中不存在目标名直接报错，缺失 `boundary_note`/`boundary_exemption` 阻断）与外部名称/别名/`upstream_path` 目录名碰撞，并补齐迁移与实镜像负向单测。
+- **清理双套分层图与文档/结构规范同步**：
+  - 修订 [`README.md`](README.md) 与 [`plugins/oydodo-skills/README.md`](plugins/oydodo-skills/README.md) 为单张纯自维护正交架构 Mermaid 图（仅呈现 `core/soul.md` + `registry/skills.yaml` `auto`/`manual` 与 `auto_budget` 硬帽，彻底删去混画 `registry/external.yaml` 或外部重包的旧分层图；严格遵循 `inline-visual` L0 便携透明样式、短节点标签、零 HTML、零本机私有配置泄漏）。
+  - 在 [`docs/skill-lifecycle.md`](docs/skill-lifecycle.md) 补入清晰正文结构规范：**`SKILL.md` 主体只写明确场景、触发/跳过边界与可执行动作，抽象原理与长理论展开沉入 `references/`**，并同步更新注册与测试步骤。
+  - 同步更新 [`skills/README.md`](skills/README.md)、[`docs/distribution.md`](docs/distribution.md)、[`registry/pruning.md`](registry/pruning.md)、[`scripts/README.md`](scripts/README.md)、[`tests/README.md`](tests/README.md)、[`tests/core-routing.md`](tests/core-routing.md) 及 Plugin/Marketplace 清单描述，并通过 `scripts/build_plugins.py --write` 重建 `plugins/oydodo-skills/`（`v0.1.45` → `v0.1.46`）与 `.agents/` 镜像。
+- 未验证：本次本地验证仅覆盖构建（`--write`）、镜像与三项硬门禁校验（`--check`）、版本递增门禁（`--check-release-bump main`）、全量机械与负向单元测试与三端 ZIP 打包；因涉及全局自动 Skill 触发策略调整及共享 `skill-composer`，按 `evolve-agent-rules` 适用的 F4 分支「获授权的 single-change blinded check + Negative Control」尚未获授权执行，明确记为 `unverified`；此外，独立跨供应商红队复审、GitHub Mermaid 实渲染、四端冷启动真实触发实效、GitHub Release 发布与四端本机同步均未验证（`unverified`），交由后续红队审查与 F5 人工批准闸门拍板。
+
 ## [0.1.45] - 2026-12-24
 
 ### Added — 新增第二层基础软件工程方法论自动触发 Skill `engineering-principles`（主包 14 → 15）

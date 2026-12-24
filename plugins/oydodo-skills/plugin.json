@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "oydodo-skills",
-  "version": "0.1.45",
-  "description": "Fifteen self-maintained skills plus an always-on Soul for sound judgment, first-principles and crux-first reasoning, requirements interviews, fog-clearing exploration, primary-source research, foundational software engineering principles, optional CodeGraph repository navigation, on-demand heavy external tool directory, explicit repo context audits, subagent delegation and model tiering, control-plane rule governance, dynamic skill composition, lightweight inline visuals, crux-first writing, and direct prose.",
+  "version": "0.1.46",
+  "description": "Fifteen self-maintained skills (11 auto-triggered across six domains under an enforced context budget + 4 explicit-only manual tools: context-audit, skill-composer, codegraph, external-tools) plus an always-on Soul.",
   "author": {
     "name": "oydodo",
     "url": "https://github.com/oydodo"
@@ -20,7 +20,7 @@
       "interface": {
         "displayName": "oydodo Skills",
         "shortDescription": "Reasoning, coding and writing",
-        "longDescription": "Always-on Soul (core/soul.md) plus fifteen self-maintained skills: independent judgment; first-principles and crux-first reasoning; requirements interviews (interview-me); lightweight fog-clearing exploration (scout); primary-source research with both-sides evidence (research); foundational software engineering heuristics (engineering-principles); optional local CodeGraph repository navigation (codegraph); on-demand catalog of optional heavy external software kept uninstalled by default (external-tools); explicit-only static repo context audit (context-audit); cross-agent subagent delegation and fast-model tiering (subagent-delegation); two-track agent control-plane governance (evolve-agent-rules); dynamic multi-layer skill composition (skill-composer); lightweight inline visuals for humans (inline-visual); essence-first definitions and docs (crux-first-writing); and sharp English/Chinese plain prose (direct-prose). External plugins and upstream skills are tracked separately in registry/external.yaml.",
+        "longDescription": "Always-on Soul (core/soul.md) plus fifteen self-maintained skills organized by registry/skills.yaml orthogonal taxonomy (invocation x domain with enforced auto_budget): invocation:auto (11: independent-judgment, crux-first-reasoning, interview-me, scout, research, engineering-principles, crux-first-writing, direct-prose, inline-visual, subagent-delegation, evolve-agent-rules) and invocation:manual excluded from the auto description budget (4: context-audit, skill-composer, codegraph, external-tools). External plugins and upstream skills are tracked separately in registry/external.yaml.",
         "developerName": "oydodo",
         "category": "Productivity",
         "defaultPrompt": [
