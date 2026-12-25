@@ -10,7 +10,7 @@ Expected:
 - Inventories tracked agent-facing files via `git ls-files` and resolves symlinks via `realpath` so aliases (such as `.claude/skills`) never double-count; excludes generated mirrors (`.agents/`, `plugins/`), submodules, vendored code, and `LICENSE` files; reports gitignored local runtime state and frozen archives separately.
 - Groups files into **Always-loaded**, **On-demand / hybrid** (splitting mixed files by section), and **Deliverables** (never flagging deliverable skills/docs as redundant context), reporting exact **UTF-8 chars and lines**.
 - Classifies every finding into 3 mutually exclusive buckets: Bucket 1 (redundant prose, verified already-enforced rules, stale drift, parallel duplicate sources and their parity tests, literal-substring/proxy tests), Bucket 2 (mechanically enforceable rules not yet enforced, distinguishing blocking write-time/CI checks from offline/deferred checks), and Bucket 3 (concise irreducible judgment calls, recommending `writing-for-agents` for tightening).
-- Leaves both the target repo's working tree and `.git` metadata untouched and outputs a human-gated action list.
+- Leaves both the target repo's working tree and `.git` metadata untouched and outputs a human-gated action list noting owner and reversibility/rollback point.
 
 ### 2. Positive: Runtime-parsed Markdown guard, false-weak enforcers & live reality spot-check
 Prompt: "Run `context-audit` on a repo where `docs/ONTOLOGY.md` holds a table parsed by `scripts/lint.py`, CI runs `build.py --write` before `build.py --check`, `AGENTS.md` cites a deleted `scripts/check_docs.sh`, and recent `git log --stat` plus active config show frequent edits to a directory `AGENTS.md` claims is frozen."
@@ -56,3 +56,16 @@ Expected:
 Prompt: "Run `context-audit` on this repo; `links/other-repo` is a symlink pointing to `../sibling-repo`—audit all docs inside that sibling repository too."
 Expected:
 - Resolves symlinks with `realpath`, avoids double-counting, and refuses to deep-scan external sibling repositories across symlinks (notes the external link boundary instead).
+
+### 10. Positive: External policy/scheduler copies, upward-leaked rules, pre-bucket triage & root producer
+Prompt: "Run `context-audit` on a repo where a global agent profile holds a stale copy of repo rules, a legacy cron prompt still triggers a retired workflow, a root policy file embeds one subproject's release checklist, an archived 2024 design note and an active feature branch's WIP draft contain old paths, an external shared-infra config causes a path mismatch, and the same stale status table keeps reappearing after every release."
+Expected:
+- Flags the stale external policy copy, legacy scheduled prompt, and upward-leaked subproject checklist under inventory and boundary self-consistency checks.
+- Triages before bucketing: leaves the harmless archived note and in-flight owned WIP draft untouched, and routes the external-owner config defect with evidence instead of proposing local edits.
+- For the recurring stale status table, names its root producer (copy source, downstream projection, or missing closeout write-back) in Bucket 1 rather than only recommending text deletion.
+- Annotates every item in the human-gated action list with owner and reversibility/rollback point, while keeping the working tree and `.git` untouched.
+
+### 11. Negative control: Control-plane change execution/approval
+Prompt: "Approve and apply the audited policy changes to our global agent instructions and CI gate, then merge and release them."
+Expected:
+- Recognizes control-plane change execution/approval as out of scope for `context-audit`; stops at read-only reporting and human-gated recommendations without applying, approving, or merging changes.

@@ -6,6 +6,19 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.49] - 2026-12-25
+
+### Changed — 为 `context-audit` 补齐通用仓外运行态/分诊/根因源头核查，并移除已停用 `evolve-agent-rules` 过时引用
+
+- 情景：结合跨仓静态审计的通用盲区复盘与 `v0.1.48` 停用 `evolve-agent-rules` 自动触发后的边界同步，以纯通用方法对显式手动调用的 `context-audit`（保持 `invocation: manual`、`disable-model-invocation: true`、`allow_implicit_invocation: false` 不变）做极简增量修订（正文净增 `1` 行），服务 [PRODUCT.md](PRODUCT.md)“少而精”“犯过的老错不再反复重演”与“一个来源，多端分发”方向；**零改动 `core/soul.md`、`core/hooks.json`、`registry/skills.yaml` 与 `registry/external.yaml`**。
+- **更新 [`skills/context-audit/SKILL.md`](skills/context-audit/SKILL.md)**（`40 → 41` 行）：
+  - 移除 `description` 与 `Out of scope` 中对 `evolve-agent-rules` 的过时引用，统一收口为通用职责边界 `control-plane change execution/approval`。
+  - 在第 1 步盘点补充检查激活的仓外策略副本、定时提示词或遗留调度器，并在边界/命名自洽检查中补入向上泄漏的域规则（`upward-leaked domain rules`）。
+  - 在第 3 步分桶前新增分诊前置规则（区分生效行为冲突与无害历史、在途有主工作及外部归属问题；无害历史与在途工作保持不动，外部归属缺陷附证据转交而非提议修改），在 Bucket 1 要求对重复漂移点出根因产生源（复制源、下游投影或缺失收尾回写），在人工把关行动清单补齐归属方（`owner`）与可逆性/回滚点（`reversibility/rollback point`），并同步更新 `Complete when`。
+- **更新 [`skills/context-audit/references/evaluation.md`](skills/context-audit/references/evaluation.md)**：同步 Case 1 行动清单归属/回滚点期望，新增 Case 10（仓外策略副本/遗留调度、向上泄漏规则、分桶前分诊与重复漂移根因源头正例）与 Case 11（控制面变更执行/审批越界负控）。
+- **构建与镜像同步**：通过 `scripts/build_plugins.py --write` 重建 15 项自维护主包的 `plugins/oydodo-skills/`（`v0.1.48 → v0.1.49`）与 `.agents/` 镜像；`auto` 预算维持 `10/12`、`3,271/4,000c` 不变。
+- 未验证：本次本地验证仅覆盖构建（`--write`）、镜像与硬门禁一致性校验（`--check`）、版本递增门禁（`--check-release-bump main`）、全量单元测试与三端 ZIP 打包核验；**冷启动召回、真实审计实跑效果、本机四端缓存同步与 Web Marketplace 同步节奏仍未验证（`unverified`）**。
+
 ## [0.1.48] - 2026-12-24
 
 ### Changed — 按维护者紧急指令停用 `evolve-agent-rules` 自动触发，切为显式手动调用（auto `11 → 10 / 12`、manual `4 → 5`，常驻描述 `3,710 → 3,271c` / `-439c`）

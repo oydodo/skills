@@ -1,6 +1,6 @@
 {
   "name": "oydodo-skills",
-  "version": "0.1.48",
+  "version": "0.1.49",
   "description": "Fifteen self-maintained skills (10 auto-triggered across six domains under an enforced context budget + 5 explicit-only manual tools: context-audit, skill-composer, evolve-agent-rules, codegraph, external-tools) plus an always-on Soul.",
   "skills": "./skills/",
   "interface": {
