@@ -1,6 +1,6 @@
 ---
 name: subagent-delegation
-description: "Load only for heavy/multi-part/cross-directory delegation, parallel exploration/verification, or subagent model tiering. Skip loading and subagents: do trivial tasks, follow-ups, known small files, single facts, and foundational docs directly (role/auth rules govern writes). Run read-only lookups on a fixed light default, a downgraded fast tier, or locally."
+description: "Load only for heavy/multi-part/cross-directory delegation, multi-query web/external search, parallel exploration/verification, or subagent model tiering. Skip loading and subagents: do trivial tasks, follow-ups, known small files, single facts, and foundational docs directly (role/auth rules govern writes). Run read-only lookups on a fixed light default, a downgraded fast tier, or locally."
 ---
 
 # Subagent Delegation
@@ -18,12 +18,12 @@ description: "Load only for heavy/multi-part/cross-directory delegation, paralle
 
 ## 2. When to Delegate (and Parallelize)
 
-- **Context-heavy reads & searches:** Delegate when **actual workload** (even a one-sentence prompt) spans very large non-foundational files, cross-file/cross-directory searches, mid-task re-checks, or noisy logs/peripheral reads.
+- **Context-heavy reads & searches:** Delegate when **actual workload** (even a one-sentence prompt) spans very large non-foundational files, cross-file/cross-directory searches, multi-query web searches or external page/asset fetches, mid-task re-checks, or noisy logs/peripheral reads.
 - **Estimate & split long work (delegator/planner):** Before starting or dispatching a monolithic worker, gauge serial time/workload. If clearly long, parallelize independent read-only exploration, verification, or review dimensions by default; dispatch parallel writers (or separate worktrees) only when scope, interfaces, test resources, and integration are provably independent (within delegation/role/write-auth limits). Keep short tasks, long single commands/builds, sequential steps, and edits coupled by shared interfaces or test contracts—even across disjoint files—under one owner.
 
 ## 3. Model Tier Selection (Three-State Rule)
 
-- **Read-only lookup/exploration/fact-checking:** (1) Keep host default if it pins a light subagent model; (2) otherwise explicitly downgrade when selectable (e.g., `flash`/`flash_lite` in Antigravity, never `inherit` on a heavy parent); (3) with no selector or when delegation/nesting is disallowed, never invent parameters—use host default if allowed, or run locally without claiming delegation.
+- **Read-only lookup/exploration/fact-checking:** (1) Keep host default if it pins a light subagent model; (2) otherwise explicitly downgrade when selectable (e.g., `flash`/`flash_lite` in Antigravity, never `inherit` on a heavy parent); (3) with no selector or when delegation/nesting is disallowed, never invent parameters—use host default if allowed, or run locally without claiming delegation. When a read-only subagent lacks required capability (e.g., an offline `research` sandbox for web search), dispatch a network-capable subagent on a light tier (e.g., `self` + `flash` in Antigravity) strictly scoped to read-only exploration and compressed cited summaries.
 - **Heavy reasoning, red-team review, or authorized implementation:** Match model tier to task complexity when selectable.
 
 ## 4. Prompts, Compression & Ownership

@@ -6,6 +6,20 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.50] - 2026-12-25
+
+### Changed — 为 `subagent-delegation` 补齐批量联网搜索/外部抓取委派与离线只读沙箱改派规则，并最小对齐 `research` 委派边界
+
+- 情景：针对日常协作中高频出现的两类子代理委派盲区做极简精准补位——① 批量联网检索或外部页面/参考资源抓取容易在主会话并发刷屏、灌满主上下文；② 当宿主内置只读 `research` 子代理运行在无网离线沙箱时，若仍按常规直派离线只读子代理会因缺网受阻，需要改派带网轻档子代理（如 Antigravity 的 `self` + `flash`）并严格限定只读探索与压缩引用摘要回传，同时守住单事实快速查询直查不滥派的负控底线。本次改动服务 [PRODUCT.md](PRODUCT.md)“少而精”“任务复杂时抓住关键、任务明确时直接完成不套无关流程、犯过的老错不再反复重演”与“一个来源，多端分发”方向，**不新建 Skill，零改动 `core/soul.md`、`core/hooks.json`、`registry/skills.yaml` 与 `registry/external.yaml`**。
+- **更新 [`skills/subagent-delegation/SKILL.md`](skills/subagent-delegation/SKILL.md)**（`37 → 37` 行，`4,523 → 4,884` 字符，`4,537 → 4,898` 字节）：
+  - frontmatter `description` 精准微调（`359 → 392` 字符 / `+33` 字符）：在 `cross-directory delegation` 后补入 `multi-query web/external search`，完整保留既有 `parallel exploration/verification` 触发与单事实/小文件/追问/奠基文档跳过负控。
+  - 第 2 节 `Context-heavy reads & searches`（L21）：在 `cross-file/cross-directory searches` 旁补入 `multi-query web searches or external page/asset fetches`，不覆盖第 1 节单事实快速直查边界。
+  - 第 3 节 `Model Tier Selection`（L26）：末尾补入 1 句避坑规则——当只读子代理缺少所需能力（如无网离线 `research` 沙箱无法联网搜索）时，改派带网轻档子代理（如 Antigravity 的 `self` + `flash`），严格限定只读探索并回传带引用的压缩摘要。
+- **更新 [`skills/subagent-delegation/references/evaluation.md`](skills/subagent-delegation/references/evaluation.md)**：新增 1 条正例（批量跨 UI 库/设计系统联网搜索与参考资源抓取，在离线 `research` 沙箱场景下改派带网轻档子代理严格只读探索并回传压缩引用摘要，不得在主会话并发刷满上下文）与 1 条负控（单事实快速查询如查 1 个库版本号或参数名，跳过加载且零派发子代理），并同步更新 Rubric。
+- **最小对齐 [`skills/research/SKILL.md`](skills/research/SKILL.md)**（仅 L20，保持 `30 → 30` 行、`description` `255` 字符不变）：在委派边界 `delegate reading legwork to a background or research agent` 后补入 `(or a light network-capable subagent when web access is needed)`，消除与离线 `research` 子代理之间的表述矛盾。
+- **构建与镜像同步**：通过 `scripts/build_plugins.py --write` 重建 15 项自维护主包的 `plugins/oydodo-skills/`（`v0.1.49 → v0.1.50`）与 `.agents/` 镜像；`auto_budget` 实测维持 `10/12` 项 `auto`，折叠后 `description` 总字符由 `3,271 → 3,304 / 4,000c`（`+33c`，余量 `696c`）。
+- 未验证：本次本地验证仅覆盖构建（`--write`）、镜像与三项硬门禁一致性校验（`--check`）、版本递增门禁（`--check-release-bump main`）、全量单元测试（43 项）与三端 ZIP 打包核验；**冷启动触发实效、GitHub Release 发版、本机四端缓存同步与 Web Marketplace 同步节奏均未验证（`unverified`）**。
+
 ## [0.1.49] - 2026-12-25
 
 ### Changed — 为 `context-audit` 补齐通用仓外运行态/分诊/根因源头核查，并移除已停用 `evolve-agent-rules` 过时引用

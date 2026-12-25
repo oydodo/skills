@@ -17,7 +17,7 @@ description: "Investigate questions against primary sources—evaluating externa
 ## Runtime & Boundaries
 
 - **Zero issue-tracker dependency:** Operate standalone using primary sources and the repository filesystem; do not require an external issue tracker or decision-map workflow.
-- **Delegation boundary:** When invoked directly in a multi-agent host, you may delegate reading legwork to a background or research agent and verify its citations before writing; when already running as a delegated Worker or subagent, execute the investigation directly without spawning nested agents, and never claim a background agent ran if none was launched.
+- **Delegation boundary:** When invoked directly in a multi-agent host, you may delegate reading legwork to a background or research agent (or a light network-capable subagent when web access is needed) and verify its citations before writing; when already running as a delegated Worker or subagent, execute the investigation directly without spawning nested agents, and never claim a background agent ran if none was launched.
 - **Match depth to stakes:** Skip this Skill for single-file lookups, routine coding, or facts already established in context. Pair with `crux-first-reasoning` when the central trade-off itself needs structural diagnosis.
 
 ## Completion check
