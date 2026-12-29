@@ -6,6 +6,15 @@
 - **版本对应**：以 [GitHub Releases](https://github.com/oydodo/skills/releases) 和已合并 PR 为准；`v0.1.9` 引入版本记录分发；此后每版按本文件记录变更。
 - **不要混淆**：代码合并、CI 通过、ZIP 发布、Marketplace 已同步、Agent 实际触发，是不同的验收层级。
 
+## [0.1.51] - 2026-12-29
+
+### Changed — 原位深化 `core/soul.md` 第 4 条「知反」辩证法世界观并保留原高信号核查锚点
+
+- 情景：为补强常驻底色中「知反」的辩证法世界观——阐明事物随条件与关联因素变化可能走向反面、孤立追求单一目标反使目标落空并产生消极后果，同时完整保留原有“收益与代价、局部与整体、二阶效应及真实目标与代理指标、确认消解问题而非转移问题”高信号决策核查锚点，仅对 [`core/soul.md`](core/soul.md) 第 10 行做精确原位修订。本次改动服务 [PRODUCT.md](PRODUCT.md)“少而精”“判断更可靠”与“一个来源，多端分发”方向，**除 `core/soul.md` 第 10 行外逐字节保持不变，零改动 `core/hooks.json`、`registry/skills.yaml`、`registry/external.yaml` 及 `skills/`**。
+- **原位更新 [`core/soul.md`](core/soul.md)**（仅第 10 行）：将第 4 条「知反」来源标注扩为 `（《道德经》《矛盾论》）`，前补辩证法转化与孤立目标反噬判断，并与原有反面核查锚点自然衔接。
+- **构建与镜像同步**：通过 `scripts/build_plugins.py --write` 同步生成 `.agents/SOUL.md`、`plugins/oydodo-skills/core/soul.md`、`CHANGELOG.md` 镜像及插件清单版本号（`v0.1.50 → v0.1.51`）；15 项自维护 Skill 与 `auto_budget`（`10/12 auto`、`3,304/4,000c`）保持不变。
+- 未验证：本次本地验证仅覆盖构建（`--write`）、镜像与硬门禁一致性校验（`--check`）、版本递增门禁（`--check-release-bump main`）、全量单元测试（`43/43`）及 3 份 Soul 文件 SHA-256 逐字节一致性核验；**本地四端缓存同步、Dot/Duet 同步、远端发版及新会话实效均未执行/未验证（`unverified`）**。
+
 ## [0.1.50] - 2026-12-25
 
 ### Changed — 为 `subagent-delegation` 补齐批量联网搜索/外部抓取委派与离线只读沙箱改派规则，并最小对齐 `research` 委派边界
