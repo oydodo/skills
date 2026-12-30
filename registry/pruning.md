@@ -1,11 +1,11 @@
 # 精选与剪枝
 
-**当前主包精选 15 个自维护独立 Skill（`invocation: auto` 10 项 + `invocation: manual` 5 项）+ 1 份常驻 Soul**（另以 [`registry/external.yaml`](external.yaml) 声明要装但不自维护的外部原生插件与指定上游 Skill，不打入主包；默认不装、显式手动查阅的重型外部软件则统一收纳于手动目录 Skill `skills/external-tools/`）：原 `philosophical-foundation` 已退役为常驻 Soul（[`core/soul.md`](../core/soul.md)），主包以 [`registry/skills.yaml`](skills.yaml) 为唯一正交分类真源（`invocation` 触发轴 × `domain` 互斥职责域轴 + `auto_budget` 物理硬预算帽 `<= 12` 项 / `<= 4,000` 字符）；对已外移的第三方 Skill 保持软交接（本机已安装时交接，未安装时按核心原则就地完成）。
+**当前主包精选 18 个自维护独立 Skill（`invocation: auto` 13 项 + `invocation: manual` 5 项）+ 1 份常驻 Soul**（另以 [`registry/external.yaml`](external.yaml) 声明要装但不自维护的外部原生插件与指定上游 Skill，不打入主包；默认不装、显式手动查阅的重型外部软件则统一收纳于手动目录 Skill `skills/external-tools/`）：原 `philosophical-foundation` 已退役为常驻 Soul（[`core/soul.md`](../core/soul.md)），主包以 [`registry/skills.yaml`](skills.yaml) 为唯一正交分类真源（`invocation` 触发轴 × `domain` 互斥职责域轴；已移除 `12`/`4,000` 人造硬帽，改由构建输出真实 `auto` 统计并保留单源触发一致性与外部边界两项结构门禁）；对已外移的第三方 Skill 保持软交接（本机已安装时交接，未安装时按核心原则就地完成）。
 
 | 状态 | 数量 | 说明 |
 | --- | ---: | --- |
-| 常驻 Soul | 1 | `core/soul.md`（非按需 Skill；三源融合：毛泽东《矛盾论》《实践论》、老子《道德经》、霍兰德《涌现》） |
-| 主包精选 Skill（纯自维护） | 15（10/12 auto + 5 manual） | **`auto`（10 · 3,271/4,000c）**：`cognition` 3（`independent-judgment`、`crux-first-reasoning`、`interview-me`）、`investigation` 2（`scout`、`research`）、`engineering` 1（`engineering-principles`）、`writing` 2（`crux-first-writing`、`direct-prose`）、`presentation` 1（`inline-visual`）、`agent-ops` 1（`subagent-delegation`）；**`manual`（5 · 不占 `auto` 预算）**：`engineering` 2（`codegraph`、`external-tools`）、`agent-ops` 3（`context-audit`、`skill-composer`、`evolve-agent-rules`） |
+| 常驻 Soul | 1 | `core/soul.md`（非按需 Skill；三源融合：毛泽东《矛盾论》《实践论》、老子《道德经》、霍兰德《涌现》；对非机械/需判断问题指向 `use /crux-first-reasoning`） |
+| 主包精选 Skill（纯自维护） | 18（13 auto + 5 manual） | **`auto`（13 · 当前折叠描述 4,794c）**：`cognition` 5（`independent-judgment`、`crux-first-reasoning`、`design-principles`、`project-goals`、`interview-me`）、`investigation` 3（`scout`、`research`、`empirical-research`）、`engineering` 1（`engineering-principles`）、`writing` 2（`crux-first-writing`、`direct-prose`）、`presentation` 1（`inline-visual`）、`agent-ops` 1（`subagent-delegation`）；**`manual`（5 · 显式手动调用）**：`engineering` 2（`codegraph`、`external-tools`）、`agent-ops` 3（`context-audit`、`skill-composer`、`evolve-agent-rules`） |
 | 外部声明清单（`registry/external.yaml`） | 5 项来源（11 个 Skill，均为 `active`） | 不打入主包，经用户确认后原生安装：核心外部 3 项（`DietrichGebert/ponytail` 全量原生插件、`nicobailon/visual-explainer` 原生插件/Skill、`mattpocock/skills` 严格 7 项，含 `tdd` 试装）+ 写作外部 2 项（`technical-writing`、`technical-language`） |
 | Matt 未选中 | 23 | 如 wayfinder、code-review、implement-spec；避免无需求地引入完整工程编排或前置式盘问（外部清单严禁整仓全装） |
 | DSH 项目专用 | 19 | 已移除 Git submodule，仅以普通参考链接保留在 `registry/external.yaml` `references` 段与 `registry/other-sources.md`，不进入主包 |
@@ -14,6 +14,11 @@
 | Codas 排除 | 12 | 含 10 个 `codas-*`、`code-explainer` 及历史项目内 `codas/codegraph`（区别于开源 `codegraph` 适配），不与通用精选混合 |
 
 ## 本轮取舍与保留边界
+
+- **引入 3 项 MIT 改编自维护 Skill（`design-principles`、`project-goals`、`empirical-research`），打通 `core/soul.md` → `crux-first-reasoning` 三子路由，并移除 `12`/`4,000` 人造硬帽（`registry/skills.yaml` v32 → v33，`v0.1.52`，18 项自维护 = `13 auto + 5 manual`，当前折叠描述 `4,794c`）**：
+  - **选型依据**：源自 `frankchu91/elemental-agent-skills`（MIT）的三元闭环方法（项目裁决原则 × 双轨目标/验收护栏 × 最便宜证伪与单字裁决）补齐了 `crux-first-reasoning` 在“验收防漂移与护栏”、“重复取舍的项目级宪法”与“高代价主张证伪防复燃”上的三个明确操作缺口；因需深度本地化适配（基础设施优先读已有真源而不盲建平行 `PRINCIPLES.md`/`GOALS.md`、定性/定量双轨防假 KPI、移除上游 `scripts/elemental.py` 强制项、保留 `use /xx` 路由但要求实调执行而非口头点名），以 MIT 归属分叉为本仓自维护 Skill（`source: maintained`、`invocation: auto`），而非作为外部未改包放入 `registry/external.yaml`。
+  - **相邻分工边界**：① `design-principles` 管具体项目的二选一取舍宪法，`engineering-principles` 管跨仓通用软件工程手艺，`core/soul.md` 管通用世界观；② `empirical-research` 面向本项目原则与验收做最便宜证伪实验与单字裁决（`Adopt`/`Adapt`/`Reject`/`Ask`），`research` 管外部工具/规范/仓的一手双面调研，`scout` 管多轮模糊探路，可选外部 `prototype` 管 UI/状态交互原型。
+  - **移除 `12` 与 `4,000` 人造硬帽**：该两项数字属于拍脑袋上限，容易倒逼删改有效路由或制造假紧张；改为在构建与单测中输出真实客观统计（`auto` 数量与折叠描述总字符），同时完整保留两项真结构门禁（单源显隐式触发一致性 + `registry/external.yaml` 名称/别名/重叠边界互斥）。
 
 - **停用 `evolve-agent-rules` 自动触发，切为显式手动调用（`registry/skills.yaml` v31 → v32，`v0.1.48`，auto `11 → 10 / 12`、manual `4 → 5`，常驻 `description` `3,710 → 3,271` 字符 / `-439c` / `-11.8%`）**：按维护者紧急指令（「`evolve-agent-rules` 禁用，已经影响我的正常工作」）实施最小可逆降级——将 `registry/skills.yaml` 的 `invocation` 由 `auto` 改为 `manual`，在 `skills/evolve-agent-rules/SKILL.md` 添加 `disable-model-invocation: true`，在 `skills/evolve-agent-rules/agents/openai.yaml` 添加 `policy.allow_implicit_invocation: false`（Claude Code、Codex、Antigravity、Pi v1.8.0 均识别对应禁用标记，不注入模型自动选择列表，仅保留显式手动调用）。
 
@@ -43,6 +48,6 @@
 - `retro`：基于会话证据优化指令、工具和检查。**只由用户主动调用**；上游依赖的 `writing-for-agents` 已一并精选。
 - `code-review`、`codebase-design` 等继续保留为候选；其中的方法论可借鉴，但不因此自动绑定完整 Matt 工程流程。
 
-**停用原则**：先通过正例与负例检验主包十五个自维护 Skill 与常驻 Soul（以及按需安装的外部 Skill）的路由和实际行为，再做可逆剪枝。精选与 Plugin 分发并未改变旧版本机 80 项安装快照；不得声称客户端当前仅加载这十五项。
+**停用原则**：先通过正例与负例检验主包十八个自维护 Skill 与常驻 Soul（以及按需安装的外部 Skill）的路由和实际行为，再做可逆剪枝。精选与 Plugin 分发并未改变旧版本机 80 项安装快照；不得声称客户端当前仅加载这十八项。
 
 [主包精选清单](skills.yaml) · [外部原生安装清单](external.yaml) · [本机盘点快照](installed-snapshot.md) · [其他来源核实](other-sources.md) · [路由测试](../tests/core-routing.md) · [统一更新 SOP](../docs/skill-lifecycle.md)

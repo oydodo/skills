@@ -1,6 +1,6 @@
 ---
 name: research
-description: "Investigate questions against primary sources—evaluating external tools, repos, patterns, or API/doc facts—and persist cited both-sides findings to a repo Markdown file. Skip single-file lookups, routine coding, and quick answers needing no investigation."
+description: "Investigate questions against primary sources—evaluating external tools, repos, patterns, or API/doc facts—and persist cited both-sides findings to a repo Markdown file. Skip single-file lookups, routine coding, quick answers, and project-specific falsification experiments with Adopt/Adapt/Reject/Ask verdicts (use empirical-research)."
 ---
 
 # Research
@@ -19,6 +19,7 @@ description: "Investigate questions against primary sources—evaluating externa
 - **Zero issue-tracker dependency:** Operate standalone using primary sources and the repository filesystem; do not require an external issue tracker or decision-map workflow.
 - **Delegation boundary:** When invoked directly in a multi-agent host, you may delegate reading legwork to a background or research agent (or a light network-capable subagent when web access is needed) and verify its citations before writing; when already running as a delegated Worker or subagent, execute the investigation directly without spawning nested agents, and never claim a background agent ran if none was launched.
 - **Match depth to stakes:** Skip this Skill for single-file lookups, routine coding, or facts already established in context. Pair with `crux-first-reasoning` when the central trade-off itself needs structural diagnosis.
+- **Boundary with `empirical-research`:** Keep `research` for external primary-source fact-finding and both-sides tool/pattern surveys; hand project-specific hypothesis falsification against project principles/goals and single-word verdicts (`Adopt`/`Adapt`/`Reject`/`Ask`) to `empirical-research`.
 
 ## Completion check
 

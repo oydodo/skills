@@ -8,16 +8,19 @@ disable-model-invocation: true
 
 **Goal:** Upon explicit user invocation, assemble the smallest sequence of existing skills needed to close a multi-stage gap—one stage at a time with explicit handoffs—and exit composition the moment one atomic skill can finish the job.
 
-## Orthogonal Suite Map (`registry/skills.yaml`: 10 Auto + 5 Manual + Optional External Handoffs)
+## Orthogonal Suite Map (`registry/skills.yaml`: 18 Maintained = 13 Auto + 5 Manual + Optional External Handoffs)
 
-- **`invocation: auto` (10 maintained · subject to `auto_budget` cap + `core/soul.md`):**
-  - *`cognition` (3):*
+- **`invocation: auto` (13 maintained · alongside `core/soul.md`):**
+  - *`cognition` (5):*
     - Unchecked premise / dubious directive → `independent-judgment` → evidence-backed pushback or scoped go-ahead.
-    - Dominant constraint / root-cause tradeoff → `crux-first-reasoning` → crux verdict + flip conditions.
+    - Dominant constraint / root-cause tradeoff → `crux-first-reasoning` → crux verdict + flip conditions (routes on demand to `project-goals` / `design-principles` / `empirical-research`).
+    - Recurring project tradeoff / conflicting options → `design-principles` → 1–3 cited project principles + concrete choice changed.
+    - Unclear acceptance / possible intent drift / missing guardrail → `project-goals` → original user intent vs. acceptance criteria + non-regression guardrail + verified outcome.
     - Missing critical user intent → `interview-me` → confirmed intent statement (ends turn).
-  - *`investigation` (2):*
+  - *`investigation` (3):*
     - Multi-turn ambiguous fog → `scout` → anchored path or settled `docs/notes/` verdict.
     - External facts / tool evaluation → `research` → cited both-sides Markdown note.
+    - Unverified proposal/claim or costly change → `empirical-research` → cheapest falsification evidence + single-word verdict (`Adopt`/`Adapt`/`Reject`/`Ask`) + persisted note.
   - *`engineering` (1):*
     - Non-trivial code/architecture/type/boundary/migration/idempotency craft → `engineering-principles` → 1–3 governing software heuristics applied cleanly.
   - *`writing` (2):*
@@ -27,7 +30,7 @@ disable-model-invocation: true
     - Human-facing inline architecture/comparison → `inline-visual` → Mermaid (L0) or compact HTML (L1) + key call.
   - *`agent-ops` (1):*
     - Subagent dispatch / parallel research / model-tier choice → `subagent-delegation` → direct handling vs. parallel fast-model subagent dispatch + citation spot-checks (preserving role/authorization boundaries).
-- **`invocation: manual` (5 maintained · explicit-only, excluded from `auto` description budget):**
+- **`invocation: manual` (5 maintained · explicit-only):**
   - *`engineering` (2):*
     - `codegraph` *(manual)* — cross-file call graph / blast radius → structural impact map (when local tool/index exists; nonblocking fallback).
     - `external-tools` *(manual)* — optional uninstalled-by-default heavy external software catalog (e.g., `craft-anything`) → read-only availability check + user-consented CLI/app guidance.

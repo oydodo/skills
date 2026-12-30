@@ -7,7 +7,7 @@
 | 类型 | 适用条件 | 唯一维护源 | 示例 |
 | --- | --- | --- | --- |
 | 自研 Skill | 规则和正文由本仓库维护 | `skills/<name>/`，注册于 `registry/skills.yaml`（`source: maintained`） | `crux-first-reasoning` |
-| 外部工具适配 / 按需软件目录 Skill | 上游提供 CLI/MCP/重型软件，需要本仓独立的使用与边界说明；其中**默认不安装、按需显式查阅的重型外部软件**统一收入手动目录 Skill `skills/external-tools/`（后续新软件直接增条目，不再每软件单建 Skill，也不塞入 `registry/external.yaml`） | `skills/<name>/`，注册于 `registry/skills.yaml`（`source: maintained`、`domain: engineering`、`invocation: manual`，`disable-model-invocation: true` / `allow_implicit_invocation: false`，不计入 `auto` 描述预算），并在 `references/` 中记录工具版本、安装和权限边界 | `codegraph`、`external-tools`（首批 `craft-anything`） |
+| 外部工具适配 / 按需软件目录 Skill | 上游提供 CLI/MCP/重型软件，需要本仓独立的使用与边界说明；其中**默认不安装、按需显式查阅的重型外部软件**统一收入手动目录 Skill `skills/external-tools/`（后续新软件直接增条目，不再每软件单建 Skill，也不塞入 `registry/external.yaml`） | `skills/<name>/`，注册于 `registry/skills.yaml`（`source: maintained`、`domain: engineering`、`invocation: manual`，`disable-model-invocation: true` / `allow_implicit_invocation: false`），并在 `references/` 中记录工具版本、安装和权限边界 | `codegraph`、`external-tools`（首批 `craft-anything`） |
 | 外部原生插件 / 指定上游 Skill | 要装但不由本仓自维护：上游已有完整原生插件、渲染器或稳定独立 Skill，无需本仓分叉正文 | 声明于 [`registry/external.yaml`](../registry/external.yaml)（不打入主包、不建 Git submodule）；经用户确认后由本机按端原生安装 | `ponytail`、`visual-explainer`、`mattpocock/skills` 指定 7 项 |
 
 **不允许混用**：不能把上游已有原生分发的第三方 Skill 悄悄复制到 `skills/` 手工维护，也不能把 `registry/external.yaml` 中的外部项作为主包的强前置依赖。确需基于开源许可分叉为本仓自维护 Skill 时（例如此前的 `interview-me`、`research`），应保留上游许可证与归属说明，并明确转为 `source: maintained`；本仓库保持零 Git submodule，DSH 等项目专属上游仅以普通参考链接记录在 `registry/external.yaml` 的 `references` 段与 `registry/other-sources.md`。
@@ -18,9 +18,9 @@
 
 1. **筛选**：记录用户场景、与现有 Skill 的区别、正例/反例触发、能力依赖和许可。是否精选以 `registry/skills.yaml` 为准，取舍理由记入 `registry/pruning.md`。
 2. **确定唯一来源与正文结构规范**：在 `skills/<name>/` 编写 `SKILL.md`、`agents/openai.yaml` 及 `references/evaluation.md`；外部工具适配需明确声明**不会**自动安装二进制、MCP 服务或索引。**SKILL 正文结构规范：`SKILL.md` 主体只写明确场景、触发/跳过边界与可执行动作，抽象原理与长理论展开沉入 `references/`。**
-3. **登记**：在 `registry/skills.yaml` 添加一个 `source: maintained` 条目（名称、路径、单一互斥职责域 `domain`、触发模式 `invocation: auto | manual`），严禁使用已废除的 `category` / `capability_layer` 双重分类字段，并确保满足顶层 `auto_budget` 物理硬帽（超帽须“进一退一”或显式改帽留 diff）且不与 `registry/external.yaml` 的名称/别名/上游路径重名或产生未声明重叠。
+3. **登记**：在 `registry/skills.yaml` 添加一个 `source: maintained` 条目（名称、路径、单一互斥职责域 `domain`、触发模式 `invocation: auto | manual`），严禁使用已废除的 `category` / `capability_layer` 双重分类字段，并确保不与 `registry/external.yaml` 的名称/别名/上游路径重名或产生未声明重叠（已移除 `12`/`4,000` 人造硬帽，构建直接输出真实 `auto` 数量与折叠描述总字符供人工审视）。
 4. **说明与清单**：更新 README、分发文档、Plugin/Marketplace 描述和数量（架构图仅呈现本仓 `registry/skills.yaml` 单源正交模型，不混画外部原生包）。
-5. **测试**：验证 `SKILL.md`、元数据、资源、三项确定性硬门禁（`auto_budget` 物理硬帽、`registry/skills.yaml` 单源显隐式触发一致性、`registry/external.yaml` 名称/别名/重叠边界校验）与三端打包（原生 `.agents`、ChatGPT、Claude），绝不编写锁死散文行数或字数的代理测试。需要 Node、浏览器、CLI 或 MCP 的能力，应另外记录真实运行验收，不能用构建成功代替。
+5. **测试**：验证 `SKILL.md`、元数据、资源、两项确定性结构门禁（`registry/skills.yaml` 单源显隐式触发一致性、`registry/external.yaml` 名称/别名/重叠边界校验）、客观 `auto` 描述字符统计与三端打包（原生 `.agents`、ChatGPT、Claude），绝不编写锁死散文行数或字数的代理测试。需要 Node、浏览器、CLI 或 MCP 的能力，应另外记录真实运行验收，不能用构建成功代替。
 6. **版本记录**：先在根目录 `CHANGELOG.md` 创建**下一补丁版本**的说明（为什么引入、能力边界、未验证内容）；Plugin 版本与生成目录由构建脚本同步（规则见 [AGENTS.md](../AGENTS.md)）。
 7. **发布**：提交 PR → 通过 `Verify Plugin Build` → 合并 `main` → `Build and Publish Skills (Agents + Plugins)` 自动重建、递增版本、提交生成文件、发布三份 ZIP（包括通用 `.agents`）和 Release。再分别验证 ChatGPT / Claude 的 Marketplace 同步及实际触发。
 
@@ -38,7 +38,7 @@
 
 ### 零 Submodule 与监控契约
 
-- 当前主包 15 项全部为 `source: maintained`，仓库内所有 Git submodule（含原 6 个精选上游与未精选参照 `deepseek-harness`）均已移除并清除 `.gitmodules`；因此仓库**不再保留 `.github/dependabot.yml`**，避免维护无意义的空监控。
+- 当前主包 18 项全部为 `source: maintained`，仓库内所有 Git submodule（含原 6 个精选上游与未精选参照 `deepseek-harness`）均已移除并清除 `.gitmodules`；因此仓库**不再保留 `.github/dependabot.yml`**，避免维护无意义的空监控。
 - 由 [`tests/test_upstream_monitor.py`](../tests/test_upstream_monitor.py) 强制执行该契约：当 `registry/skills.yaml` 仅含 `maintained` 来源时，断言仓库 index 不含任何 `160000` gitlink、`.gitmodules` 与 `.github/dependabot.yml` 均不存在且 `build_plugins.py --list-submodules` 输出为空；若未来确需重新引入固定提交的精选第三方 submodule，则必须同步恢复 `.github/dependabot.yml` 并令其精确匹配精选集合（且禁止 `auto-merge`）。
 
 ## 4. 构建流与分发边界

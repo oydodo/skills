@@ -1,15 +1,11 @@
-# Self-maintained main bundle registry only (15 maintained Skills, zero submodules).
+# Self-maintained main bundle registry only (18 maintained Skills, zero submodules).
 # Single orthogonal source of truth:
 #   - invocation: auto | manual (enforced against SKILL.md & agents/openai.yaml)
 #   - domain: cognition | investigation | engineering | writing | presentation | agent-ops
-#   - auto_budget: physical context hard cap for always-on auto descriptions
 # Always-on Soul lives in core/soul.md (not an on-demand Skill).
 # External third-party plugins, selected skills, and external repo references
 # are declared separately in registry/external.yaml and are never bundled here.
-version: 32
-auto_budget:
-  max_auto_skills: 12
-  max_auto_description_chars: 4000
+version: 33
 skills:
   - name: independent-judgment
     source: maintained
@@ -26,6 +22,16 @@ skills:
     domain: cognition
     invocation: auto
     skill_path: skills/crux-first-reasoning
+  - name: design-principles
+    source: maintained
+    domain: cognition
+    invocation: auto
+    skill_path: skills/design-principles
+  - name: project-goals
+    source: maintained
+    domain: cognition
+    invocation: auto
+    skill_path: skills/project-goals
   - name: crux-first-writing
     source: maintained
     domain: writing
@@ -41,6 +47,11 @@ skills:
     domain: investigation
     invocation: auto
     skill_path: skills/research
+  - name: empirical-research
+    source: maintained
+    domain: investigation
+    invocation: auto
+    skill_path: skills/empirical-research
   - name: codegraph
     source: maintained
     domain: engineering

@@ -1,27 +1,28 @@
 # oydodo Skills Plugin
 
-**One Plugin, fifteen self-maintained Skills (10 auto-triggered + 5 explicit-only), plus one always-on Soul (`core/soul.md`).** Individual `skills/<name>/SKILL.md` entrypoints remain intact. This is not a merged umbrella Skill or a mandatory fifteen-step workflow. External third-party plugins and upstream skills intended for native installation are tracked separately in [`registry/external.yaml`](../../registry/external.yaml), while optional heavy external software kept uninstalled by default is cataloged in explicit-only [`skills/external-tools/SKILL.md`](skills/external-tools/SKILL.md).
+**One Plugin, eighteen self-maintained Skills (13 auto-triggered + 5 explicit-only), plus one always-on Soul (`core/soul.md`).** Individual `skills/<name>/SKILL.md` entrypoints remain intact. This is not a merged umbrella Skill or a mandatory eighteen-step workflow. External third-party plugins and upstream skills intended for native installation are tracked separately in [`registry/external.yaml`](../../registry/external.yaml), while optional heavy external software kept uninstalled by default is cataloged in explicit-only [`skills/external-tools/SKILL.md`](skills/external-tools/SKILL.md).
 
 **Formal release history & Claude handoff:** see the bundled [CHANGELOG.md](CHANGELOG.md). It preserves design decisions, Soul vs on-demand Skill boundaries, and actual deployment/test limits. Read it when onboarding or reviewing changes; it is **not** injected on every session.
 
-This is a **skills-only** Agent Plugin using root `plugin.json` and a backward-compatible `.codex-plugin/plugin.json`. All fifteen maintained Skill contents and references are included directly: Git submodules are NOT required by consumers. The plugin has no connected MCP server or secrets. The bundled [Engineering Principles Skill](skills/engineering-principles/SKILL.md) supplies 11 self-contained foundational software craft heuristics for non-trivial coding, architecture/data/type/boundary design, refactoring, migrations, and idempotent workflows (activating only the 1–3 governing rules and skipping non-coding or trivial edits, while leaving behavior-first testing and throwaway prototyping to optional external `tdd` and `prototype`). The bundled [CodeGraph Skill](skills/codegraph/SKILL.md) and [External Tools Skill](skills/external-tools/SKILL.md) are guidance for separately installed tools (the latter keeping heavy external software like `craft-anything` uninstalled by default); neither ever auto-installs executables, creates indexes, or wires global MCP servers. The [inline-visual Skill](skills/inline-visual/SKILL.md) draws lightweight native Mermaid or compact non-card HTML visuals for humans (skipping single-point Q&A, routine receipts, and HTML visuals in Agent-to-Agent traffic, while allowing dense Mermaid source for structural specs), while standalone reports hand off to an optionally installed upstream `visual-explainer` skill (see `registry/external.yaml`) or fall back cleanly to standalone static HTML / structured Markdown. It bundles optional, fail-open **SessionStart / SubagentStart Hooks** for supported local runtimes; web-only installs do not deploy executable hooks.
+This is a **skills-only** Agent Plugin using root `plugin.json` and a backward-compatible `.codex-plugin/plugin.json`. All eighteen maintained Skill contents and references are included directly: Git submodules are NOT required by consumers. The plugin has no connected MCP server or secrets. The always-on Soul (`core/soul.md`) points non-mechanical judgment tasks to `use /crux-first-reasoning` (skipping trivial mechanical work), which routes on demand to `project-goals` (dual-track qualitative/quantitative intent alignment & guardrails), `design-principles` (project-specific binary tradeoff constitution), and `empirical-research` (cheapest falsification & single-word `Adopt`/`Adapt`/`Reject`/`Ask` verdict). The bundled [Engineering Principles Skill](skills/engineering-principles/SKILL.md) supplies 11 self-contained cross-repo foundational software craft heuristics for non-trivial coding, architecture/data/type/boundary design, refactoring, migrations, and idempotent workflows (leaving project-specific tradeoff constitutions to `design-principles`, and behavior-first testing / throwaway prototyping to optional external `tdd` and `prototype`). The bundled [CodeGraph Skill](skills/codegraph/SKILL.md) and [External Tools Skill](skills/external-tools/SKILL.md) are guidance for separately installed tools (the latter keeping heavy external software like `craft-anything` uninstalled by default); neither ever auto-installs executables, creates indexes, or wires global MCP servers. The [inline-visual Skill](skills/inline-visual/SKILL.md) draws lightweight native Mermaid or compact non-card HTML visuals for humans (skipping single-point Q&A, routine receipts, and HTML visuals in Agent-to-Agent traffic, while allowing dense Mermaid source for structural specs), while standalone reports hand off to an optionally installed upstream `visual-explainer` skill (see `registry/external.yaml`) or fall back cleanly to standalone static HTML / structured Markdown. It bundles optional, fail-open **SessionStart / SubagentStart Hooks** for supported local runtimes; web-only installs do not deploy executable hooks.
 
-**Governance, delegation & explicit-only skills:** `subagent-delegation` (`agent-ops`, `invocation: auto`) is the cross-agent playbook for deciding when to handle tasks directly vs. spawn parallel subagents, downgrading read-only exploration models, and verifying via citations while preserving role and authorization boundaries. Five maintained skills declare `invocation: manual` in [`registry/skills.yaml`](../../registry/skills.yaml) (**excluded from the `auto` description budget; invoked only via explicit manual invocation**): `evolve-agent-rules` (explicit-only two-track control-plane governance gate for behavioral changes to `AGENTS.md`, `SKILL.md`, `core/soul.md`, hooks, registry overrides, or scheduled agent prompts; auto-invocation disabled), `context-audit` (read-only static repo context audit), `skill-composer` (dynamic 2+ stage composition with early exit), `codegraph` (local CodeGraph CLI/MCP navigation), and `external-tools` (uninstalled-by-default heavy external software catalog). Build checks enforce single-source parity (`disable-model-invocation: true` for Claude/Pi/Antigravity + `policy.allow_implicit_invocation: false` for Codex), physical `auto_budget` caps (`<= 12` auto skills, `<= 4,000` folded description chars), and `registry/external.yaml` boundary disjointness. Packaging checks are not proof of Web runtime routing.
+**Governance, delegation & explicit-only skills:** `subagent-delegation` (`agent-ops`, `invocation: auto`) is the cross-agent playbook for deciding when to handle tasks directly vs. spawn parallel subagents, downgrading read-only exploration models, and verifying via citations while preserving role and authorization boundaries. Five maintained skills declare `invocation: manual` in [`registry/skills.yaml`](../../registry/skills.yaml) (invoked only via explicit manual invocation): `evolve-agent-rules` (explicit-only two-track control-plane governance gate for behavioral changes to `AGENTS.md`, `SKILL.md`, `core/soul.md`, hooks, registry overrides, or scheduled agent prompts; auto-invocation disabled), `context-audit` (read-only static repo context audit), `skill-composer` (dynamic 2+ stage composition with early exit), `codegraph` (local CodeGraph CLI/MCP navigation), and `external-tools` (uninstalled-by-default heavy external software catalog). Build checks enforce two structural gates—single-source invocation parity (`disable-model-invocation: true` for Claude/Pi/Antigravity + `policy.allow_implicit_invocation: false` for Codex) and `registry/external.yaml` boundary disjointness—and report objective `auto` description character totals (artificial `12` / `4,000` hard caps removed). Packaging checks are not proof of Web runtime routing.
 
 ## Single-Source Orthogonal Architecture (`registry/skills.yaml`)
 
 ```mermaid
 flowchart TD
     SOUL["`Always-on Soul · core/soul.md
-Session-start base (docs/soul/ on demand)`"]:::std
+Non-mechanical -> use /crux-first-reasoning
+(skip trivial work · docs/soul/ on demand)`"]:::std
 
-    subgraph AUTO["invocation: auto · 10 / 12 cap · <= 4,000c (3,271c now)"]
+    subgraph AUTO["invocation: auto · 13 skills (4,794c folded descriptions, no hard cap)"]
         direction TB
-        D_COG["`cognition (3)
-independent-judgment
-crux-first-reasoning · interview-me`"]:::std
-        D_INV["`investigation (2)
-scout · research`"]:::std
+        D_COG["`cognition (5)
+crux-first-reasoning · independent-judgment
+design-principles · project-goals · interview-me`"]:::std
+        D_INV["`investigation (3)
+empirical-research · research · scout`"]:::std
         D_ENG["`engineering (1)
 engineering-principles`"]:::std
         D_WRT["`writing (2)
@@ -34,7 +35,7 @@ subagent-delegation`"]:::std
         D_INV ~~~ D_WRT ~~~ D_OPS
     end
 
-    subgraph MANUAL["invocation: manual · 5 skills (0 auto budget, explicit)"]
+    subgraph MANUAL["invocation: manual · 5 skills (explicit-only)"]
         direction TB
         M_ENG["`engineering (2)
 codegraph · external-tools`"]:::muted
@@ -44,18 +45,19 @@ evolve-agent-rules`"]:::muted
         M_ENG ~~~ M_OPS
     end
 
-    SOUL --> AUTO
+    SOUL -->|"Non-mechanical judgment"| D_COG
+    D_COG -.->|"Step 3 falsification"| D_INV
     AUTO -.->|"Explicit user invocation"| MANUAL
 
     classDef std fill:transparent,stroke:#64748b,stroke-width:1px
     classDef muted fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:3 3
 ```
 
-*This diagram reflects only this repository's single orthogonal source of truth (`registry/skills.yaml`: `invocation` axis × `domain` axis + `auto_budget` hard cap). External third-party plugins and upstream skills live separately in [`registry/external.yaml`](../../registry/external.yaml) and are never mixed into the self-maintained bundle topology.*
+*This diagram reflects only this repository's single orthogonal source of truth (`registry/skills.yaml`: `invocation` axis × `domain` axis). `core/soul.md` points non-mechanical judgment work to `use /crux-first-reasoning`, which routes Step 1/2/3 on demand to `project-goals` / `design-principles` / `empirical-research`. External third-party plugins and upstream skills live separately in [`registry/external.yaml`](../../registry/external.yaml) and are never mixed into the self-maintained bundle topology.*
 
 ## Preferred local Codex / Pi / DSH use: native `.agents`
 
-For **local Codex**, Pi, and DeepSeek Harness, prefer the root [`.agents/skills/`](../../.agents/skills/) generated from the same curated registry (with `.agents/SOUL.md` mirrored from `core/soul.md`). The [portable Agents ZIP](https://github.com/oydodo/skills/releases/latest) can be extracted into a target project or home directory; submodule initialization is not required by consumers. The Plugin remains necessary or useful for ChatGPT Web / Claude Plugin installation and optional Plugin hooks. **Do not install the same 15 Skill names as both native `.agents` and Plugin Skills in one local scope.** DSH may shadow an `.agents` entry with its project `.dsh/skills` copy.
+For **local Codex**, Pi, and DeepSeek Harness, prefer the root [`.agents/skills/`](../../.agents/skills/) generated from the same curated registry (with `.agents/SOUL.md` mirrored from `core/soul.md`). The [portable Agents ZIP](https://github.com/oydodo/skills/releases/latest) can be extracted into a target project or home directory; submodule initialization is not required by consumers. The Plugin remains necessary or useful for ChatGPT Web / Claude Plugin installation and optional Plugin hooks. **Do not install the same 18 Skill names as both native `.agents` and Plugin Skills in one local scope.** DSH may shadow an `.agents` entry with its project `.dsh/skills` copy.
 
 ## Alternative Plugin installation on ChatGPT desktop (macOS)
 
@@ -81,7 +83,7 @@ For account-level deployment across ChatGPT surfaces (not just local desktop), a
 1. Open **Admin → Plugins → Add → Import marketplace**.
 2. Set **Source** to `https://github.com/oydodo/skills`; leave **Path** blank because `.agents/plugins/marketplace.json` is at the repository root. Use branch `main` for updates.
 3. Import and review the **single** `oydodo-skills` plugin. Set its **Installation policy** to **Installed** for the intended eligible roles, or let users install this single plugin from the workspace directory.
-4. Open a new ChatGPT conversation and confirm that the fifteen self-maintained Skills are available. Workspace policy and product eligibility still apply.
+4. Open a new ChatGPT conversation and confirm that the eighteen self-maintained Skills are available. Workspace policy and product eligibility still apply.
 
 The plugin bundles no MCP servers, so it does not opt into the MCP-related **Desktop only** restriction. GitHub workspace marketplaces can sync updates automatically (typically daily). The user subsequently confirmed ChatGPT Web import, and a Web conversation demonstrated `grilling` activation. Future sync cadence and iOS support still depend on workspace policy and product availability.
 
@@ -89,17 +91,17 @@ Official docs: [Plugin management — GitHub import](https://learn.chatgpt.com/d
 
 ## Claude Web and Claude Code — one-plugin distribution
 
-The **same fifteen independent `skills/<name>/SKILL.md` files** are compatible with
+The **same eighteen independent `skills/<name>/SKILL.md` files** are compatible with
 Claude. Claude uses `.claude-plugin/plugin.json` while ChatGPT uses the existing
 `plugin.json` / `.codex-plugin/plugin.json`; no forked Skill content is needed.
 
 ### Claude Web (Pro / Max / Team / Enterprise)
 
-**Recommended: import the repository marketplace once, not fifteen individual Skills or repeated ZIPs.**
+**Recommended: import the repository marketplace once, not eighteen individual Skills or repeated ZIPs.**
 
 1. In Claude Web, open **Customize → Plugins → Add → Add marketplace → Add from a repository** (UI labels may differ by rollout).
 2. Enter `oydodo/skills` or `https://github.com/oydodo/skills`; add the marketplace, then add the single `oydodo-skills` plugin.
-3. Open a new Claude chat. Use `/` or the chat `+` menu to inspect the fifteen self-maintained Skills. Avoid having duplicate old standalone skills enabled.
+3. Open a new Claude chat. Use `/` or the chat `+` menu to inspect the eighteen self-maintained Skills. Avoid having duplicate old standalone skills enabled.
 
 The [Claude personal marketplace guide](https://support.claude.com/en/articles/13837440-use-plugins-in-claude) explicitly supports Git repositories on github.com. The repository-backed path simplifies updates, but **the cadence and automatic refresh of personal-marketplace installs have not been verified on this account**. Do not describe every push as an automatic install/update.
 
@@ -138,7 +140,7 @@ Docs: [Use plugins in Claude](https://support.claude.com/en/articles/13837440-us
 
 The [publishing workflow](../../.github/workflows/publish-plugins.yml)
 regenerates both platform distributions from the curated registry,
-the always-on Soul (`core/soul.md`), and the fifteen self-maintained Skills (`invocation: auto` 10 across `cognition`, `investigation`, `engineering`, `writing`, `presentation`, `agent-ops`, plus `invocation: manual` 5: `context-audit`, `skill-composer`, `evolve-agent-rules`, `codegraph`, `external-tools`; source-only editing rules live in [`AGENTS.md`](../../AGENTS.md)). External plugins and upstream skills are tracked separately in [`registry/external.yaml`](../../registry/external.yaml).
+the always-on Soul (`core/soul.md`), and the eighteen self-maintained Skills (`invocation: auto` 13 across `cognition`, `investigation`, `engineering`, `writing`, `presentation`, `agent-ops`, plus `invocation: manual` 5: `context-audit`, `skill-composer`, `evolve-agent-rules`, `codegraph`, `external-tools`; source-only editing rules live in [`AGENTS.md`](../../AGENTS.md)). External plugins and upstream skills are tracked separately in [`registry/external.yaml`](../../registry/external.yaml).
 
 On a selected source change, the workflow:
 
