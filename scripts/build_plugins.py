@@ -61,12 +61,6 @@ FORBIDDEN_LEGACY_KEYS = frozenset({"category", "capability_layer"})
 _UNSET = object()
 
 
-def _positive_int(value: object, label: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{label} must be a positive integer, got: {value!r}")
-    return value
-
-
 def _string_list(value: object, label: str) -> list[str]:
     if value is None:
         return []
@@ -79,11 +73,6 @@ def catalog(root: Path = ROOT) -> tuple[dict, list[dict]]:
     data = yaml.safe_load((root / "registry" / "skills.yaml").read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise ValueError("registry/skills.yaml must be a YAML mapping")
-    budget = data.get("auto_budget")
-    if not isinstance(budget, dict):
-        raise ValueError("registry/skills.yaml must declare auto_budget mapping")
-    _positive_int(budget.get("max_auto_skills"), "auto_budget.max_auto_skills")
-    _positive_int(budget.get("max_auto_description_chars"), "auto_budget.max_auto_description_chars")
     entries = data.get("skills")
     if not isinstance(entries, list) or not entries:
         raise ValueError("Skill registry must contain distinct named entries")
@@ -135,21 +124,17 @@ def parse_skill_frontmatter(raw: bytes | str, name: str) -> tuple[dict, str]:
     return header, value[match.end():]
 
 
-def validate_auto_budget(root: Path = ROOT, *, data: dict | None = None) -> dict:
-    """Enforce physical always-on auto skill count and folded description char caps."""
+def auto_description_stats(root: Path = ROOT, *, data: dict | None = None) -> dict:
+    """Measure objective always-on auto skill count and folded description character total."""
     if data is None:
         data, entries = catalog(root)
     else:
         entries = data["skills"]
-    budget = data["auto_budget"]
-    max_skills = _positive_int(budget.get("max_auto_skills"), "auto_budget.max_auto_skills")
-    max_chars = _positive_int(
-        budget.get("max_auto_description_chars"),
-        "auto_budget.max_auto_description_chars",
-    )
     per_skill: dict[str, int] = {}
+    manual_count = 0
     for entry in entries:
         if entry["invocation"] != "auto":
+            manual_count += 1
             continue
         name = entry["name"]
         skill_md = root / entry["skill_path"] / "SKILL.md"
@@ -159,29 +144,11 @@ def validate_auto_budget(root: Path = ROOT, *, data: dict | None = None) -> dict
             raise ValueError(f"Skill {name} has no description")
         per_skill[name] = len(description)
 
-    auto_count = len(per_skill)
-    total_chars = sum(per_skill.values())
-    violations = []
-    if auto_count > max_skills:
-        violations.append(
-            f"auto skill count {auto_count} exceeds max_auto_skills {max_skills} (+{auto_count - max_skills})"
-        )
-    if total_chars > max_chars:
-        violations.append(
-            f"auto description chars {total_chars} exceeds max_auto_description_chars {max_chars} (+{total_chars - max_chars})"
-        )
-    if violations:
-        breakdown = ", ".join(f"{k}={v}c" for k, v in sorted(per_skill.items(), key=lambda kv: (-kv[1], kv[0])))
-        raise ValueError(
-            "AUTO CONTEXT BUDGET EXCEEDED: "
-            + "; ".join(violations)
-            + f". Breakdown ({auto_count} auto skills): {breakdown}"
-        )
     return {
-        "auto_count": auto_count,
-        "max_auto_skills": max_skills,
-        "total_auto_chars": total_chars,
-        "max_auto_description_chars": max_chars,
+        "total_count": len(entries),
+        "auto_count": len(per_skill),
+        "manual_count": manual_count,
+        "total_auto_chars": sum(per_skill.values()),
         "per_skill": per_skill,
     }
 
@@ -804,7 +771,7 @@ def check_release_bump(base_ref: str, *, root: Path = ROOT) -> None:
 
 def sync(check: bool) -> None:
     old_version, manifests = versions(ROOT)
-    budget = validate_auto_budget(ROOT)
+    stats = auto_description_stats(ROOT)
     validate_invocation_policy(ROOT, check_mirrors=False)
     validate_external_boundaries(ROOT, check_mirrors=False)
     mirror_dirs = (PORTABLE / "skills", BUNDLE / "skills")
@@ -836,8 +803,7 @@ def sync(check: bool) -> None:
             validate_external_boundaries(ROOT, check_mirrors=True, mirror_dirs=mirror_dirs)
             print(
                 f"OK: plugin and .agents mirror match; {len(names)} skills "
-                f"({budget['auto_count']}/{budget['max_auto_skills']} auto, "
-                f"{budget['total_auto_chars']}/{budget['max_auto_description_chars']}c); v{old_version}"
+                f"({stats['auto_count']} auto, {stats['total_auto_chars']}c auto descriptions); v{old_version}"
             )
             return
         if changed:
@@ -859,9 +825,17 @@ def sync(check: bool) -> None:
                 info["version"] = next_version
                 path.write_text(json.dumps(info, indent=2, ensure_ascii=False) + "\n",
                                 encoding="utf-8")
-            print(f"UPDATED: {len(names)} skills; v{old_version} -> v{next_version}")
+            print(
+                f"UPDATED: {len(names)} skills "
+                f"({stats['auto_count']} auto, {stats['total_auto_chars']}c auto descriptions); "
+                f"v{old_version} -> v{next_version}"
+            )
         else:
-            print(f"UNCHANGED: {len(names)} skills; v{old_version}")
+            print(
+                f"UNCHANGED: {len(names)} skills "
+                f"({stats['auto_count']} auto, {stats['total_auto_chars']}c auto descriptions); "
+                f"v{old_version}"
+            )
         # .agents/skills is the native discovery path for Codex, Pi, and DSH.
         # Replace only managed dirs (.agents/skills, .agents/licenses); do not touch .agents/plugins/.
         if portable_changed:

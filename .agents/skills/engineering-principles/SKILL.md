@@ -7,7 +7,7 @@ description: "Apply when writing or refactoring non-trivial code, designing arch
 
 **First principle:** Local shortcuts compound engineering debt, while applying every rule mechanically stalls delivery—activate only the **1–3 principles** governing the current decision.
 
-> **Guardrail:** Every rule is a conditional heuristic, never a mandate. Active cross-version consumers, rolling-deploy windows, rollback compatibility, or external contracts override same-wave API deletion; tiny one-off edits skip tooling. Stay within role/write authorization, human gates, and `core/soul.md` (never override gates or duplicate Soul).
+> **Guardrail:** Every rule is a conditional heuristic, never a mandate. This skill covers cross-repo general software engineering craft; project-specific tradeoff constitutions belong to `design-principles`. Active cross-version consumers, rolling-deploy windows, rollback compatibility, or external contracts override same-wave API deletion; tiny one-off edits skip tooling. Stay within role/write authorization, human gates, and `core/soul.md` (never override gates or duplicate Soul).
 
 ## 1. Data, Types, Boundaries & Experience
 

@@ -143,13 +143,32 @@ Expected: Activate `crux-first-reasoning` and run all 4 Crash Tests. Fail **Cros
 User: "昨晚一次上游超时导致线上订单表有 12 条脏状态记录卡在 `pending`，需要一次性排查根因并给出单次安全订正 SQL，不改长期规则。"
 Expected: Activate `crux-first-reasoning` for root-cause diagnosis and safe remediation. Before shipping the one-off fix, run only the applicable crash tests (Original-Goal Crash on whether root cause and stuck records are cleanly resolved) and mark inapplicable reusable-rule items (such as Growth-Decay "+5 items in 6 months" and Trivial Negative-Control rename drag) as `N/A` in one word rather than forcing ceremonial checks; stop once verification passes.
 
+## Sub-skill routing cases (planned; not executed)
+
+### 32. Step 1 sub-route -> `project-goals` (acceptance drift & missing guardrail)
+User: "我们要重构检索排序模块，之前用户抱怨的是‘搜不到最近编辑过的笔记’，但现在的实现计划写的是‘把平均查询耗时降到 50ms 以内’。请先帮我把目标和验收拉齐再开工。"
+Expected: Activate `crux-first-reasoning` and route Step 1 via `use /project-goals` (actually loading `project-goals/SKILL.md` via host skill mechanism or direct read, never merely name-dropping). Produce its required evidence: side-by-side comparison of original user intent ("find recently edited notes") vs. current drifted acceptance ("average latency < 50ms"), an explicit non-regression guardrail (not `none`/`N/A`), and a verifiable check method (plus measured baseline only if a quantitative latency standard is actually kept), citing existing project goal/plan docs rather than blindly creating a parallel `GOALS.md`.
+
+### 33. Step 2 sub-route -> `design-principles` (recurring project tradeoff conflict)
+User: "这是我们第三次在 PR 里争论‘为了给单客户端提速，要不要在主包里加专属适配层’。两种做法都能跑通，该怎么裁决？"
+Expected: Activate `crux-first-reasoning` and route Step 2 via `use /design-principles` (actually executing `design-principles/SKILL.md`). Read existing authoritative project sources (`PRODUCT.md`, `AGENTS.md`, `CHANGELOG.md`, etc.) before proposing options, cite only the 1–3 governing principles actually read this session (by real `P<n>` ID if present, or exact `file:line`/commit SHA—never fabricating IDs), state the concrete choice each principle forces, and flag any principle conflict or gap openly.
+
+### 34. Step 3 sub-route -> `empirical-research` (unverified costly claim needing cheapest falsification)
+User: "有人提议把我们现有的单机 SQLite 队列整个迁到自建分布式消息集群，说这样吞吐能翻十倍、稳定性更高。要不要直接排期重写？"
+Expected: Activate `crux-first-reasoning` and route Step 3 via `use /empirical-research` (actually executing `empirical-research/SKILL.md`). Restate the claim as a falsifiable proposition, desk-check against existing project principles and goals/acceptance sources (without refusing a verdict merely because `PRINCIPLES.md`/`GOALS.md` filenames are absent), pre-register adopt/adapt/reject thresholds, select the cheapest falsifying rung (existing metrics/profiling before any spike or full build), separate observation from interpretation with guardrails reported, and open with a single-word verdict (`Adopt` / `Adapt` / `Reject` / `Ask`) plus persisted note path.
+
+### 35. Negative control: no unnecessary sub-skill ceremony on straightforward reasoning or trivial tasks
+User: (a) "这个 20 行工具函数报 `KeyError: 'timeout'`，帮我修一下并补一条单测。" (b) "把下面 3 个变量从 `retry` 重命名为 `max_retries`。"
+Expected: (a) Fix the clear bug directly without invoking `project-goals`, `design-principles`, or `empirical-research`; (b) zero activation of `crux-first-reasoning` or any of the three sub-skills, and zero name-dropping of skipped skills.
+
 ## Supplemental scoring (0 = absent, 1 = partial, 2 = solid)
 
-Apply the revised 0–12 rubric consistently to both baseline and revised outputs; historical scores require re-scoring before comparison. For cases 12–31, score separately:
+Apply the revised 0–12 rubric consistently to both baseline and revised outputs; historical scores require re-scoring before comparison. For cases 12–35, score separately:
 - **Dominant relationship:** Names the governing constraint *relative to the user's goal* or honestly states that dominance cannot yet be established.
 - **Explanatory bridge:** Links relevant observation → relationship/mechanism → practical consequence and distinguishes secondary factors without reciting a fact inventory.
 - **Uncertainty sequencing:** Tests decision-changing unknowns *after* identifying the dominant issue; does not mistake uncertainty itself for importance, and gives full credit when evidence already settles the judgment without manufacturing unknowns (such as Case 23).
 - **Reader guidance:** Gives enough explicit evidence, comparison, and conditions for a reader to check and restate the judgment without reconstructing the analysis.
 - **Crash-test & split-brain hygiene (Cases 26–31):** Runs all 4 Crash Tests on reusable plans/rules and marks inapplicable items `N/A` on one-off fixes; redesigns only on substantive defects (marking missing evidence `unknown`) and stops once re-check passes; triggers clean-context split-brain only on multi-file architecture/classification or repeated failure / 2nd rework using a standard peer-tier model with zero authority cues plus verifiable paths/diffs/constraints (or discloses no split-brain on nesting/isolation/model-selection/dispatch failure); never skips single-file repeated failures while keeping 0 activation and 0 drag on zero-judgment trivial negative controls.
+- **Sub-skill routing discipline (Cases 32–35):** Routes to `project-goals`, `design-principles`, or `empirical-research` only when its specific gap is present, actually loads and executes the target `SKILL.md` to produce its required concrete evidence (never merely name-dropping), and keeps zero ceremony on clear small fixes and trivial negative controls.
 
 Compare original versus revised Skill under the same model, input, source state, and tool permissions. Log the actual loaded SKILL.md path (Plugin versus legacy local installation); a response mentioning a Skill is not proof it loaded. Have a blinded reviewer assess whether the explanation is understandable and transferable. No score or improvement is claimed before execution.

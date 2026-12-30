@@ -1,0 +1,5 @@
+interface:
+  display_name: Project Goals
+  short_description: Align original user intent with verifiable qualitative/quantitative acceptance criteria and guardrails.
+policy:
+  allow_implicit_invocation: true

@@ -71,9 +71,18 @@ class PortableAgentsTest(unittest.TestCase):
                 if policy is not None:
                     self.assertIsInstance(policy, dict)
                     self.assertIsNot(policy.get("allow_implicit_invocation"), False)
+        self.assertEqual(len(expected), 18)
         self.assertTrue((PORTABLE / "skills/codegraph/references/upstream.md").is_file())
         self.assertTrue((PORTABLE / "skills/evolve-agent-rules/references/blinded-check.md").is_file())
         self.assertTrue((PORTABLE / "skills/interview-me/LICENSE").is_file())
+        for new_skill in ("design-principles", "project-goals", "empirical-research"):
+            with self.subTest(new_elemental_skill=new_skill):
+                self.assertTrue((PORTABLE / "skills" / new_skill / "references/evaluation.md").is_file())
+                self.assertTrue((PORTABLE / "skills" / new_skill / "LICENSE").is_file())
+                meta = yaml.safe_load(
+                    (PORTABLE / "skills" / new_skill / "agents/openai.yaml").read_text(encoding="utf-8")
+                )
+                self.assertIs(meta["policy"]["allow_implicit_invocation"], True)
 
     def test_portable_zip_install_layout_and_reproducibility(self):
         version, _ = versions()
@@ -105,6 +114,9 @@ class PortableAgentsTest(unittest.TestCase):
                     z.read(".agents/skills/interview-me/LICENSE"),
                     (ROOT / "skills/interview-me/LICENSE").read_bytes(),
                 )
+                for new_skill in ("design-principles", "project-goals", "empirical-research"):
+                    self.assertIn(f".agents/skills/{new_skill}/LICENSE", files)
+                    self.assertIn(f".agents/skills/{new_skill}/references/evaluation.md", files)
 
     def test_unregistered_portable_entries_fail_check_and_preserve_plugins(self):
         with tempfile.TemporaryDirectory() as tmp:

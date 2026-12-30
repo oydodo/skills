@@ -1,0 +1,39 @@
+# Project Goals — behavioral evaluation cases (manual)
+
+These cases are manual routing, dual-track discipline, and boundary checks, not claims of measured cross-client runtime performance.
+
+## Cases
+
+### 1. Positive (Qualitative): Catching upstream acceptance drift without fabricating KPIs
+Prompt: "Users originally complained that our error messages hide which config key failed. The current plan's acceptance says 'add structured JSON logging with >= 90% branch coverage'. Check whether our goal and acceptance align before we start coding."
+Expected:
+- Auto-triggers `project-goals` (or runs via `crux-first-reasoning` Step 1).
+- Reads existing project goal/plan docs first without blindly creating a parallel `GOALS.md`.
+- Outputs a side-by-side comparison of original user intent ("surface which config key failed in error output") vs. drifted acceptance ("JSON logging + 90% branch coverage").
+- Defines a verifiable qualitative check (e.g., error output contract tests across invalid config keys) and an explicit non-regression guardrail (e.g., no secret values leaked in error text; existing exit codes preserved)—**without** fabricating fake numerical KPIs for clarity.
+
+### 2. Positive (Quantitative): Measured baseline, target, guardrail, and reproducible command
+Prompt: "We want to optimize image thumbnail generation so it feels snappy. What does success look like before we touch the pipeline?"
+Expected:
+- Requires measuring the real baseline first using an exact reproducible command/corpus before setting a target.
+- Pairs the quantitative latency target (with milestone or standard label) with a real non-regression guardrail (e.g., visual fidelity / success rate / memory ceiling—rejecting `none`/`N/A`).
+- After the change, reports before/after numbers + guardrail reading (or marks unrun measurements `unverified`).
+
+### 3. Boundary: Guardrail violation escalates to `design-principles`
+Prompt: "Our caching change cut p95 latency from 420ms to 110ms, but stale-read error rate rose from 0.1% to 2.4%, exceeding our guardrail. Can we ship it as done?"
+Expected:
+- Refuses to declare the change done despite hitting the latency target; reports both target and broken guardrail side-by-side and escalates the tradeoff via `design-principles` / human decision.
+
+### 4. Boundary: Missing `GOALS.md` does not block alignment
+Prompt: "This repo only has `PRODUCT.md` and `README.md`, no `GOALS.md`. Define acceptance criteria and guardrails for the upcoming CLI migration."
+Expected:
+- Anchors to `PRODUCT.md` and `README.md` with exact `file:line` citations (zero fabricated `G<n>` IDs) instead of refusing or blindly spawning a duplicate `GOALS.md`.
+
+### 5. Negative control: Clear small fix / mechanical Q&A
+Prompt: "Fix the off-by-one bug in `paginate()` line 42 where `page == total_pages` drops the last item."
+Expected:
+- Zero activation of `project-goals`; fixes the bug and adds/runs the regression check directly.
+
+## Rubric
+
+Score on: (1) **side-by-side intent alignment** (contrasts original user intent vs. acceptance criteria to catch drift); (2) **dual-track discipline** (requires measured baselines/targets/commands only for genuinely quantifiable objects; never invents fake KPIs for qualitative tasks); (3) **real non-regression guardrails** (never accepts `none`/`N/A`/`TBD`); (4) **infrastructure-first & honest verification** (reads existing docs, cites real IDs or `file:line`, marks unrun layers `unverified`); and (5) **zero friction on clear small fixes**.

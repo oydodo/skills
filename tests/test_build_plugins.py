@@ -20,11 +20,11 @@ from scripts.build_plugins import (
     PORTABLE_FILES,
     VALID_DOMAINS,
     VALID_INVOCATIONS,
+    auto_description_stats,
     catalog,
     check_release_bump,
     normalized_skill,
     source_modules,
-    validate_auto_budget,
     validate_external_boundaries,
     validate_invocation_policy,
 )
@@ -38,7 +38,17 @@ class BuildAndRegistryContractTest(unittest.TestCase):
         registry_by_name = {entry["name"]: entry for entry in entries}
         self.assertTrue(entries, "registry/skills.yaml must not be empty")
         self.assertEqual(len(entries), len(registry_by_name), "Duplicate names in registry/skills.yaml")
-        self.assertGreaterEqual(skills_doc.get("version", 0), 31)
+        self.assertGreaterEqual(skills_doc.get("version", 0), 33)
+        self.assertNotIn("auto_budget", skills_doc, "Artificial auto_budget caps should not live in registry/skills.yaml")
+        self.assertEqual(len(entries), 18)
+        for name, expected_domain in (
+            ("design-principles", "cognition"),
+            ("project-goals", "cognition"),
+            ("empirical-research", "investigation"),
+        ):
+            self.assertIn(name, registry_by_name)
+            self.assertEqual(registry_by_name[name]["domain"], expected_domain)
+            self.assertEqual(registry_by_name[name]["invocation"], "auto")
 
         for name, entry in registry_by_name.items():
             with self.subTest(registered_skill=name):
@@ -98,18 +108,30 @@ class BuildAndRegistryContractTest(unittest.TestCase):
         )
         self.assertEqual(list_submodules, "")
 
-        # Single-source invocation & physical context budget gates (zero hardcoded skill-name lists).
-        budget = validate_auto_budget()
-        self.assertLessEqual(budget["auto_count"], budget["max_auto_skills"])
-        self.assertLessEqual(budget["total_auto_chars"], budget["max_auto_description_chars"])
+        # Single-source invocation & external boundary gates + objective auto-description telemetry.
+        stats = auto_description_stats()
         validate_invocation_policy(check_mirrors=True)
         validate_external_boundaries()
 
         explicit_only = {entry["name"] for entry in entries if entry["invocation"] == "manual"}
         auto_skills = {entry["name"] for entry in entries if entry["invocation"] == "auto"}
-        self.assertTrue(explicit_only)
-        self.assertTrue(auto_skills)
-        self.assertEqual(len(explicit_only) + len(auto_skills), len(entries))
+        self.assertEqual(len(auto_skills), 13)
+        self.assertEqual(len(explicit_only), 5)
+        self.assertEqual(stats["total_count"], len(entries))
+        self.assertEqual(stats["auto_count"], len(auto_skills))
+        self.assertEqual(stats["manual_count"], len(explicit_only))
+        self.assertEqual(stats["total_auto_chars"], sum(stats["per_skill"].values()))
+        self.assertGreater(stats["total_auto_chars"], 0)
+        self.assertEqual(set(stats["per_skill"]), auto_skills)
+
+        check_output = subprocess.check_output(
+            [sys.executable, str(ROOT / "scripts/build_plugins.py"), "--check"],
+            text=True,
+        )
+        self.assertIn(
+            f"{len(entries)} skills ({stats['auto_count']} auto, {stats['total_auto_chars']}c auto descriptions)",
+            check_output,
+        )
 
         for entry in entries:
             name = entry["name"]
@@ -138,7 +160,7 @@ class BuildAndRegistryContractTest(unittest.TestCase):
             if lic_dir.exists():
                 self.assertEqual([p for p in lic_dir.iterdir() if p.is_file()], [])
 
-    def test_auto_budget_and_orthogonal_schema_reject_violations(self):
+    def test_auto_description_stats_and_orthogonal_schema(self):
         def write_skill(repo: Path, name: str, description: str, *, manual: bool = False) -> None:
             sdir = repo / "skills" / name
             (sdir / "agents").mkdir(parents=True, exist_ok=True)
@@ -147,7 +169,11 @@ class BuildAndRegistryContractTest(unittest.TestCase):
                 f"---\nname: {name}\ndescription: >-\n  {description}\n{dmi_line}---\nBody\n",
                 encoding="utf-8",
             )
-            policy_block = "policy:\n  allow_implicit_invocation: false\n" if manual else ""
+            policy_block = (
+                "policy:\n  allow_implicit_invocation: false\n"
+                if manual
+                else "policy:\n  allow_implicit_invocation: true\n"
+            )
             (sdir / "agents/openai.yaml").write_text(
                 f"interface:\n  display_name: {name}\n  short_description: desc\n{policy_block}",
                 encoding="utf-8",
@@ -156,36 +182,35 @@ class BuildAndRegistryContractTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             (repo / "registry").mkdir()
-            write_skill(repo, "alpha", "A" * 60, manual=False)
-            write_skill(repo, "beta", "B" * 60, manual=False)
-            write_skill(repo, "gamma", "G" * 500, manual=True)
+            # 13 auto skills totaling > 4000 chars + 1 manual skill -> objective stats report without artificial cap failure.
+            skills_list = []
+            for idx in range(13):
+                sname = f"auto-skill-{idx}"
+                write_skill(repo, sname, "A" * 350, manual=False)
+                skills_list.append({
+                    "name": sname,
+                    "source": "maintained",
+                    "domain": "cognition",
+                    "invocation": "auto",
+                    "skill_path": f"skills/{sname}",
+                })
+            write_skill(repo, "manual-skill", "M" * 500, manual=True)
+            skills_list.append({
+                "name": "manual-skill",
+                "source": "maintained",
+                "domain": "engineering",
+                "invocation": "manual",
+                "skill_path": "skills/manual-skill",
+            })
 
-            # Valid baseline: 2/2 auto skills, 120/150 chars (manual skill 500c excluded from auto budget).
-            base_doc = {
-                "version": 31,
-                "auto_budget": {"max_auto_skills": 2, "max_auto_description_chars": 150},
-                "skills": [
-                    {"name": "alpha", "source": "maintained", "domain": "cognition", "invocation": "auto", "skill_path": "skills/alpha"},
-                    {"name": "beta", "source": "maintained", "domain": "writing", "invocation": "auto", "skill_path": "skills/beta"},
-                    {"name": "gamma", "source": "maintained", "domain": "engineering", "invocation": "manual", "skill_path": "skills/gamma"},
-                ],
-            }
+            base_doc = {"version": 33, "skills": skills_list}
             (repo / "registry/skills.yaml").write_text(yaml.safe_dump(base_doc, sort_keys=False), encoding="utf-8")
-            summary = validate_auto_budget(repo)
-            self.assertEqual(summary["auto_count"], 2)
-            self.assertEqual(summary["total_auto_chars"], 120)
-
-            # Negative: exceed max_auto_description_chars -> FAIL with overage detail.
-            over_chars = dict(base_doc, auto_budget={"max_auto_skills": 2, "max_auto_description_chars": 100})
-            (repo / "registry/skills.yaml").write_text(yaml.safe_dump(over_chars, sort_keys=False), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, r"AUTO CONTEXT BUDGET EXCEEDED.*max_auto_description_chars"):
-                validate_auto_budget(repo)
-
-            # Negative: exceed max_auto_skills -> FAIL with overage detail.
-            over_count = dict(base_doc, auto_budget={"max_auto_skills": 1, "max_auto_description_chars": 1000})
-            (repo / "registry/skills.yaml").write_text(yaml.safe_dump(over_count, sort_keys=False), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, r"AUTO CONTEXT BUDGET EXCEEDED.*max_auto_skills"):
-                validate_auto_budget(repo)
+            summary = auto_description_stats(repo)
+            self.assertEqual(summary["total_count"], 14)
+            self.assertEqual(summary["auto_count"], 13)
+            self.assertEqual(summary["manual_count"], 1)
+            self.assertEqual(summary["total_auto_chars"], 13 * 350)
+            self.assertNotIn("manual-skill", summary["per_skill"])
 
             # Negative: legacy category / capability_layer fields -> FAIL.
             legacy_doc = dict(base_doc, skills=[
@@ -219,8 +244,7 @@ class BuildAndRegistryContractTest(unittest.TestCase):
                 meta["policy"] = {"allow_implicit_invocation": allow_implicit}
             (sdir / "agents/openai.yaml").write_text(yaml.safe_dump(meta, sort_keys=False), encoding="utf-8")
             doc = {
-                "version": 31,
-                "auto_budget": {"max_auto_skills": 2, "max_auto_description_chars": 500},
+                "version": 33,
                 "skills": [
                     {"name": "demo", "source": "maintained", "domain": "agent-ops", "invocation": invocation, "skill_path": "skills/demo"},
                 ],

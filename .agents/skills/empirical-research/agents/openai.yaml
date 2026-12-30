@@ -1,0 +1,5 @@
+interface:
+  display_name: Empirical Research
+  short_description: Falsify proposals against project principles and goals using the cheapest check and one verdict.
+policy:
+  allow_implicit_invocation: true

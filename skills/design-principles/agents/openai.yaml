@@ -1,0 +1,5 @@
+interface:
+  display_name: Design Principles
+  short_description: Resolve recurring project tradeoffs using durable, evidence-backed decision rules.
+policy:
+  allow_implicit_invocation: true

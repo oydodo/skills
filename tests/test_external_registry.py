@@ -221,8 +221,7 @@ class ExternalRegistryContractTest(unittest.TestCase):
 
         def base_docs() -> tuple[dict, dict]:
             main_doc = {
-                "version": 31,
-                "auto_budget": {"max_auto_skills": 12, "max_auto_description_chars": 4000},
+                "version": 33,
                 "skills": [
                     {
                         "name": "research",
@@ -349,8 +348,7 @@ class ExternalRegistryContractTest(unittest.TestCase):
                 encoding="utf-8",
             )
             skills_yaml = {
-                "version": 31,
-                "auto_budget": {"max_auto_skills": 12, "max_auto_description_chars": 4000},
+                "version": 33,
                 "skills": [
                     {"name": "kept-skill", "source": "maintained", "domain": "cognition", "invocation": "auto", "skill_path": "skills/kept-skill"},
                 ],

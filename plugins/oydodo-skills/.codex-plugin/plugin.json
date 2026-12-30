@@ -1,12 +1,12 @@
 {
   "name": "oydodo-skills",
-  "version": "0.1.51",
-  "description": "Fifteen self-maintained skills (10 auto-triggered across six domains under an enforced context budget + 5 explicit-only manual tools: context-audit, skill-composer, evolve-agent-rules, codegraph, external-tools) plus an always-on Soul.",
+  "version": "0.1.52",
+  "description": "Eighteen self-maintained skills (13 auto-triggered across six domains + 5 explicit-only manual tools: context-audit, skill-composer, evolve-agent-rules, codegraph, external-tools) plus an always-on Soul.",
   "skills": "./skills/",
   "interface": {
     "displayName": "oydodo Skills",
     "shortDescription": "Reasoning, coding and writing",
-    "longDescription": "Always-on Soul (core/soul.md) plus fifteen self-maintained skills organized by registry/skills.yaml orthogonal taxonomy (invocation x domain with enforced auto_budget): invocation:auto (10: independent-judgment, crux-first-reasoning, interview-me, scout, research, engineering-principles, crux-first-writing, direct-prose, inline-visual, subagent-delegation) and invocation:manual excluded from the auto description budget (5: context-audit, skill-composer, evolve-agent-rules, codegraph, external-tools). External plugins and upstream skills are tracked separately in registry/external.yaml.",
+    "longDescription": "Always-on Soul (core/soul.md) plus eighteen self-maintained skills organized by registry/skills.yaml orthogonal taxonomy (invocation x domain): invocation:auto (13: independent-judgment, crux-first-reasoning, design-principles, project-goals, interview-me, scout, research, empirical-research, engineering-principles, crux-first-writing, direct-prose, inline-visual, subagent-delegation) and invocation:manual (5: context-audit, skill-composer, evolve-agent-rules, codegraph, external-tools). External plugins and upstream skills are tracked separately in registry/external.yaml.",
     "developerName": "oydodo",
     "category": "Productivity",
     "defaultPrompt": [
