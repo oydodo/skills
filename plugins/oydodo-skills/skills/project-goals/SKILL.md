@@ -1,6 +1,6 @@
 ---
 name: project-goals
-description: "Define, align, and verify how a project or change succeeds—using dual-track qualitative/quantitative criteria with side-by-side original user intent vs. acceptance, non-regression guardrails, and verifiable checks (plus measured baselines/targets only for genuinely quantifiable objects). Read existing goal/plan sources first (never blindly create GOALS.md). Skip clear small fixes, mechanical tasks, and straightforward Q&A."
+description: "Define, change, align, or verify acceptance criteria—use whenever acceptance criteria are defined or modified (not only when drift is suspected), unclear, or lack guardrails. Applies dual-track criteria: side-by-side original user intent vs. acceptance, real non-regression guardrails, and verifiable checks (measured baselines/targets only for quantifiable objects). Read existing sources first (never blindly create GOALS.md). Skip clear small fixes, mechanical tasks, and Q&A with no acceptance changes."
 ---
 
 # Project Goals
@@ -11,7 +11,7 @@ Principles say how to decide. Goals and acceptance criteria say whether it worke
 
 Read existing authoritative sources first—**never blindly create a parallel `GOALS.md`**:
 
-1. Inspect `PRODUCT.md`, `PLAN.md`, `README.md`, `Schema`, `AGENTS.md`, relevant tracking Items/Issues, and existing tests or benchmark scripts. Align or complete criteria in place.
+1. Inspect primary evidence first when relevant: original user intent sources, `SOUL`/global rules, `Git history`, and actual current state/diffs alongside `PRODUCT.md`, `PLAN.md`, `README.md`, `Schema`, `AGENTS.md`, relevant tracking Items/Issues, and existing tests or benchmark scripts. Align or complete criteria in place.
 2. Only if the project genuinely lacks durable goal/acceptance definitions **and** the human approves, add a structured goals section to `PRODUCT.md` or create one canonical `GOALS.md` / `docs/GOALS.md` in two layers:
    - **Project goals** (3–5 user outcomes the project exists for; stable `G<n>` IDs if numbered).
    - **Subsystem goals** (criteria owned by each major subsystem, each tracing up to a project goal).
@@ -35,7 +35,7 @@ Start from the **user outcome**, not the implementation ("restore a photo in < 5
 
 ## Using Goals to Judge Work
 
-- **Before starting:** State original user intent vs. acceptance criteria side-by-side, which goal(s) the work serves (or honestly label cleanup/exploration serving none), the non-regression guardrail, and the verification method (plus measured baseline if quantitative).
+- **Whenever defining or changing acceptance criteria (before starting):** Always run the side-by-side check of original user intent vs. current/revised acceptance criteria (do not wait until drift is suspected), state which goal(s) the work serves (or honestly label cleanup/exploration serving none), name the non-regression guardrail, and declare the verification method (plus measured baseline if quantitative).
 - **After finishing:** Verify using the declared method and report actual before/after observations alongside guardrail status. "Should be faster" or a target without a guardrail check is not a result; mark any unrun check explicitly `unverified`.
 - **Target vs. guardrail clash:** A change that improves its target while breaking a guardrail is not done—escalate as a tradeoff governed by `design-principles`.
 - **Goal priority:** When goals conflict, follow documented ordering or escalate to the human.
@@ -51,7 +51,7 @@ Start from the **user outcome**, not the implementation ("restore a photo in < 5
 
 - **Real citations only:** Cite stable `G<n>` IDs when present; otherwise cite the original intent source and exact `file:line` or Item reference—**never fabricate `G<n>` IDs**.
 - **Anti-patterns:** Vanity metrics or fabricated proxy KPIs; criteria without a verifiable method; targets without guardrails; silent acceptance drift from original user intent; unread goals theater.
-- **Skip:** Clear small fixes, zero-judgment mechanical tasks, and straightforward Q&A with no acceptance ambiguity or regression risk.
+- **Skip:** Clear small fixes, zero-judgment mechanical tasks, and straightforward Q&A with no acceptance changes, ambiguity, or regression risk.
 
 ## Required Output
 

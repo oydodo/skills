@@ -5,7 +5,7 @@
 | 状态 | 数量 | 说明 |
 | --- | ---: | --- |
 | 常驻 Soul | 1 | `core/soul.md`（非按需 Skill；三源融合：毛泽东《矛盾论》《实践论》、老子《道德经》、霍兰德《涌现》；对非机械/需判断问题指向 `use /crux-first-reasoning`） |
-| 主包精选 Skill（纯自维护） | 18（13 auto + 5 manual） | **`auto`（13 · 当前折叠描述 4,733c）**：`cognition` 5（`independent-judgment`、`crux-first-reasoning`、`design-principles`、`project-goals`、`interview-me`）、`investigation` 3（`scout`、`research`、`empirical-research`）、`engineering` 1（`engineering-principles`）、`writing` 2（`crux-first-writing`、`direct-prose`）、`presentation` 1（`inline-visual`）、`agent-ops` 1（`subagent-delegation`）；**`manual`（5 · 显式手动调用）**：`engineering` 2（`codegraph`、`external-tools`）、`agent-ops` 3（`context-audit`、`skill-composer`、`evolve-agent-rules`） |
+| 主包精选 Skill（纯自维护） | 18（13 auto + 5 manual） | **`auto`（13 · 当前折叠描述 4,813c）**：`cognition` 5（`independent-judgment`、`crux-first-reasoning`、`design-principles`、`project-goals`、`interview-me`）、`investigation` 3（`scout`、`research`、`empirical-research`）、`engineering` 1（`engineering-principles`）、`writing` 2（`crux-first-writing`、`direct-prose`）、`presentation` 1（`inline-visual`）、`agent-ops` 1（`subagent-delegation`）；**`manual`（5 · 显式手动调用）**：`engineering` 2（`codegraph`、`external-tools`）、`agent-ops` 3（`context-audit`、`skill-composer`、`evolve-agent-rules`） |
 | 外部声明清单（`registry/external.yaml`） | 5 项来源（11 个 Skill，均为 `active`） | 不打入主包，经用户确认后原生安装：核心外部 3 项（`DietrichGebert/ponytail` 全量原生插件、`nicobailon/visual-explainer` 原生插件/Skill、`mattpocock/skills` 严格 7 项，含 `tdd` 试装）+ 写作外部 2 项（`technical-writing`、`technical-language`） |
 | Matt 未选中 | 23 | 如 wayfinder、code-review、implement-spec；避免无需求地引入完整工程编排或前置式盘问（外部清单严禁整仓全装） |
 | DSH 项目专用 | 19 | 已移除 Git submodule，仅以普通参考链接保留在 `registry/external.yaml` `references` 段与 `registry/other-sources.md`，不进入主包 |
@@ -15,7 +15,7 @@
 
 ## 本轮取舍与保留边界
 
-- **引入 3 项 MIT 改编自维护 Skill（`design-principles`、`project-goals`、`empirical-research`），打通 `core/soul.md` → `crux-first-reasoning` 三子路由，并移除 `12`/`4,000` 人造硬帽（`registry/skills.yaml` v32 → v33，`v0.1.52`，18 项自维护 = `13 auto + 5 manual`，当前折叠描述 `4,733c`）**：
+- **引入 3 项 MIT 改编自维护 Skill（`design-principles`、`project-goals`、`empirical-research`），打通 `core/soul.md` → `crux-first-reasoning` 三子路由，并移除 `12`/`4,000` 人造硬帽（`registry/skills.yaml` v32 → v33，`v0.1.52`，18 项自维护 = `13 auto + 5 manual`，当前折叠描述 `4,813c`）**：
   - **选型依据**：源自 `frankchu91/elemental-agent-skills`（MIT）的三元闭环方法（项目裁决原则 × 双轨目标/验收护栏 × 最便宜证伪与单字裁决）补齐了 `crux-first-reasoning` 在“验收防漂移与护栏”、“重复取舍的项目级宪法”与“高代价主张证伪防复燃”上的三个明确操作缺口；因需深度本地化适配（基础设施优先读已有真源而不盲建平行 `PRINCIPLES.md`/`GOALS.md`、定性/定量双轨防假 KPI、移除上游 `scripts/elemental.py` 强制项、保留 `use /xx` 路由但要求实调执行而非口头点名），以 MIT 归属分叉为本仓自维护 Skill（`source: maintained`、`invocation: auto`），而非作为外部未改包放入 `registry/external.yaml`。
   - **相邻分工边界**：① `design-principles` 管具体项目的二选一取舍宪法，`engineering-principles` 管跨仓通用软件工程手艺，`core/soul.md` 管通用世界观；② `empirical-research` 面向本项目原则与验收做最便宜证伪实验与单字裁决（`Adopt`/`Adapt`/`Reject`/`Ask`），`research` 管外部工具/规范/仓的一手双面调研，`scout` 管多轮模糊探路，可选外部 `prototype` 管 UI/状态交互原型。
   - **移除 `12` 与 `4,000` 人造硬帽**：该两项数字属于拍脑袋上限，容易倒逼删改有效路由或制造假紧张；改为在构建与单测中输出真实客观统计（`auto` 数量与折叠描述总字符），同时完整保留两项真结构门禁（单源显隐式触发一致性 + `registry/external.yaml` 名称/别名/重叠边界互斥）。

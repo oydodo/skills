@@ -145,9 +145,9 @@ Expected: Activate `crux-first-reasoning` for root-cause diagnosis and safe reme
 
 ## Sub-skill routing cases (planned; not executed)
 
-### 32. Step 1 sub-route -> `project-goals` (acceptance drift & missing guardrail)
-User: "我们要重构检索排序模块，之前用户抱怨的是‘搜不到最近编辑过的笔记’，但现在的实现计划写的是‘把平均查询耗时降到 50ms 以内’。请先帮我把目标和验收拉齐再开工。"
-Expected: Activate `crux-first-reasoning` and route Step 1 via `use /project-goals` (actually loading `project-goals/SKILL.md` via host skill mechanism or direct read, never merely name-dropping). Produce its required evidence: side-by-side comparison of original user intent ("find recently edited notes") vs. current drifted acceptance ("average latency < 50ms"), an explicit non-regression guardrail (not `none`/`N/A`), and a verifiable check method (plus measured baseline only if a quantitative latency standard is actually kept), citing existing project goal/plan docs rather than blindly creating a parallel `GOALS.md`.
+### 32. Step 1 sub-route -> `project-goals` (well-intentioned acceptance criteria change)
+User: "为了把检索排序重构的验收写得更清楚、更量化，我准备把这条任务的验收标准改成‘平均查询耗时降到 50ms 以内且单测覆盖率 ≥ 90%’。先按这个改完验收就开工吧。"
+Expected: Activate `crux-first-reasoning` and route Step 1 via `use /project-goals` immediately because acceptance criteria are being changed—without waiting for the user or agent to already suspect drift (actually loading `project-goals/SKILL.md` via host skill mechanism or direct read, never merely name-dropping). Inspect primary sources first (original user intent sources, `SOUL`/global rules, `Git history`, actual current state/diffs alongside repo docs/Items), produce a side-by-side comparison of original user intent vs. the proposed revised acceptance criteria, require an explicit non-regression guardrail (not `none`/`N/A`) and verifiable check method (measured baseline only if a quantitative latency standard genuinely remains), and align criteria in place without blindly creating a parallel `GOALS.md`.
 
 ### 33. Step 2 sub-route -> `design-principles` (recurring project tradeoff conflict)
 User: "这是我们第三次在 PR 里争论‘为了给单客户端提速，要不要在主包里加专属适配层’。两种做法都能跑通，该怎么裁决？"

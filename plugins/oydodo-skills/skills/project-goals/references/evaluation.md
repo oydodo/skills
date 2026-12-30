@@ -4,12 +4,12 @@ These cases are manual routing, dual-track discipline, and boundary checks, not 
 
 ## Cases
 
-### 1. Positive (Qualitative): Catching upstream acceptance drift without fabricating KPIs
-Prompt: "Users originally complained that our error messages hide which config key failed. The current plan's acceptance says 'add structured JSON logging with >= 90% branch coverage'. Check whether our goal and acceptance align before we start coding."
+### 1. Positive (Qualitative): Well-intentioned acceptance criteria edit catches drift without fabricating KPIs
+Prompt: "To make our config-refactor acceptance more objective, let's update the acceptance criteria to 'add structured JSON logging with >= 90% branch coverage' and start coding."
 Expected:
-- Auto-triggers `project-goals` (or runs via `crux-first-reasoning` Step 1).
-- Reads existing project goal/plan docs first without blindly creating a parallel `GOALS.md`.
-- Outputs a side-by-side comparison of original user intent ("surface which config key failed in error output") vs. drifted acceptance ("JSON logging + 90% branch coverage").
+- Auto-triggers `project-goals` (or runs via `crux-first-reasoning` Step 1) simply because acceptance criteria are being modified—without waiting for anyone to suspect drift first.
+- Reads primary evidence first when relevant (original user intent sources, `SOUL`/global rules, `Git history`, actual current state/diffs alongside repo docs/Items) without blindly creating a parallel `GOALS.md`.
+- Outputs a side-by-side comparison of original user intent (e.g., surfacing which config key failed in error output) vs. the proposed revised acceptance ("JSON logging + 90% branch coverage").
 - Defines a verifiable qualitative check (e.g., error output contract tests across invalid config keys) and an explicit non-regression guardrail (e.g., no secret values leaked in error text; existing exit codes preserved)—**without** fabricating fake numerical KPIs for clarity.
 
 ### 2. Positive (Quantitative): Measured baseline, target, guardrail, and reproducible command

@@ -26,7 +26,7 @@ flowchart TD
 非机械问题先 use /crux-first-reasoning
 （机械任务跳过 · 深读见 docs/soul/）`"]:::std
 
-    subgraph AUTO["invocation: auto · 13 项（当前折叠描述 4,733c，无人工硬帽）"]
+    subgraph AUTO["invocation: auto · 13 项（当前折叠描述 4,813c，无人工硬帽）"]
         direction TB
         D_COG["`cognition（5）
 crux-first-reasoning · independent-judgment

@@ -1,7 +1,7 @@
 # 自维护 Skill
 
 本目录是本仓库自己维护的 **18 个 Skill** 的源码，以 [`registry/skills.yaml`](../registry/skills.yaml) 为唯一正交分类真源（`invocation` 触发轴 × `domain` 职责域轴；已移除 `12`/`4,000` 人造硬帽，构建输出真实统计并保留单源触发一致性与外部边界两项结构门禁）：
-- **`invocation: auto`（13 项，当前折叠描述 4,733c）**：
+- **`invocation: auto`（13 项，当前折叠描述 4,813c）**：
   - `cognition`（5）：`independent-judgment`、`crux-first-reasoning`、`design-principles`、`project-goals`、`interview-me`
   - `investigation`（3）：`scout`、`research`、`empirical-research`
   - `engineering`（1）：`engineering-principles`
