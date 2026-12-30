@@ -9,7 +9,7 @@ Find what blocks the goal now, check only flip-worthy unknowns, and crash-test b
 
 ## Core Actions
 
-1. **Anchor goal & gap:** Contrast real pain with reality (audit user framing, prior plan, and scope docs/checks when governance applies). Demote proxies to diagnostic guardrails without cutting useful metrics (e.g., latency); ask one question (or `interview-me`) only if a missing constraint flips the call. When acceptance criteria are defined or changed, unclear, or lack non-regression guardrails, `use /project-goals`.
+1. **Anchor goal & gap:** Contrast real pain with reality (audit user framing, prior plan, and scope docs/checks when governance applies). Demote proxies to diagnostic guardrails without cutting useful metrics (e.g., latency); ask one question (or `interview-me`) only if a missing constraint flips the call. When acceptance criteria are defined, changed, or unclear, `use /project-goals`.
 2. **Pinpoint dominant tension & flip condition:** Strip conventions to current constraints; separate layers changing differently; name what blocks the outcome, why secondary factors wait, and what flips the call (never force one cause on tied evidence). When recurring tradeoffs clash, two defensible options conflict, or a major change needs project-level principles to decide, `use /design-principles`.
 3. **Check decision-changing unknowns:** Rank by **consequence if wrong × weakness of evidence** via the cheapest primary check (inline; `research` for deep comparison; `scout` for multi-turn probes). Before acting on metrics (speedups/regressions/evals), check noise floor, bottleneck ceiling, wrong-object errors, and harness anomalies (`references/theory.md`). When facing a high-cost/hard-to-reverse change or an unverified "faster/better/add X" claim needing the cheapest falsifying check and a single-word verdict, `use /empirical-research`. Act once clear—lead with judgment, not raw logs.
 
@@ -26,7 +26,7 @@ Run **all 4** on reusable plans, architectures, classifications, or rules; on on
 
 ## Clean-Context Split-Brain Check
 
-Run **only** on **multi-file architecture/classification** or **repeated failure / 2nd rework on the same problem**:
+Run **only** on **multi-file architecture/classification** or **repeated failure / 2nd rework on the same problem** (does not replace `evolve-agent-rules` F3 red-team):
 - Use a clean-context subagent on a **standard peer-tier model** (avoid ultra-lightweight lookup tiers when selectable; no forced top-reasoning tier).
 - Strip authority cues ("user approved/decided"); pass brief framing + **verifiable file paths, core diffs, and hard constraints**, and instruct it to independently run each applicable Crash Test above against the original problem and proposal, returning substantive defects or evidence gaps (mark missing evidence `unknown`).
 - If nesting is disallowed, isolation/model selection is unavailable, or dispatch fails, run applicable tests in a standalone block and disclose no split-brain ran (never fake it).

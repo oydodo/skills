@@ -16,7 +16,7 @@ flowchart TD
 Non-mechanical -> use /crux-first-reasoning
 (skip trivial work · docs/soul/ on demand)`"]:::std
 
-    subgraph AUTO["invocation: auto · 13 skills (4,813c folded descriptions, no hard cap)"]
+    subgraph AUTO["invocation: auto · 13 skills (4,794c folded descriptions, no hard cap)"]
         direction TB
         D_COG["`cognition (5)
 crux-first-reasoning · independent-judgment

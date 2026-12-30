@@ -26,7 +26,7 @@ flowchart TD
 非机械问题先 use /crux-first-reasoning
 （机械任务跳过 · 深读见 docs/soul/）`"]:::std
 
-    subgraph AUTO["invocation: auto · 13 项（当前折叠描述 4,813c，无人工硬帽）"]
+    subgraph AUTO["invocation: auto · 13 项（当前折叠描述 4,794c，无人工硬帽）"]
         direction TB
         D_COG["`cognition（5）
 crux-first-reasoning · independent-judgment
@@ -80,7 +80,7 @@ evolve-agent-rules`"]:::muted
 | Skill | 解决的问题 | 何时调用 |
 | --- | --- | --- |
 | [`design-principles`](skills/design-principles/SKILL.md) | 同类取舍反复重演、两个合理方案打架或大改前缺少项目级裁决宪法，容易陷入空口号或反复询问 | **`cognition` · `auto`**：先读项目已有权威真源（`SOUL`/`Schema`/`PRODUCT.md`/`AGENTS.md`/`CHANGELOG`/历史与 Item），不盲建平行 `PRINCIPLES.md`；每次仅选 1–3 条本次实读的二选一裁决规则并说明改变了什么选择，按真实 `P<n>` 或 `file:line`/commit SHA 引用（与通用编码手艺 `engineering-principles` 和世界观 `core/soul.md` 分工）；跳过机械任务与无取舍争议任务 |
-| [`project-goals`](skills/project-goals/SKILL.md) | 上游验收标准暗中偏离用户原意、缺少不回退护栏或缺少可核验验收方式，导致刷代理指标或虚报完成 | **`cognition` · `auto`**：先读项目已有目标/计划/测试真源，不盲建平行 `GOALS.md`；采用定性/定量双轨——必选“用户原意 vs 验收并排对照 + 真实不回退护栏（拒写 `none`/`N/A`）+ 可核验方法”，仅对真实可量化对象强制实测基线+目标+复现命令（绝不为定性任务造假 KPI）；跳过明确小修与简单问答 |
+| [`project-goals`](skills/project-goals/SKILL.md) | 验收标准被定义、修改或不清楚时易暗中偏离用户原意、漏掉真实约束或缺少可核验验收方式 | **`cognition` · `auto`**：先查原始用户意图、`SOUL`/全局规则、`Git 历史`、实际现状/变更与已有目标/计划/测试真源，不盲建平行 `GOALS.md`；采用定性/定量双轨——必选“用户原意（优先逐字引用，转述须标 `[paraphrase]`；若实质缩小/替换/删除原意须先恢复对齐或确认，绝不直接施工）vs 验收并排对照 + 从真实原意/规则/现有行为提取不回退护栏（未建立如实注明，不现编）+ 可核验方法”，仅对真实可量化对象强制实测基线+目标+复现命令（绝不为定性任务造假 KPI）；跳过无验收变动的明确小修与简单问答 |
 | [`empirical-research`](skills/empirical-research/SKILL.md) | 对高代价/难逆改动或未经实证的“更快/更好/该加 X”主张直接开工建设，浪费投入且老方案反复复燃 | **`investigation` · `auto`**：面向本项目原则与验收（直接读既有真源，不因缺 `PRINCIPLES.md`/`GOALS.md` 文件名拒绝裁决），把主张转成可证伪命题、预登记阈值并按 6 级最便宜证伪梯级从低到高执行，分离观察与解释并同步报护栏，开篇给单字裁决（`Adopt`/`Adapt`/`Reject`/`Ask`）并落盘（与外部一手调研 `research` 和模糊探路 `scout` 显式互排）；跳过便宜可逆小改 |
 | [`interview-me`](skills/interview-me/SKILL.md) | 关键需求不明确，贸然执行容易理解错目标 | 缺失信息确实影响下一步或用户显式请求访谈时；压力测试已有计划时，若本机已装外部 `grilling` 则交接，否则直接批判检查 |
 | [`scout`](skills/scout/SKILL.md) | 面对模糊、多轮问题容易过早切票或陷入迷雾，需要边探边收敛并在拍板后原地沉淀 | 多轮模糊问题探路、廓清范围与按需路由；明确小任务或单一访谈/调研不触发 |

@@ -1,7 +1,7 @@
 # 自维护 Skill
 
 本目录是本仓库自己维护的 **18 个 Skill** 的源码，以 [`registry/skills.yaml`](../registry/skills.yaml) 为唯一正交分类真源（`invocation` 触发轴 × `domain` 职责域轴；已移除 `12`/`4,000` 人造硬帽，构建输出真实统计并保留单源触发一致性与外部边界两项结构门禁）：
-- **`invocation: auto`（13 项，当前折叠描述 4,813c）**：
+- **`invocation: auto`（13 项，当前折叠描述 4,794c）**：
   - `cognition`（5）：`independent-judgment`、`crux-first-reasoning`、`design-principles`、`project-goals`、`interview-me`
   - `investigation`（3）：`scout`、`research`、`empirical-research`
   - `engineering`（1）：`engineering-principles`
@@ -16,9 +16,9 @@
 
 `design-principles`（改编自 `frankchu91/elemental-agent-skills`，MIT）负责提炼、维护并应用具体项目的二选一裁决原则：先读项目已有真源（`SOUL`/`Schema`/`PRODUCT.md`/`AGENTS.md`/`README.md`/`PLAN.md`/架构文档/`Git 历史`/实际变更与 Item），绝不盲建平行 `PRINCIPLES.md`；决策前仅选 1–3 条本次实读的支配原则并说明改变了什么选择，有稳定 `P<n>` 则引 ID、无则引确切 `file:line`/commit SHA（严禁造假编号），与世界观 `core/soul.md` 和跨仓通用编码手艺 `engineering-principles` 明确分工。
 
-`project-goals`（改编自 `frankchu91/elemental-agent-skills`，MIT）负责以定性/定量双轨定义、对齐并验证项目与改动的成功判据：先读项目已有目标、计划与测试真源，绝不盲建平行 `GOALS.md`；所有适用任务必选“用户原意 vs 当前/改后验收并排对照 + 明确不回退护栏（拒写 `none`/`N/A`）+ 可核验验收方法”，仅对真实可量化对象强制要求实测基线、目标与精确复现命令（绝不为定性任务编造假 KPI）；有 `G<n>` 引 ID、无则引原意出处与 `file:line`。
+`project-goals`（改编自 `frankchu91/elemental-agent-skills`，MIT）负责以定性/定量双轨定义、修改、对齐并验证项目与改动的成功判据：先查原始用户意图、`SOUL`/全局规则、`Git 历史`、实际现状/变更与已有目标/计划/测试真源，绝不盲建平行 `GOALS.md`；所有适用任务必选“用户原意（优先逐字引用，转述明标 `[paraphrase]`；实质缩小/替换/删除原意须先恢复对齐或确认，不得按子项调整直接施工）vs 当前/改后验收并排对照 + 从真实原意/规则/现有行为提取不回退护栏（未建立则如实注明，不为填表现编）+ 可核验验收方法”，仅对真实可量化对象强制要求实测基线、目标与精确复现命令（绝不为定性任务编造假 KPI）；有 `G<n>` 引 ID、无则引原意出处与 `file:line`。
 
-`empirical-research`（改编自 `frankchu91/elemental-agent-skills`，MIT）负责用 7 步闭环以最便宜的证伪实验检验高代价/难逆改动或未经实证的主张：直接读取项目既有原则与目标真源做 desk-check（绝不因缺少 `PRINCIPLES.md`/`GOALS.md` 文件名而拒绝裁决），预登记 adopt/adapt/reject 阈值后按 6 级最便宜证伪梯级（查现有数据 → 测现状 → 限时 Spike → 离线评测 → 灰度 → 全量）执行，分离观察与解释并同步报护栏，以单字裁决（`Adopt`/`Adapt`/`Reject`/`Ask`）开篇并按仓内惯例落盘（`docs/research/` 或 `docs/notes/`）；与外部一手调研 `research`、模糊多轮探路 `scout` 及外部 `prototype` 明确互排。
+`empirical-research`（改编自 `frankchu91/elemental-agent-skills`，MIT）负责用 7 步闭环以最便宜的证伪实验检验高代价/难逆改动或未经实证的主张：直接读取项目既有原则与目标真源做 desk-check（绝不因缺少 `PRINCIPLES.md`/`GOALS.md` 文件名而拒绝裁决），预登记 adopt/adapt/reject 阈值后按 6 级最便宜证伪梯级（查现有数据 → 测现状 → 限时 Spike → 离线评测 → 灰度 → 全量）执行，分离观察与解释并同步报护栏，以单字裁决（`Adopt`/`Adapt`/`Reject`/`Ask`）开篇并优先写回该事项既有 Item、活跃 Note 或归属项目文件（仅无现有归属载体时才按仓内惯例在 `docs/research/` 或 `docs/notes/` 新建单篇记录）；与外部一手调研 `research`、模糊多轮探路 `scout` 及外部 `prototype` 明确互排。
 
 `crux-first-writing` 是 `crux-first-reasoning` 在写作上的对应：后者围绕主要矛盾组织判断，前者围绕对象的本质组织讲“它是什么”的文字，每次修改都从本质重写受影响的整段。它先于其他写作 Skill，那些 Skill 管文体和措辞。
 

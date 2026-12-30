@@ -33,7 +33,7 @@ Load the project's existing principle and goal/acceptance sources first: `SOUL`/
    - **Adapt** — survives only in modified form; state the modification and forcing evidence.
    - **Reject** — evidence or principles kill it; state the killing fact so it does not return without new evidence.
    - **Ask** — the remaining unknown is a genuine human judgment call (taste, strategy, risk appetite), not a measurable fact; present evidence and the specific question (never use `Ask` to dodge a measurable check).
-7. **Write it down to prevent re-litigation:** Persist a concise note in the repo's existing convention (`docs/research/` or `docs/notes/`, skipping file writes only when explicitly forbidden or throwaway). Cite real `P<n>`/`G<n>` IDs or exact `file:line`/commit SHAs. If evidence contradicts an existing principle or goal, propose an amendment with evidence rather than editing unilaterally.
+7. **Write it down to prevent re-litigation:** Prefer writing the verdict and evidence back into the matter's existing Item, active Note, or owning project document; create a new standalone note under the repo's existing convention (`docs/research/` or `docs/notes/`) **only** when no existing owning home exists (still skip file writes when explicitly forbidden or throwaway). Cite real `P<n>`/`G<n>` IDs or exact `file:line`/commit SHAs. If evidence contradicts an existing principle or goal, propose an amendment with evidence rather than editing unilaterally.
 
 ## Scaling Effort to Stakes
 
@@ -48,6 +48,6 @@ Load the project's existing principle and goal/acceptance sources first: `SOUL`/
 
 ## Required Output
 
-Put the single-word verdict first, then decisive observation (separate from interpretation), guardrail reading, cited principles/goals (real `P<n>`/`G<n>` ID or exact `file:line`/commit SHA), and saved note path (when persisted)—e.g., `**Reject.** PRODUCT.md:14 forbids adding host-specific adapter layers, and profiling shows serialization is only 4% of total runtime (guardrail: p99 error rate unchanged at 0.2%). Note: docs/research/2026-12-30-....md`. A summary without one verdict or a verdict without evidence fails this skill.
+Put the single-word verdict first, then decisive observation (separate from interpretation), guardrail reading, cited principles/goals (real `P<n>`/`G<n>` ID or exact `file:line`/commit SHA), and the updated existing Item/active Note/owning doc or new standalone note path (when persisted)—e.g., `**Reject.** PRODUCT.md:14 forbids adding host-specific adapter layers, and profiling shows serialization is only 4% of total runtime (guardrail: p99 error rate unchanged at 0.2%). Recorded in: existing Item / active Note (or docs/research/2026-12-30-....md when no owning home exists)`. A summary without one verdict or a verdict without evidence fails this skill.
 
 For evaluation cases, see [`references/evaluation.md`](references/evaluation.md). Adapted from `frankchu91/elemental-agent-skills` (MIT).

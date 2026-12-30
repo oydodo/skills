@@ -21,7 +21,7 @@ Mine principles from real evidence, then obtain explicit human sign-off:
 
 1. **Read the project first.** Inspect docs, commits/PRs, issues, and actual code shape to surface decisions made repeatedly.
 2. **Interview for tradeoffs, not values.** Ask binary questions with two defensible answers (e.g., shipping speed vs. edge-case correctness; one abstraction vs. three concrete copies; maintainer readability vs. short-term convenience; what makes you reject an otherwise-working PR; what have we re-decided three times).
-3. **Draft 5–9 principles.** Fewer rarely covers recurring tradeoffs; more will not stay in mind. Give each principle a clear rule, the tradeoff it resolves, one concrete example of deciding something, and (if numbered) a stable `P<n>` ID.
+3. **Draft 5–9 principles (as a rule of thumb, not a hard count gate).** Fewer rarely covers recurring tradeoffs; more will not stay in mind. Give each principle a clear rule, the tradeoff it resolves, one concrete example of deciding something, and (if numbered) a stable `P<n>` ID.
 4. **Stress-test each rule.** Name a plausible proposal it would reject; if you cannot, rewrite or drop it.
 5. **Get explicit sign-off.** Present the draft for human edits before writing; never silently install agent taste as project law.
 
